@@ -190,6 +190,54 @@ input,select,textarea{border-radius:12px}
 .in-deliver{background:#eef5e6;color:#34520f;border:1px solid #cfe5b2}
 .in-undeliver{background:#fef2f2;color:#b3261e;border:1px solid #fecaca}
 .go-install{background:#e0f4f1!important;color:#00796b!important;border:1px solid #b2dfdb!important}
+
+/* ===== MAIN APP PORT: styles for plan + share + logo ===== */
+:root{--rh-dark:#0b120e;--rh-green:#8fc63d;--rh-line:#e6ece7;--rh-shadow:0 10px 30px rgba(16,40,24,.08),0 2px 6px rgba(16,40,24,.04)}
+/* plan */
+.plan-chips{display:flex;gap:8px;overflow-x:auto;padding:2px 0 10px}
+.plan-chip{flex:none;background:#fff;border:1px solid var(--rh-line);border-radius:999px;padding:8px 14px;font-size:12px;color:#4d6055;font-weight:700}
+.plan-chip.on{background:var(--rh-dark);color:#dff0c8;border-color:var(--rh-dark)}
+.plan-wrap{position:relative;border-radius:20px;overflow:hidden;background:#0b120e;border:1px solid #14231a;box-shadow:var(--rh-shadow);touch-action:manipulation}
+.plan-wrap img{display:block;width:100%;height:auto;-webkit-user-drag:none;user-select:none}
+.plan-wrap.placing{outline:3px dashed rgba(143,198,61,.65);outline-offset:-3px;cursor:crosshair}
+.pin{position:absolute;transform:translate(-50%,-50%);width:32px;height:32px;border-radius:50%;display:grid;place-items:center;background:#8fc63d;color:#0b120e;font-weight:800;font-size:12.5px;border:2px solid #fff;box-shadow:0 4px 14px rgba(0,0,0,.45);cursor:grab;touch-action:none}
+.pin.sel{background:#fff;color:#0b120e;border-color:#8fc63d;box-shadow:0 0 0 4px rgba(143,198,61,.45)}
+.plan-hint{display:flex;gap:8px;align-items:center;background:#f0f9e4;border:1px solid #dcecc6;color:#41680f;border-radius:14px;padding:10px 12px;font-size:11.5px;margin:10px 0}
+.sign-chips{display:flex;flex-wrap:wrap;gap:7px}
+.sign-chip{background:#fff;border:1px solid var(--rh-line);border-radius:12px;padding:7px 10px;font-size:11px;color:#42554a;text-align:right}
+.sign-chip b{display:block;font-size:11.5px;color:#16241c}
+.sign-chip.on{border-color:var(--rh-green);background:#f4fae9;box-shadow:0 0 0 3px rgba(143,198,61,.18)}
+.drop{border:2px dashed #cfe0c2;background:#fbfdf8;border-radius:20px;padding:34px 18px;text-align:center}
+.drop b{display:block;font-size:15px;margin-bottom:6px}
+.drop p{margin:0 0 14px;font-size:12px;color:#7d8d82}
+.rp-pin{position:absolute;transform:translate(-50%,-50%);min-width:20px;height:20px;border-radius:50%;background:#76bc21;color:#fff;font-size:10px;font-weight:800;display:grid;place-items:center;border:1.5px solid #fff;box-shadow:0 1px 4px rgba(0,0,0,.35)}
+/* share viewer */
+#shareView{position:fixed;inset:0;z-index:9999;overflow:auto;background:#f7faf6;color:#16241c;font-family:'Cairo',system-ui,-apple-system,Arial,sans-serif}
+@media print{ body.sharing>*{display:none!important} body.sharing #shareView{display:block!important;position:static!important;overflow:visible!important;height:auto!important} }
+/* ---- plan stage + zoom ---- */
+.plan-stage{position:relative;display:block;width:100%;line-height:0}
+.plan-stage img{display:block;width:100%;height:auto}
+.plan-wrap.full{position:fixed;inset:0;z-index:120;border-radius:0;background:#050a07;display:flex;align-items:center;justify-content:center;padding:0;overflow:auto}
+.plan-wrap.full .plan-stage{width:auto;max-width:100vw;max-height:100vh;display:inline-block}
+.plan-wrap.full .plan-stage img{width:auto;max-width:100vw;max-height:100vh;height:auto}
+.plan-wrap.full .pin{width:30px;height:30px;font-size:13px;border-width:3px}
+/* ---- share card actions ---- */
+.sh-actions{display:grid;grid-template-columns:1fr 1fr 1fr;gap:8px;margin-top:12px}
+.sh-actions .primary{grid-column:1/-1;padding:13px 14px;font-size:13.5px;border-radius:14px}
+.sh-actions .secondary{padding:11px 8px;font-size:12.5px;border-radius:12px;border:1px solid #d9e3da;background:#fff;color:#1c3a26;font-weight:700}
+.sh-actions .secondary:disabled{opacity:.45}
+.sh-actions #shWa{grid-column:1/-1}
+/* ---- viewer plan name ---- */
+.sv-planname{font-size:11.5px;color:#6d7f72;margin:-4px 0 10px}
+#shareView .sv-zoomhint{font-size:10.5px;color:#87978c;margin-top:6px;text-align:center}
+#shareView .sv-plan{cursor:zoom-in}
+#shareView .sv-stage{position:relative;line-height:0}
+#shareView .sv-plan.zoomed{position:fixed;inset:0;z-index:200;border-radius:0;background:#050a07;overflow:auto;cursor:zoom-out;display:block;padding:0}
+#shareView .sv-plan.zoomed .sv-stage{width:230%}
+#shareView .sv-plan.zoomed .sv-stage img{width:100%;max-width:none}
+#shareView .sv-head{overflow:hidden}
+#shareView .sv-head .sv-hlogo{height:44px;width:auto;max-width:120px;object-fit:contain;background:#fff;border-radius:10px;padding:4px 6px;flex:0 0 auto}
+
 </style>
 </head>
 <body>
@@ -945,5 +993,517 @@ render();
 if(pinOn())lockNow();
 if(!data.settings?.welcomed&&!data.hotels.some(h=>!isDemo(h)))showWelcome();
 const hm=location.hash.match(/^#sign=(.+)$/);if(hm){$('#searchInput').value=decodeURIComponent(hm[1]);navigate('signs')}
+
+/* ===== MAIN APP PORT: floor plan + hotel logo + share link ===== */
+(function(){
+const SHARE_API='https://rhythm-share.kareem-wahba.workers.dev';
+const q1=s=>document.querySelector(s), qa=(s,r=document)=>[...r.querySelectorAll(s)];
+const $s=s=>document.querySelector(s), $a=(s,r=document)=>[...r.querySelectorAll(s)];
+const uid=()=>db.uid();
+const pcs=n=>{n=Number(n)||0; return n===1?'قطعة':(n===2?'قطعتين':(n<=10?n+' قطع':n+' قطعة'));};
+const fmtDate=()=>new Intl.DateTimeFormat('ar-EG',{dateStyle:'long'}).format(new Date());
+const curH=()=>{ try{ return currentHotel(); }catch(e){ return null; } };
+data.plans=Array.isArray(data.plans)?data.plans:[];
+let planSel=null, pending=null, pinSel=null, dragId=null, dragMoved=false;
+
+/* ---------- plan view ---------- */
+function ensureView(){
+  if(!document.getElementById('view-plan')){
+    const sec=document.createElement('section');
+    sec.className='view'; sec.id='view-plan';
+    sec.innerHTML='<div class="section-head"><div><h1>مخطط الأدوار</h1><p>ارفع مخطط الفندق وثبّت كل لافتة على مكانها — المخطط بيدخل في التقرير.</p></div></div><div id="planBody"></div>';
+    document.querySelector('main.main').appendChild(sec);
+  }
+  if(!document.getElementById('planFile')){
+    const f=document.createElement('input');
+    f.type='file'; f.accept='image/*'; f.id='planFile'; f.style.display='none';
+    document.body.appendChild(f);
+    f.addEventListener('change',async()=>{
+      const file=f.files&&f.files[0]; f.value='';
+      if(!file)return;
+      try{ await addPlan(file); }catch(e){ console.error(e); toast('مش قادر أقرا الصورة'); }
+    });
+  }
+}
+function readImage(file,maxW,quality){
+  return new Promise((ok,no)=>{
+    const r=new FileReader();
+    r.onload=()=>{
+      const img=new Image();
+      img.onload=()=>{
+        const sc=Math.min(1,maxW/Math.max(img.width,img.height));
+        const c=document.createElement('canvas');
+        c.width=Math.round(img.width*sc); c.height=Math.round(img.height*sc);
+        c.getContext('2d').drawImage(img,0,0,c.width,c.height);
+        ok({data:c.toDataURL('image/jpeg',quality),w:c.width,h:c.height});
+      };
+      img.onerror=no; img.src=r.result;
+    };
+    r.onerror=no; r.readAsDataURL(file);
+  });
+}
+async function addPlan(file){
+  const h=currentHotel(); if(!h) return toast('حدد الفندق الأول');
+  const im=await readImage(file,1500,.72);
+  const p={id:uid(),hotelId:h.id,name:'مخطط '+(data.plans.filter(x=>x.hotelId===h.id).length+1),img:im.data,w:im.w,h:im.h,at:new Date().toISOString()};
+  data.plans.push(p); planSel=p.id; db.log(data,'إضافة مخطط',p.name);
+  save(); drawPlan(); toast('المخطط اتضاف — اختار لافتة ودوس على مكانها');
+}
+function planSigns(pid){
+  return data.signs.filter(s=>s.plan&&s.plan.planId===pid).sort((a,b)=>String(a.code).localeCompare(String(b.code)));
+}
+function drawPlan(){
+  const box=document.getElementById('planBody'); if(!box)return;
+  const h=currentHotel();
+  if(!h){ box.innerHTML='<div class="panel">حدد فندق الأول من صفحة مناطق الفندق.</div>'; return; }
+  const plans=data.plans.filter(p=>p.hotelId===h.id);
+  if(planSel&&!plans.some(p=>p.id===planSel)) planSel=null;
+  if(!planSel&&plans.length) planSel=plans[0].id;
+  const cur=plans.find(p=>p.id===planSel)||null;
+  const S=data.signs.filter(s=>s.hotelId===h.id);
+
+  if(!plans.length){
+    box.innerHTML='<div class="panel"><div class="drop"><b>ارفع مخطط الدور</b><p>صورة أو PDF متحوّل لصورة — PNG أو JPG. بتتحفظ على الموبايل وبتروح مع التقرير.</p><button class="primary" id="planPick">+ اختار صورة المخطط</button></div></div>';
+    const b=q1('#planPick'); if(b)b.onclick=()=>q1('#planFile').click();
+    return;
+  }
+  const onPlan=cur?planSigns(cur.id):[];
+  const onPlanIds=new Set(onPlan.map(s=>s.id));
+  const rest=S.filter(s=>!onPlanIds.has(s.id));
+
+  box.innerHTML=
+   '<div class="plan-chips">'+plans.map(p=>'<button class="plan-chip'+(p.id===planSel?' on':'')+'" data-plan="'+p.id+'">'+esc(p.name)+'</button>').join('')
+     +'<button class="plan-chip" id="planPick">+ مخطط جديد</button></div>'
+   +(cur?'<div class="panel" style="padding:12px"><div class="plan-wrap'+(pending?' placing':'')+'" id="planWrap">'
+      +'<div class="plan-stage" id="planStage"><img id="planImg" src="'+cur.img+'" alt="مخطط">'
+      +onPlan.map((s,i)=>'<div class="pin'+(s.id===pinSel?' sel':'')+'" data-sid="'+s.id+'" style="left:'+(s.plan.x*100).toFixed(3)+'%;top:'+(s.plan.y*100).toFixed(3)+'%">'+(i+1)+'</div>').join('')
+      +'</div></div>'
+      +(pending?'<div class="plan-hint">دوس على المكان في المخطط لتثبيت اللافتة <button class="small-btn" id="planCancel" style="margin-right:auto">إلغاء</button></div>':'')
+      +'<div class="sign-meta" style="display:flex;justify-content:space-between;align-items:center;gap:8px;margin-top:8px;flex-wrap:wrap"><span>'+onPlan.length+' لافتة على المخطط · '+rest.length+' لسه</span>'
+      +'<span style="display:flex;gap:6px"><button class="small-btn" id="planZoom">تكبير المخطط</button><button class="small-btn" id="planDel" style="color:#b3261e">حذف المخطط</button></span></div>'
+      +'</div>':'')
+   +'<div class="panel"><h2>لافتات لسه مش على المخطط</h2>'
+      +(rest.length?'<p class="sign-meta">اختار لافتة وبعدين دوس على مكانها في المخطط.</p><div class="sign-chips">'
+        +rest.map(s=>'<button class="sign-chip'+(s.id===pending?' on':'')+'" data-pick="'+s.id+'"><b>'+esc(s.code)+'</b>'+esc(s.type||'')+'</button>').join('')+'</div>'
+        :'<p class="sign-meta">كل اللافتات اتثبتت على المخطط ✓</p>')
+   +'</div>'
+   +(onPlan.length?'<div class="panel"><h2>اللافتات على المخطط</h2><div class="sign-chips">'
+      +onPlan.map((s,i)=>'<button class="sign-chip'+(s.id===pinSel?' on':'')+'" data-pick2="'+s.id+'"><b>'+(i+1)+'. '+esc(s.code)+'</b>'+esc(s.type||'')+'</button>').join('')
+      +'</div></div>':'');
+
+  const pick=q1('#planPick'); if(pick)pick.onclick=()=>q1('#planFile').click();
+  const del=q1('#planDel');
+  if(del)del.onclick=()=>{
+    if(!confirm('حذف المخطط؟ اللافتات هتفضل في الحصر من غير مكان على المخطط.'))return;
+    data.plans=data.plans.filter(p=>p.id!==cur.id);
+    data.signs.forEach(s=>{ if(s.plan&&s.plan.planId===cur.id) delete s.plan; });
+    planSel=null; save(); drawPlan();
+  };
+  const cancel=q1('#planCancel');
+  if(cancel)cancel.onclick=()=>{pending=null;drawPlan();};
+
+  const zoom=q1('#planZoom');
+  if(zoom)zoom.onclick=()=>{
+    const wrap=q1('#planWrap');
+    wrap.classList.toggle('full');
+    document.body.style.overflow=wrap.classList.contains('full')?'hidden':'';
+    zoom.textContent=wrap.classList.contains('full')?'إغلاق التكبير':'تكبير المخطط';
+  };
+
+  qa('.plan-chip[data-plan]').forEach(b=>b.onclick=()=>{planSel=b.dataset.plan;pinSel=null;pending=null;drawPlan();});
+  qa('[data-pick],[data-pick2]').forEach(b=>b.onclick=()=>{
+    const id=b.dataset.pick||b.dataset.pick2;
+    if(b.dataset.pick2){ pinSel=id; drawPlan(); return; }
+    pending=(pending===id?null:id); pinSel=null; drawPlan();
+  });
+
+  const wrap=q1('#planWrap'), stage=q1('#planStage');
+  if(wrap&&stage){
+    const pos=e=>{
+      const r=stage.getBoundingClientRect();
+      return {
+        x:Math.min(1,Math.max(0,(e.clientX-r.left)/r.width)),
+        y:Math.min(1,Math.max(0,(e.clientY-r.top)/r.height))
+      };
+    };
+    wrap.addEventListener('pointerdown',e=>{
+      const pin=e.target.closest('.pin'); if(!pin)return;
+      dragId=pin.dataset.sid; dragMoved=false;
+      try{pin.setPointerCapture(e.pointerId);}catch(_){}
+      e.preventDefault();
+    });
+    wrap.addEventListener('pointermove',e=>{
+      if(!dragId)return;
+      const c=pos(e);
+      const s=data.signs.find(v=>v.id===dragId); if(!s)return;
+      s.plan={planId:cur.id,x:c.x,y:c.y}; dragMoved=true;
+      const el=wrap.querySelector('.pin[data-sid="'+dragId+'"]');
+      if(el){el.style.left=(c.x*100).toFixed(3)+'%';el.style.top=(c.y*100).toFixed(3)+'%';}
+    });
+    wrap.addEventListener('pointerup',()=>{
+      if(!dragId)return; const id=dragId; dragId=null;
+      if(dragMoved){ pinSel=id; db.log(data,'تحريك لافتة على المخطط',''); save(); drawPlan(); }
+      else { pinSel=(pinSel===id?null:id); drawPlan(); }
+    });
+    wrap.addEventListener('click',e=>{
+      if(e.target.closest('.pin'))return;
+      if(!pending){ toast('اختار لافتة من القائمة الأول'); return; }
+      const c=pos(e);
+      const s=data.signs.find(v=>v.id===pending); if(!s)return;
+      s.plan={planId:cur.id,x:c.x,y:c.y};
+      db.log(data,'تثبيت لافتة على المخطط',s.code);
+      pinSel=s.id; pending=null; save(); drawPlan();
+    });
+  }
+}
+
+function planReportHtml(hid){
+  const plans=data.plans.filter(p=>p.hotelId===hid);
+  if(!plans.length)return '';
+  return plans.map(p=>{
+    const S=planSigns(p.id).filter(s=>s.hotelId===hid);
+    if(!S.length)return '';
+    return '<div style="margin-top:18px;page-break-inside:avoid"><h2 style="font-size:15px;margin:0 0 8px">مخطط الأدوار — '+esc(p.name)+'</h2>'
+      +'<div style="position:relative;display:inline-block;max-width:100%"><img src="'+p.img+'" alt="" style="display:block;max-width:100%;border-radius:8px;border:1px solid #ccd">'
+      +S.map((s,i)=>'<span class="rp-pin" style="left:'+(s.plan.x*100).toFixed(2)+'%;top:'+(s.plan.y*100).toFixed(2)+'%">'+(i+1)+'</span>').join('')
+      +'</div><table style="margin-top:10px;width:100%;border-collapse:collapse;font-size:11px"><tr><th style="border:1px solid #bbb;padding:5px">#</th><th style="border:1px solid #bbb;padding:5px">الكود</th><th style="border:1px solid #bbb;padding:5px">النوع</th><th style="border:1px solid #bbb;padding:5px">الموقع</th><th style="border:1px solid #bbb;padding:5px">الكمية</th></tr>'
+      +S.map((s,i)=>'<tr><td style="border:1px solid #bbb;padding:5px;text-align:center">'+(i+1)+'</td><td style="border:1px solid #bbb;padding:5px">'+esc(s.code)+'</td><td style="border:1px solid #bbb;padding:5px">'+esc(s.type||'')+'</td><td style="border:1px solid #bbb;padding:5px">'+esc(s.location||'')+'</td><td style="border:1px solid #bbb;padding:5px;text-align:center">'+(s.quantity||1)+'</td></tr>').join('')
+      +'</table></div>';
+  }).join('');
+}
+try{
+  const _br=buildReport;
+  buildReport=function(id,ph){ return _br(id,ph)+planReportHtml(id); };
+}catch(e){ console.warn(e); }
+
+/* ---------- share link ---------- */
+const b64u=u8=>{let s='';for(let i=0;i<u8.length;i++)s+=String.fromCharCode(u8[i]);return btoa(s).replace(/\+/g,'-').replace(/\//g,'_').replace(/=+$/,'');};
+const unb64u=t=>{t=t.replace(/-/g,'+').replace(/_/g,'/');const s=atob(t);const u8=new Uint8Array(s.length);for(let i=0;i<s.length;i++)u8[i]=s.charCodeAt(i);return u8;};
+async function pack(obj){
+  const bytes=new TextEncoder().encode(JSON.stringify(obj));
+  if('CompressionStream' in window){
+    try{
+      const cs=new CompressionStream('deflate-raw');
+      const w=cs.writable.getWriter(); w.write(bytes); w.close();
+      const buf=await new Response(cs.readable).arrayBuffer();
+      return 'z'+b64u(new Uint8Array(buf));
+    }catch(e){}
+  }
+  return 'j'+b64u(bytes);
+}
+async function unpack(t){
+  const kind=t[0]; const u8=unb64u(t.slice(1));
+  let bytes=u8;
+  if(kind==='z'){
+    const ds=new DecompressionStream('deflate-raw');
+    const w=ds.writable.getWriter(); w.write(u8); w.close();
+    bytes=new Uint8Array(await new Response(ds.readable).arrayBuffer());
+  }
+  return JSON.parse(new TextDecoder().decode(bytes));
+}
+function shrinkDataUrl(url,maxW,q){
+  return new Promise(res=>{
+    const img=new Image();
+    img.onload=()=>{
+      const sc=Math.min(1,maxW/Math.max(img.width,img.height));
+      const c=document.createElement('canvas');
+      c.width=Math.round(img.width*sc); c.height=Math.round(img.height*sc);
+      const g=c.getContext('2d');
+      g.fillStyle='#fff'; g.fillRect(0,0,c.width,c.height);
+      g.drawImage(img,0,0,c.width,c.height);
+      res(c.toDataURL('image/jpeg',q));
+    };
+    img.onerror=()=>res(url);
+    img.src=url;
+  });
+}
+function sharePayload(hid,planImgs){
+  const h=data.hotels.find(x=>x.id===hid); if(!h)return null;
+  const S=data.signs.filter(s=>s.hotelId===hid);
+  const plans=data.plans.filter(p=>p.hotelId===hid);
+  const planIdx={}; plans.forEach((p,i)=>planIdx[p.id]=i);
+  const payload={
+    v:1,
+    n:h.name, c:h.code||'', t:fmtDate(), lg:h.logo||null,
+    S:S.map(s=>({
+      c:s.code, y:s.type||'', l:s.location||'', z:s.zone||'', k:s.category||'',
+      q:Number(s.quantity||1), w:s.width||'', h:s.height||'',
+      n:s.notes||'', st:s.status||'',
+      p:(s.plan&&planIdx[s.plan.planId]!==undefined)?[planIdx[s.plan.planId],Math.round(s.plan.x*1000),Math.round(s.plan.y*1000)]:null
+    }))
+  };
+  if(planImgs&&plans.length){
+    payload.P=plans.map((p,i)=>({n:p.name,img:planImgs[i]||null})).filter(p=>p.img);
+  }
+  return payload;
+}
+async function buildShare(hid){
+  const plans=data.plans.filter(p=>p.hotelId===hid);
+  /* 1) لينك قصير على السيرفر (Cloudflare KV) */
+  try{
+    const imgs=[];
+    for(const pl of plans){ imgs.push(await shrinkDataUrl(pl.img,1200,.7)); }
+    const payload=sharePayload(hid,imgs.length?imgs:null);
+    const body=JSON.stringify(payload);
+    if(body.length<1700000){
+      const r=await fetch(SHARE_API+'/api/share',{method:'POST',headers:{'content-type':'application/json'},body});
+      if(r.ok){
+        const j=await r.json();
+        if(j&&j.ok&&j.key){
+          return {link:(j.link||(SHARE_API+'/s/'+j.key)),size:body.length,withPlan:!!imgs.length,count:payload.S.length,short:true};
+        }
+      }
+    }
+  }catch(e){ console.warn('short link unavailable',e); }
+  /* 2) الخطة البديلة: الحصر جوه اللينك نفسه */
+  const tries=[
+    {w:900,q:0.62,budget:26000},
+    {w:680,q:0.46,budget:22000},
+    {w:0,q:0,budget:0}
+  ];
+  let out=null;
+  for(const t of tries){
+    let imgs=null;
+    if(t.w&&plans.length){ imgs=[]; for(const p of plans){ imgs.push(await shrinkDataUrl(p.img,t.w,t.q)); } }
+    const payload=sharePayload(hid,imgs);
+    const packed=await pack(payload);
+    out={link:location.origin+location.pathname+'#r='+packed,size:packed.length,withPlan:!!(t.w&&plans.length),count:payload.S.length};
+    if(!t.budget||packed.length<=t.budget) return out;
+  }
+  return out;
+}
+function shareCard(){
+  const v=document.getElementById('view-reports'); if(!v||document.getElementById('shareCard'))return;
+  const card=document.createElement('div'); card.className='panel'; card.id='shareCard';
+  card.innerHTML='<h2>⇗ رابط مشاركة للفندق والمورد</h2>'
+   +'<p class="sign-meta">يفتح من أي موبايل من غير تسجيل ولا تطبيق — فيه المخطط واللافتات بالمناطق، ومنه حفظ PDF.</p>'
+   +'<label>الفندق<select id="shHotel"></select></label>'
+   +'<div class="sh-actions"><button class="primary" id="shMake">إنشاء رابط المشاركة</button><button class="secondary" id="shCopy" disabled>نسخ</button><button class="secondary" id="shPrev" disabled>معاينة</button><button class="secondary" id="shWa" disabled style="background:#25d366;color:#fff;border-color:#25d366">واتساب</button></div>'
+   +'<div id="shOut" style="margin-top:10px"></div>';
+  const rc=v.querySelector('.report-cards');
+  if(rc&&rc.nextSibling) v.insertBefore(card,rc.nextSibling); else v.appendChild(card);
+  fillSelect(q1('#shHotel'),data.hotels.map(h=>({value:h.id,label:h.name})),'');
+  const h0=currentHotel(); if(h0&&q1('#shHotel')) q1('#shHotel').value=h0.id;
+  q1('#shMake').onclick=async()=>{
+    const hid=q1('#shHotel').value; if(!hid)return toast('اختار فندق');
+    const btn=q1('#shMake'); btn.disabled=true; btn.textContent='جاري الإنشاء...';
+    try{
+      const r=await buildShare(hid);
+      q1('#shOut').innerHTML='<label>الرابط<input id="shLink" readonly value="'+esc(r.link)+'"></label>'
+        +'<div class="sign-meta" style="margin-top:6px">'+r.count+' بند'
+        +(r.short?(' · رابط قصير · '+(r.size/1024).toFixed(1)+' كيلوبايت محفوظة على السيرفر'+(r.withPlan?' · المخطط جوّاه':''))
+                :(' · '+(r.size/1024).toFixed(1)+' كيلوبايت'+(r.withPlan?' · المخطط داخل الرابط':' · المخطط كبير على اللينك، اتحذف — التقرير PDF فيه المخطط')))
+        +'</div>';
+      q1('#shCopy').disabled=false; q1('#shWa').disabled=false; q1('#shPrev').disabled=false;
+      q1('#shPrev').onclick=()=>window.open(r.link,'_blank');
+      q1('#shCopy').onclick=async()=>{
+        try{ await navigator.clipboard.writeText(r.link); toast('الرابط اتنسخ'); }
+        catch(e){ const el=q1('#shLink'); el.select(); document.execCommand&&document.execCommand('copy'); toast('الرابط اتنسخ'); }
+      };
+      q1('#shWa').onclick=()=>window.open('https://wa.me/?text='+encodeURIComponent('تقرير حصر اللافتات — '+ (data.hotels.find(x=>x.id===hid)?.name||'') +'\n'+r.link),'_blank');
+    }catch(e){ console.error(e); toast('مش قادر أعمل الرابط'); }
+    btn.disabled=false; btn.textContent='إنشاء رابط المشاركة';
+  };
+}
+
+/* ---------- share viewer ---------- */
+function viewerHtml(p){
+  const S=p.S||[];
+  const total=S.reduce((a,s)=>a+(Number(s.q)||1),0);
+  const zones=[...new Set(S.map(s=>s.z||'—'))];
+  const plans=p.P||[];
+  const pinsByPlan={};
+  S.forEach(s=>{ if(s.p&&plans[s.p[0]]){ (pinsByPlan[s.p[0]]=pinsByPlan[s.p[0]]||[]).push(s); } });
+  Object.keys(pinsByPlan).forEach(k=>pinsByPlan[k].sort((a,b)=>String(a.c).localeCompare(String(b.c))));
+  const pinNo={};
+  Object.keys(pinsByPlan).forEach(k=>pinsByPlan[k].forEach((s,i)=>pinNo[s.c]=i+1));
+
+  const rows=zones.map(z=>{
+    const L=S.filter(s=>(s.z||'—')===z);
+    return '<div class="sv-zone"><h3>'+esc(z)+' <span>'+pcs(L.reduce((a,s)=>a+(Number(s.q)||1),0))+'</span></h3>'
+      +L.map(s=>'<article class="sv-item">'
+        +'<div class="sv-top"><b>'+esc(s.c)+'</b>'+(pinNo[s.c]?'<i class="sv-no">#'+pinNo[s.c]+'</i>':'')+'<span class="sv-q">×'+(s.q||1)+'</span></div>'
+        +'<div class="sv-t">'+esc(s.y||'')+(s.l?' — '+esc(s.l):'')+'</div>'
+        +((s.w||s.h)?'<div class="sv-m">المقاس: '+(s.w||'—')+' × '+(s.h||'—')+' سم</div>':'')
+        +(s.n?'<div class="sv-n">'+esc(s.n)+'</div>':'')
+        +'</article>').join('')+'</div>';
+  }).join('');
+
+  const planHtml=plans.length?plans.map((pl,i)=>pinsByPlan[i]&&pinsByPlan[i].length
+    ? '<section class="sv-sec"><h2>اللافتات على المخطط</h2><div class="sv-planname">'+esc(pl.n||'')+'</div><div class="sv-plan"><div class="sv-stage"><img src="'+pl.img+'" alt="">'
+      +pinsByPlan[i].map(s=>'<span class="sv-pin" style="left:'+(s.p[1]/10).toFixed(2)+'%;top:'+(s.p[2]/10).toFixed(2)+'%">'+pinNo[s.c]+'</span>').join('')
+      +'</div></div><div class="sv-zoomhint">دوس على المخطط لتكبيره</div></section>':'').join(''):'';
+
+  return '<div class="sv-wrap">'
+   +'<header class="sv-head">'+(p.lg?'<img class="sv-hlogo" src="'+p.lg+'" alt="">':'')+'<div><small>تقرير حصر اللافتات</small><b>'+esc(p.n||'')+'</b><span>'+esc(p.t||'')+'</span></div></header>'
+   +'<div class="sv-stats"><div><b>'+S.length+'</b><span>بند</span></div><div><b>'+total+'</b><span>إجمالي القطع</span></div><div><b>'+zones.length+'</b><span>منطقة</span></div></div>'
+   +'<div class="sv-note">التوصيفات دي مقترحة وقابلة للتعديل مع المورد حسب المكان والاستخدام.</div>'
+   +planHtml
+   +'<section class="sv-sec"><h2>اللافتات المطلوبة</h2>'+rows+'</section>'
+   +'<footer class="sv-foot"><button onclick="window.print()">حفظ PDF</button><span style="display:inline-flex;align-items:center;gap:6px"><img src="'+LOGO+'" alt="Rhythm" style="height:15px;width:auto;opacity:.6">تم الإنشاء بواسطة ريزم — Rhythm Integrated Solutions</span></footer>'
+   +'</div>';
+}
+const VIEWER_CSS='<style>'
+ +'#shareView .sv-wrap{max-width:760px;margin:0 auto;padding:0 0 40px}'
+ +'#shareView .sv-head{background:#0b120e;color:#fff;padding:20px 18px;display:flex;gap:14px;align-items:center}'
+ +'#shareView .sv-head img{height:34px;width:auto;background:#0b120e}'
+ +'#shareView .sv-head .sv-hlogo{height:auto;max-height:52px;max-width:150px;object-fit:contain;background:#fff;border-radius:12px;padding:5px 8px}'
+ +'#shareView .sv-head small{display:block;color:#a9d16b;font-size:10.5px;letter-spacing:1.4px}'
+ +'#shareView .sv-head b{display:block;font-size:19px;margin:2px 0}'
+ +'#shareView .sv-head span{color:#9fb3a4;font-size:11px}'
+ +'#shareView .sv-stats{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin:14px}'
+ +'#shareView .sv-stats div{background:#fff;border:1px solid #e6ece7;border-radius:16px;padding:14px;text-align:center;box-shadow:0 8px 22px rgba(16,40,24,.06)}'
+ +'#shareView .sv-stats b{display:block;font-size:24px;color:#3f6b0d}'
+ +'#shareView .sv-stats span{font-size:11px;color:#7d8d82}'
+ +'#shareView .sv-note{margin:0 14px 6px;background:#f0f9e4;border:1px solid #dcecc6;color:#41680f;border-radius:14px;padding:10px 12px;font-size:11.5px}'
+ +'#shareView .sv-sec{margin:16px 14px 0;background:#fff;border:1px solid #e6ece7;border-radius:18px;padding:16px;box-shadow:0 8px 22px rgba(16,40,24,.06)}'
+ +'#shareView .sv-sec h2{font-size:14px;margin:0 0 10px;color:#16241c}'
+ +'#shareView .sv-plan{position:relative;border-radius:14px;overflow:hidden;background:#0b120e}'
+ +'#shareView .sv-plan img{display:block;width:100%;height:auto}'
+ +'#shareView .sv-pin{position:absolute;transform:translate(-50%,-50%);min-width:22px;height:22px;border-radius:50%;background:#8fc63d;color:#0b120e;font-size:11px;font-weight:800;display:grid;place-items:center;border:2px solid #fff;box-shadow:0 2px 8px rgba(0,0,0,.4)}'
+ +'#shareView .sv-zone{margin-top:12px}'
+ +'#shareView .sv-zone h3{font-size:12.5px;margin:0 0 8px;color:#3f6b0d;display:flex;justify-content:space-between}'
+ +'#shareView .sv-zone h3 span{color:#8a978e;font-weight:600;font-size:11px}'
+ +'#shareView .sv-item{border:1px solid #edf2ed;border-radius:14px;padding:10px 12px;margin-bottom:8px;background:#fbfdfa}'
+ +'#shareView .sv-top{display:flex;align-items:center;gap:8px}'
+ +'#shareView .sv-top b{font-size:11.5px;color:#3f6b0d;letter-spacing:.3px}'
+ +'#shareView .sv-no{font-size:10px;background:#8fc63d;color:#0b120e;border-radius:20px;padding:1px 7px;font-style:normal;font-weight:800}'
+ +'#shareView .sv-q{margin-right:auto;font-size:11px;font-weight:800;color:#16241c}'
+ +'#shareView .sv-t{font-size:12.5px;font-weight:700;margin:4px 0 2px}'
+ +'#shareView .sv-m{font-size:11px;color:#7d8d82}'
+ +'#shareView .sv-n{font-size:11.5px;color:#41544a;line-height:1.7;margin-top:5px;background:#f4f8f2;border-radius:10px;padding:7px 9px}'
+ +'#shareView .sv-foot{margin:18px 14px 0;display:flex;flex-direction:column;gap:10px;align-items:center;color:#8a978e;font-size:10.5px}'
+ +'#shareView .sv-foot button{background:linear-gradient(180deg,#95cc46,#6ea91b);color:#fff;border:0;border-radius:12px;padding:12px 22px;font-weight:800;font-size:13px;width:100%;max-width:320px}'
+ +'@media print{#shareView .sv-foot button{display:none}#shareView{background:#fff}}'
+ +'</style>';
+
+async function maybeViewer(){
+  const m=location.hash.match(/^#r=(.+)$/);
+  const sm=location.pathname.match(/^\/s\/([A-Za-z0-9]{6,10})\/?$/);
+  let p=null, shortKey=null;
+  if(m){
+    try{ p=await unpack(decodeURIComponent(m[1])); }catch(e){ console.error(e); return false; }
+  }else if(sm){
+    shortKey=sm[1].toUpperCase();
+    try{
+      const r=await fetch('/api/s/'+shortKey,{cache:'no-store'});
+      if(!r.ok) throw new Error('http '+r.status);
+      p=await r.json();
+    }catch(e){
+      const d=document.createElement('div'); d.id='shareView';
+      d.innerHTML=VIEWER_CSS+'<div style="max-width:520px;margin:48px auto;padding:24px;text-align:center"><div style="font-size:38px">⚠️</div><h2 style="margin:12px 0 6px;font-size:19px">الرابط مش موجود</h2><p style="color:#6d7f72;font-size:13px;line-height:1.9;margin:0">اللينك ده مش صحيح أو انتهت صلاحيته.<br>اطلب من الفندق لينك جديد.</p></div>';
+      document.body.appendChild(d);
+      document.body.classList.add('sharing');
+      document.body.style.overflow='auto';
+      return true;
+    }
+  }else return false;
+  if(!p) return false;
+  const d=document.createElement('div'); d.id='shareView';
+  d.innerHTML=VIEWER_CSS+viewerHtml(p)
+    +'<div style="padding:0 14px 30px;text-align:center"><button id="svOpenApp" style="background:#f2f6f2;border:1px solid #e6ece7;border-radius:12px;padding:10px 16px;font-size:11.5px;color:#5a6a61">فتح التطبيق</button></div>';
+  document.body.appendChild(d);
+  document.body.classList.add('sharing');
+  document.body.style.overflow='hidden';
+  d.style.overflow='auto';
+  d.querySelectorAll('#shareView .sv-plan').forEach(el=>{
+    el.addEventListener('click',()=>{ el.classList.toggle('zoomed'); });
+  });
+  const b=document.getElementById('svOpenApp');
+  if(b)b.onclick=()=>{ if(shortKey){ location.href='/'; } else { location.hash=''; location.reload(); } };
+  return true;
+}
+
+/* ---- لوجو الفندق: PNG عشان الشفافية ---- */
+function readLogo(file,maxW=200){
+  return new Promise((ok,no)=>{
+    const r=new FileReader();
+    r.onload=()=>{
+      const im=new Image();
+      im.onload=()=>{
+        const sc=Math.min(1,maxW/im.width);
+        const c=document.createElement('canvas');
+        c.width=Math.max(1,Math.round(im.width*sc)); c.height=Math.max(1,Math.round(im.height*sc));
+        c.getContext('2d').drawImage(im,0,0,c.width,c.height);
+        ok(c.toDataURL('image/png'));
+      };
+      im.onerror=no; im.src=r.result;
+    };
+    r.onerror=no; r.readAsDataURL(file);
+  });
+}
+
+/* ---- الإعدادات + اللوجو ---- */
+function drawLogoPrev(){
+  const box=$s('#logoPrev'); if(!box) return;
+  const h=curH(); const lg=h&&h.logo;
+  box.innerHTML=lg
+    ? '<div style="display:flex;align-items:center;gap:10px;background:#f6f9f6;border:1px solid #e6ece7;border-radius:12px;padding:10px"><img src="'+lg+'" alt="" style="max-height:46px;max-width:160px;object-fit:contain"><span class="sign-meta">'+(h.name||'')+'</span></div>'
+    : '<div class="sign-meta">مفيش لوجو مرفوع — التقرير هيمشي بالاسم بس.</div>';
+}
+function logoPanel(){
+  const v=$s('#view-settings'); if(!v||$s('#logoPanel')) return;
+  const p=document.createElement('div'); p.className='panel'; p.id='logoPanel';
+  p.innerHTML='<h2>لوجو الفندق</h2><p class="sign-meta">بيظهر في التقرير والـPDF وفي هيدر لينك المشاركة، جنب اسم الفندق.</p>'
+    +'<div id="logoPrev" style="margin:10px 0"></div>'
+    +'<div class="arow"><label class="file-btn" style="flex:1">رفع اللوجو<input type="file" id="logoFile" accept="image/*"></label><button class="small-btn" id="logoDel">شيل اللوجو</button></div>';
+  const inst=$s('#installAppBtn'); const anchor=inst?inst.closest('.panel'):null;
+  if(anchor) anchor.insertAdjacentElement('afterend',p); else v.appendChild(p);
+  drawLogoPrev();
+  const fi=$s('#logoFile');
+  if(fi) fi.onchange=async e=>{
+    const f=e.target.files&&e.target.files[0]; if(!f) return;
+    const h=curH(); if(!h) return toast('حدد الفندق الأول');
+    try{ const d=await readLogo(f); h.logo=d; save(); drawLogoPrev(); toast('اللوجو اتحفظ'); }
+    catch(err){ toast('مش قادر أقرا الصورة'); }
+  };
+  const dl=$s('#logoDel');
+  if(dl) dl.onclick=()=>{ const h=curH(); if(!h) return; delete h.logo; save(); drawLogoPrev(); toast('اللوجو اتشال'); };
+}
+/* ---------- report logo + plan nav + hooks ---------- */
+function brandReport(root){
+  if(!root) return;
+  const h=curH(); if(!h) return;
+  const h1=root.querySelector('h1');
+  if(h1&&h.logo&&!root.querySelector('.rp-hlogo')){
+    const im=document.createElement('div');
+    im.className='rp-hlogo';
+    im.style.cssText='width:190px;height:62px;background:url("'+h.logo+'") right center/contain no-repeat;margin:0 0 10px';
+    h1.parentNode.insertBefore(im,h1);
+  }
+}
+function watchReports(){
+  ['#rpBody','#pwSheet'].forEach(sel=>{
+    const el=$s(sel); if(!el||el.dataset.watched) return;
+    el.dataset.watched='1';
+    new MutationObserver(()=>brandReport(el)).observe(el,{childList:true});
+    brandReport(el);
+  });
+}
+function planNav(){
+  const nav=document.querySelector('aside.sidebar nav');
+  if(nav&&!nav.querySelector('[data-view="plan"]')){
+    const btn=document.createElement('button');
+    btn.className='nav-link'; btn.dataset.view='plan';
+    btn.innerHTML='▣ <span>مخطط الأدوار</span>';
+    const anchor=nav.querySelector('[data-view="hotels"]');
+    nav.insertBefore(btn,anchor||null);
+    btn.onclick=()=>navigate('plan');
+  }
+}
+const _navigate=navigate;
+navigate=function(v){
+  _navigate(v);
+  if(v==='plan'){ const t=q1('#pageTitle'); if(t)t.textContent='مخطط الأدوار'; drawPlan(); }
+};
+(async()=>{
+  const viewing=await maybeViewer();
+  if(viewing)return;
+  ensureView(); planNav(); shareCard(); logoPanel(); watchReports();
+  document.querySelectorAll('#logoPanel').forEach(drawLogoPrev);
+})();
+})();
+
+
 </script>
 </body></html>
