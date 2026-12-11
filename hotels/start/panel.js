@@ -124,6 +124,20 @@
     }, 900);
   }
 
+  /* أزرار «شوف مثال جاهز» و«احجز عرض توضيحي» — تفتح مثال جاهز أو واتساب ريزم */
+  function wireCta() {
+    const wa = window.__bookWa ? window.__bookWa() : 'https://wa.me/201278796494';
+    ['wBook', 'bookBtn'].forEach((id) => { const a = el(id); if (a) a.href = wa; });
+    ['wBookNum', 'bookNum2'].forEach((id) => { const a = el(id); if (a) a.href = 'https://wa.me/201278796494'; });
+    const openDemo = () => { try { if (window.__openDemo) window.__openDemo(); } catch (e) {} };
+    ['wDemo', 'demoBtn'].forEach((id) => {
+      const b = el(id);
+      if (!b || b.dataset.cta) return;
+      b.dataset.cta = '1';
+      b.onclick = openDemo;
+    });
+  }
+
   /* شيل «تخطي ببيانات تجريبية» وضيف طريق الانضمام لمهندس جاي بكود */
   function tuneWelcome() {
     const skip = el('wSkip');
@@ -170,6 +184,7 @@
     mount();
     lockChip();
     tuneWelcome();
+    wireCta();
     welcomeIfNeeded();
     const ws = el('wStart');
     if (ws && !ws.dataset.hooked) {
@@ -186,6 +201,8 @@
       try {
         lockChip();
         paint();
+        wireCta();
+        if (window.__refreshShareHotels) window.__refreshShareHotels();
       } catch (e) {}
     };
   }

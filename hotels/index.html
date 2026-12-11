@@ -366,7 +366,7 @@ input:focus,select:focus,textarea:focus{border-color:var(--rh-green);box-shadow:
 <section class="view" id="view-make"><div class="section-head"><div><h1>التصنيع ومراقبة الجودة</h1><p>أوامر التشغيل، مراحل التصنيع، وفحص الجودة.</p></div></div><div class="panel"><details><summary><b>+ أمر تشغيل جديد</b></summary><form id="woForm"><label>التصميم المعتمد<select name="designId" id="woDesign"></select></label><label>تاريخ التسليم المستهدف<input name="due" type="date"></label><label style="display:flex;gap:8px;align-items:center"><input type="checkbox" name="urgent" style="width:auto"> أمر مستعجل</label><button class="primary" type="submit">إنشاء أمر التشغيل</button></form></details></div><div class="sign-meta" id="woStats" style="margin:10px 2px"></div><div id="woList"></div></section>
 <section class="view" id="view-install"><div class="section-head"><div><h1>التركيب والتسليم</h1><p>تابع تركيب كل يافطة، سجّل العيوب، ووثّق التسليم.</p></div></div><div class="sign-meta" id="inStats" style="margin:4px 2px 10px"></div><div class="iftabs" id="ifTabs"></div><div id="inList"></div><div class="panel"><h2>التسليم النهائي</h2><form id="hoForm"><label>اسم المستلم من الفندق<input name="rep"></label><label>تاريخ التسليم<input name="date" type="date"></label><label>ملاحظات<textarea name="notes" rows="2"></textarea></label><div class="sign-meta" id="hoLast"></div><div style="display:flex;gap:6px;flex-wrap:wrap;margin-top:8px"><button class="primary" type="submit">تسجيل التسليم</button><button type="button" class="secondary" id="hoPrint">تقرير التسليم (طباعة)</button></div></form></div></section>
 <section class="view" id="view-hotels"><div class="section-head"><div><h1>الفنادق والمناطق</h1><p>أنشئ مساحات العمل وحدد مناطق كل فندق.</p></div></div><div class="two-col"><div class="panel"><h2>إضافة فندق</h2><form id="hotelForm"><label>اسم الفندق<input name="name" required placeholder="مثال: فندق شرم الشيخ"></label><label>كود الفندق<input name="code" required maxlength="6" placeholder="HOTEL"></label><label>تاريخ الافتتاح المستهدف<input name="opening" type="date"></label><button class="primary" type="submit">حفظ الفندق</button></form></div><div class="panel"><h2>إدارة المناطق</h2><form id="zoneForm"><label>الفندق<select name="hotelId" id="zoneHotel"></select></label><label>اسم المنطقة<input name="name" required placeholder="مثال: Main Lobby"></label><button class="primary" type="submit">إضافة منطقة</button></form><div id="hotelList" class="hotel-list"></div></div></div></section>
-<section class="view" id="view-reports"><div class="section-head"><div><h1>التقارير والنسخ الاحتياطي</h1><p>احتفظ بنسخة من بياناتك أو صدّر سجل اليافطات.</p></div></div><div class="report-cards"><div class="panel"><div class="report-icon">⇩</div><h2>نسخة احتياطية كاملة</h2><p>تصدير الفنادق والمناطق واليافطات وسجل التغييرات بصيغة JSON.</p><button class="primary" id="backupBtn">تنزيل نسخة JSON</button></div><div class="panel"><div class="report-icon">▦</div><h2>تصدير سجل اليافطات</h2><p>تنزيل البيانات الأساسية بصيغة CSV لفتحها في Excel.</p><button class="secondary" id="csvBtn">تصدير CSV</button> <button class="secondary" id="xlsxBtn">تصدير Excel (.xlsx)</button></div><div class="panel"><div class="report-icon">⇧</div><h2>استعادة نسخة</h2><p>استيراد نسخة JSON محفوظة سابقًا. سيتم استبدال البيانات الحالية.</p><label class="file-btn">اختيار ملف JSON<input type="file" id="restoreFile" accept="application/json"></label></div></div><div class="panel"><h2>مساحة التخزين</h2><div id="stInfo" class="sign-meta"></div><div style="height:8px;background:#e8eee9;border-radius:6px;margin:8px 0"><div id="stBar" style="height:8px;background:#76bc21;border-radius:6px;width:0"></div></div><p>البيانات والصور بتتخزن على الجهاز نفسه. خُد نسخة احتياطية JSON بانتظام.</p><div id="backupReminder" class="lockbar" style="display:none;margin-top:12px"><span id="backupReminderTxt"></span><button class="small-btn" id="backupReminderBtn">نسخ الآن</button></div></div><div class="panel"><div class="report-icon">▤</div><h2>تقرير الفندق الشامل (PDF)</h2><p>تقرير منسّق لكل فندق: الملخص التنفيذي، التوزيع، سجل اللافتات بالصور، والملاحظات والتوقيع.</p><label>الفندق<select id="rpHotel"></select></label><label style="display:flex;gap:8px;align-items:center"><input type="checkbox" id="rpPhotos" checked style="width:auto"> تضمين الصور</label><div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:8px"><button class="primary" id="rpOpen">معاينة وحفظ PDF</button><button class="secondary" id="rpShare">مشاركة ملخص على واتساب</button></div><div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:8px"><button class="primary" id="rpWaPdf" style="background:#25d366;color:#fff">إرسال PDF على واتساب</button><button class="secondary" id="rpDl">تنزيل PDF</button></div></div></section><section class="view" id="view-settings"><div class="section-head"><div><h1>الإعدادات</h1><p>إعدادات التطبيق والبيانات.</p></div></div><div class="panel"><h2>🔒 قفل التطبيق</h2><p id="pinInfo" class="sign-meta"></p><p>رقم سري يُطلب عند فتح التطبيق، وبعد دقيقة من تركه في الخلفية. هذا قفل للواجهة وليس تشفيراً للبيانات.</p><div class="arow"><button class="primary" id="pinSet">تفعيل / تغيير الرقم</button><button class="small-btn" id="pinOff">إيقاف القفل</button></div></div><div class="panel" id="bkPanel"><h2>⇩ النسخ الاحتياطي</h2><p class="sign-meta" id="bkStatus">…</p><div class="arow"><button class="primary" id="bkNow">تنزيل نسخة JSON</button><label class="file-btn">استيراد نسخة<input type="file" id="bkImport" accept="application/json,.json"></label></div><p class="sign-meta" style="margin-top:10px">التطبيق بيحفظ نسخة داخلية تلقائياً على الجهاز (آخر ٥ نسخ) وبيحدّثها لما البيانات تتغير. الاسترجاع بيستبدل البيانات الحالية.</p><div id="bkList"></div></div><div class="panel"><h2>📲 تثبيت التطبيق</h2><p class="sign-meta">ثبّت التطبيق على شاشتك الرئيسية لفتحه كتطبيق كامل بشكل أسرع (يعمل دون اتصال).</p><div class="arow"><button class="primary" id="installAppBtn">⬇ تثبيت التطبيق</button><button class="secondary" id="installHelpBtn">كيف أثبّت؟</button></div></div><div class="panel"><h2>رقم واتساب المصنع</h2><p>اختياري: لو كتبته، زر «إرسال على واتساب» في أمر التشغيل هيفتح المحادثة معاه مباشرة. اكتبه بصيغة دولية بدون + (مثال: 201001234567).</p><input id="waNum" inputmode="numeric" placeholder="201001234567"><button class="secondary" id="saveWa" style="margin-top:8px">حفظ الرقم</button></div><div class="panel"><h2>رابط التطبيق للـ QR</h2><p>اختياري: لو كتبت رابط التطبيق، الـQR هيفتح اليافطة داخل التطبيق. لو تركته فاضي، الـQR هيحمل بيانات اليافطة كنص.</p><input id="appLink" placeholder="https://..."><button class="secondary" id="saveLink" style="margin-top:8px">حفظ الرابط</button></div><div class="panel"><h2>⚙️ الإعدادات</h2></div><div class="panel"><h2>🏢 بيانات الشركة</h2><p class="sign-meta">اسم الشركة والشعار يظهران في التقارير المصدّرة.</p><label>اسم الشركة<input id="compName" placeholder="اسم شركتك (اختياري)"></label><label style="margin-top:10px">شعار الشركة (اختياري)<div class="file-btn" style="margin-top:6px">رفع الشعار<input type="file" id="compLogo" accept="image/*"></div></label><div id="compLogoPrev" style="margin-top:8px"></div></div><div class="panel"><h2>📏 وحدة القياس</h2><label>وحدة الأبعاد في المقاسات</label><select id="unitSelect"><option value="cm">سم (cm)</option><option value="inch">بوصة (inch)</option></select></div><div class="panel warning"><b>ملاحظة:</b> هذه النسخة تحفظ البيانات على نفس المتصفح والجهاز. الاستخدام الجماعي بين عدة أجهزة يحتاج إلى قاعدة بيانات سحابية وتسجيل دخول في مرحلة لاحقة.</div></section>
+<section class="view" id="view-reports"><div class="section-head"><div><h1>التقارير والنسخ الاحتياطي</h1><p>احتفظ بنسخة من بياناتك أو صدّر سجل اليافطات.</p></div></div><div class="panel" id="bookCard" style="background:#f7fbf1;border-color:#d7ecc6"><h2>عرض توضيحي ١٥ دقيقة</h2><p class="sign-meta">لو حابب نوريك النظام على حصر فندقك، احجز مكالمة ١٥ دقيقة على واتساب. ولو عايز تشوف القيمة الأول، افتح المثال الجاهز.</p><div style="display:flex;gap:8px;flex-wrap:wrap"><a class="primary" id="bookBtn" href="https://wa.me/201278796494" target="_blank" rel="noopener" style="text-decoration:none;background:#25d366;color:#fff">احجز عرض توضيحي ١٥ دقيقة</a><button class="secondary" id="demoBtn">شوف مثال جاهز</button><a class="secondary" id="bookNum2" href="https://wa.me/201278796494" target="_blank" rel="noopener" style="text-decoration:none;direction:ltr">+20 127 879 6494</a></div></div><div class="report-cards"><div class="panel"><div class="report-icon">⇩</div><h2>نسخة احتياطية كاملة</h2><p>تصدير الفنادق والمناطق واليافطات وسجل التغييرات بصيغة JSON.</p><button class="primary" id="backupBtn">تنزيل نسخة JSON</button></div><div class="panel"><div class="report-icon">▦</div><h2>تصدير سجل اليافطات</h2><p>تنزيل البيانات الأساسية بصيغة CSV لفتحها في Excel.</p><button class="secondary" id="csvBtn">تصدير CSV</button> <button class="secondary" id="xlsxBtn">تصدير Excel (.xlsx)</button></div><div class="panel"><div class="report-icon">⇧</div><h2>استعادة نسخة</h2><p>استيراد نسخة JSON محفوظة سابقًا. سيتم استبدال البيانات الحالية.</p><label class="file-btn">اختيار ملف JSON<input type="file" id="restoreFile" accept="application/json"></label></div></div><div class="panel"><h2>مساحة التخزين</h2><div id="stInfo" class="sign-meta"></div><div style="height:8px;background:#e8eee9;border-radius:6px;margin:8px 0"><div id="stBar" style="height:8px;background:#76bc21;border-radius:6px;width:0"></div></div><p>البيانات والصور بتتخزن على الجهاز نفسه. خُد نسخة احتياطية JSON بانتظام.</p><div id="backupReminder" class="lockbar" style="display:none;margin-top:12px"><span id="backupReminderTxt"></span><button class="small-btn" id="backupReminderBtn">نسخ الآن</button></div></div><div class="panel"><div class="report-icon">▤</div><h2>تقرير الفندق الشامل (PDF)</h2><p>تقرير منسّق لكل فندق: الملخص التنفيذي، التوزيع، سجل اللافتات بالصور، والملاحظات والتوقيع.</p><label>الفندق<select id="rpHotel"></select></label><label style="display:flex;gap:8px;align-items:center"><input type="checkbox" id="rpPhotos" checked style="width:auto"> تضمين الصور</label><div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:8px"><button class="primary" id="rpOpen">معاينة وحفظ PDF</button><button class="secondary" id="rpShare">مشاركة ملخص على واتساب</button></div><div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:8px"><button class="primary" id="rpWaPdf" style="background:#25d366;color:#fff">إرسال PDF على واتساب</button><button class="secondary" id="rpDl">تنزيل PDF</button></div></div></section><section class="view" id="view-settings"><div class="section-head"><div><h1>الإعدادات</h1><p>إعدادات التطبيق والبيانات.</p></div></div><div class="panel"><h2>🔒 قفل التطبيق</h2><p id="pinInfo" class="sign-meta"></p><p>رقم سري يُطلب عند فتح التطبيق، وبعد دقيقة من تركه في الخلفية. هذا قفل للواجهة وليس تشفيراً للبيانات.</p><div class="arow"><button class="primary" id="pinSet">تفعيل / تغيير الرقم</button><button class="small-btn" id="pinOff">إيقاف القفل</button></div></div><div class="panel" id="bkPanel"><h2>⇩ النسخ الاحتياطي</h2><p class="sign-meta" id="bkStatus">…</p><div class="arow"><button class="primary" id="bkNow">تنزيل نسخة JSON</button><label class="file-btn">استيراد نسخة<input type="file" id="bkImport" accept="application/json,.json"></label></div><p class="sign-meta" style="margin-top:10px">التطبيق بيحفظ نسخة داخلية تلقائياً على الجهاز (آخر ٥ نسخ) وبيحدّثها لما البيانات تتغير. الاسترجاع بيستبدل البيانات الحالية.</p><div id="bkList"></div></div><div class="panel"><h2>📲 تثبيت التطبيق</h2><p class="sign-meta">ثبّت التطبيق على شاشتك الرئيسية لفتحه كتطبيق كامل بشكل أسرع (يعمل دون اتصال).</p><div class="arow"><button class="primary" id="installAppBtn">⬇ تثبيت التطبيق</button><button class="secondary" id="installHelpBtn">كيف أثبّت؟</button></div></div><div class="panel"><h2>رقم واتساب المصنع</h2><p>اختياري: لو كتبته، زر «إرسال على واتساب» في أمر التشغيل هيفتح المحادثة معاه مباشرة. اكتبه بصيغة دولية بدون + (مثال: 201001234567).</p><input id="waNum" inputmode="numeric" placeholder="201001234567"><button class="secondary" id="saveWa" style="margin-top:8px">حفظ الرقم</button></div><div class="panel"><h2>رابط التطبيق للـ QR</h2><p>اختياري: لو كتبت رابط التطبيق، الـQR هيفتح اليافطة داخل التطبيق. لو تركته فاضي، الـQR هيحمل بيانات اليافطة كنص.</p><input id="appLink" placeholder="https://..."><button class="secondary" id="saveLink" style="margin-top:8px">حفظ الرابط</button></div><div class="panel"><h2>⚙️ الإعدادات</h2></div><div class="panel"><h2>🏢 بيانات الشركة</h2><p class="sign-meta">اسم الشركة والشعار يظهران في التقارير المصدّرة.</p><label>اسم الشركة<input id="compName" placeholder="اسم شركتك (اختياري)"></label><label style="margin-top:10px">شعار الشركة (اختياري)<div class="file-btn" style="margin-top:6px">رفع الشعار<input type="file" id="compLogo" accept="image/*"></div></label><div id="compLogoPrev" style="margin-top:8px"></div></div><div class="panel"><h2>📏 وحدة القياس</h2><label>وحدة الأبعاد في المقاسات</label><select id="unitSelect"><option value="cm">سم (cm)</option><option value="inch">بوصة (inch)</option></select></div><div class="panel warning"><b>ملاحظة:</b> هذه النسخة تحفظ البيانات على نفس المتصفح والجهاز. الاستخدام الجماعي بين عدة أجهزة يحتاج إلى قاعدة بيانات سحابية وتسجيل دخول في مرحلة لاحقة.</div></section>
 </main></div>
 <div class="modal-backdrop" id="signModal"><section class="modal"><div class="modal-head"><div><h2 id="modalTitle">تسجيل يافطة جديدة</h2><small>أدخل بيانات نقطة اللافتة</small></div><button class="close" id="closeModal">×</button></div><form id="signForm"><input type="hidden" name="id">
 <div style="display:none"><label>الفندق<select name="hotelId" id="formHotel" required></select></label></div>
@@ -386,7 +386,7 @@ input:focus,select:focus,textarea:focus{border-color:var(--rh-green);box-shadow:
   <button id="tabMore" aria-label="المزيد">☰<span>المزيد</span></button>
 </nav>
 <div class="modal-backdrop" id="stageSheet" style="align-items:flex-end;padding:0"><section class="modal" style="border-radius:16px 16px 0 0;width:100%"><h2 style="margin:0 0 6px">مراحل العمل</h2><button class="pipe" data-pg="survey"><span class="pn" style="background:#546e7a">1</span><span class="pm"><b>المعاينة الميدانية</b></span></button><button class="pipe" data-pg="design"><span class="pn" style="background:#1565c0">2</span><span class="pm"><b>التصميم والاعتمادات</b></span></button><button class="pipe" data-pg="make"><span class="pn" style="background:#e65100">3</span><span class="pm"><b>التصنيع والجودة</b></span></button><button class="pipe" data-pg="install"><span class="pn" style="background:#00796b">4</span><span class="pm"><b>التركيب والتسليم</b></span></button></section></div>
-<div id="coachPill" class="cpill"></div><div class="modal-backdrop" id="welcome"><section class="modal" style="text-align:center"><h2>أهلاً بيك في ريزم للفنادق</h2><p>اكتب اسم فندقك وابدأ حصر اللافتات. الحصر بيتحفظ على الموبايل، وفي الآخر بتصدّر تقرير PDF وتبعته للمورد.</p><label style="text-align:right;display:block;margin-top:12px">اسم الفندق<input id="wHotel" placeholder="مثال: فندق شرم الشيخ" style="width:100%;margin-top:6px;min-height:46px"></label><label style="text-align:right;display:block;margin-top:10px">القسم أو الإدارة (اختياري)<input id="wDept" placeholder="مثال: الصيانة / التسويق" style="width:100%;margin-top:6px;min-height:46px"></label><button class="primary" id="wStart" style="width:100%;margin-top:14px;min-height:48px">يلا نبدأ</button><button class="secondary" id="wSkip" style="width:100%;margin-top:8px;min-height:44px">تخطي — أجرّب ببيانات تجريبية</button></section></div><div id="lb"><img id="lbImg" alt=""></div><div class="modal-backdrop" id="qrModal"><section class="modal" style="text-align:center"><div id="qrBig" style="width:240px;margin:0 auto"></div><b id="qrCode"></b><div class="sign-meta" id="qrInfo"></div><div class="modal-actions"><button class="secondary" id="qrClose">إغلاق</button><button class="primary" id="qrPrint">طباعة الملصق</button></div></section></div><div class="modal-backdrop" id="rpOv" style="align-items:flex-start;padding:0;overflow:auto"><div style="background:#fff;width:100%;min-height:100%"><div class="no-print" style="position:sticky;top:0;z-index:2;display:flex;gap:8px;padding:10px;background:#fff;border-bottom:1px solid var(--line)"><button class="primary" id="rpPrint">حفظ PDF / طباعة</button><button class="primary" id="rpWaPdf2" style="background:#25d366;color:#fff">PDF واتساب</button><button class="secondary" id="rpShare2">ملخص</button><button class="secondary" id="rpClose">إغلاق</button></div><div id="rpBody" style="padding:12px"></div></div></div><div class="modal-backdrop" id="pdfReady"><section class="modal" style="text-align:center"><h2>✅ ملف التقرير جاهز</h2><p id="pdfInfo" class="sign-meta"></p><button class="primary" id="pdfSend" style="background:#25d366;color:#fff;width:100%;min-height:48px">إرسال على واتساب</button><button class="secondary" id="pdfSave" style="width:100%;margin-top:8px;min-height:44px">حفظ على الجهاز</button><button class="text-btn" id="pdfClose" style="width:100%;margin-top:6px">إغلاق</button></section></div><div class="modal-backdrop" id="askBox"><section class="modal"><h2 id="askT" style="font-size:16px"></h2><input id="askV" style="width:100%;margin:10px 0;min-height:46px"><div class="arow"><button class="primary" id="askOk">حفظ</button><button class="small-btn" id="askNo">إلغاء</button><button class="small-btn" id="askDel" style="color:#b3261e">حذف</button></div></section></div>
+<div id="coachPill" class="cpill"></div><div class="modal-backdrop" id="welcome"><section class="modal" style="text-align:center"><h2>أهلاً بيك في ريزم للفنادق</h2><p>اكتب اسم فندقك وابدأ حصر اللافتات. الحصر بيتحفظ على الموبايل، وفي الآخر بتصدّر تقرير PDF وتبعته للمورد.</p><label style="text-align:right;display:block;margin-top:12px">اسم الفندق<input id="wHotel" placeholder="مثال: فندق شرم الشيخ" style="width:100%;margin-top:6px;min-height:46px"></label><label style="text-align:right;display:block;margin-top:10px">القسم أو الإدارة (اختياري)<input id="wDept" placeholder="مثال: الصيانة / التسويق" style="width:100%;margin-top:6px;min-height:46px"></label><button class="primary" id="wStart" style="width:100%;margin-top:14px;min-height:48px">يلا نبدأ</button><button class="secondary" id="wSkip" style="width:100%;margin-top:8px;min-height:44px">تخطي — أجرّب ببيانات تجريبية</button><div id="wCta" style="margin-top:14px;padding-top:12px;border-top:1px solid #e6ece7"><button class="secondary" id="wDemo" style="width:100%;min-height:46px">شوف مثال جاهز — حصر فندق كامل</button><a class="primary" id="wBook" href="https://wa.me/201278796494" target="_blank" rel="noopener" style="display:flex;width:100%;min-height:48px;margin-top:8px;text-decoration:none;background:#25d366;color:#fff">احجز عرض توضيحي ١٥ دقيقة</a><div class="sign-meta" style="margin-top:8px">واتساب مباشر: <a id="wBookNum" href="https://wa.me/201278796494" target="_blank" rel="noopener" style="color:#3f6b0d;font-weight:800;direction:ltr;display:inline-block">+20 127 879 6494</a></div></div></section></div><div id="lb"><img id="lbImg" alt=""></div><div class="modal-backdrop" id="qrModal"><section class="modal" style="text-align:center"><div id="qrBig" style="width:240px;margin:0 auto"></div><b id="qrCode"></b><div class="sign-meta" id="qrInfo"></div><div class="modal-actions"><button class="secondary" id="qrClose">إغلاق</button><button class="primary" id="qrPrint">طباعة الملصق</button></div></section></div><div class="modal-backdrop" id="rpOv" style="align-items:flex-start;padding:0;overflow:auto"><div style="background:#fff;width:100%;min-height:100%"><div class="no-print" style="position:sticky;top:0;z-index:2;display:flex;gap:8px;padding:10px;background:#fff;border-bottom:1px solid var(--line)"><button class="primary" id="rpPrint">حفظ PDF / طباعة</button><button class="primary" id="rpWaPdf2" style="background:#25d366;color:#fff">PDF واتساب</button><button class="secondary" id="rpShare2">ملخص</button><button class="secondary" id="rpClose">إغلاق</button></div><div id="rpBody" style="padding:12px"></div></div></div><div class="modal-backdrop" id="pdfReady"><section class="modal" style="text-align:center"><h2>✅ ملف التقرير جاهز</h2><p id="pdfInfo" class="sign-meta"></p><button class="primary" id="pdfSend" style="background:#25d366;color:#fff;width:100%;min-height:48px">إرسال على واتساب</button><button class="secondary" id="pdfSave" style="width:100%;margin-top:8px;min-height:44px">حفظ على الجهاز</button><button class="text-btn" id="pdfClose" style="width:100%;margin-top:6px">إغلاق</button></section></div><div class="modal-backdrop" id="askBox"><section class="modal"><h2 id="askT" style="font-size:16px"></h2><input id="askV" style="width:100%;margin:10px 0;min-height:46px"><div class="arow"><button class="primary" id="askOk">حفظ</button><button class="small-btn" id="askNo">إلغاء</button><button class="small-btn" id="askDel" style="color:#b3261e">حذف</button></div></section></div>
 <div id="undoBar" class="undobar"></div>
 <div id="lockScr" style="display:none;position:fixed;inset:0;z-index:1000;background:#fff;align-items:center;justify-content:center;flex-direction:column;gap:12px;padding:24px;text-align:center"><div style="width:76px;height:76px;border-radius:20px;background:#76bc21;color:#fff;font-size:46px;font-weight:800;display:grid;place-items:center">R</div><h2 style="margin:0">التطبيق مقفول 🔒</h2><input id="pinIn" type="password" inputmode="numeric" maxlength="8" placeholder="الرقم السري" autocomplete="off" style="width:min(260px,100%);min-height:52px;text-align:center;font-size:22px;letter-spacing:6px"><div id="pinMsg" style="color:#c62828;min-height:20px;font-size:13px"></div><button class="primary" id="pinGo" style="width:min(260px,100%);min-height:50px">فتح</button><button class="text-btn" id="pinForgot">نسيت الرقم؟</button></div>
 <div id="pwSheet"></div><div class="toast" id="toast" role="status"></div>
@@ -1880,6 +1880,16 @@ window.__trimReport=function(el){
 (function(){
 const LOGO='data:image/png;base64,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';
 const q1=s=>document.querySelector(s), qa=(s,r=document)=>[...r.querySelectorAll(s)];
+
+/* ---------- التواصل مع ريزم: حجز عرض توضيحي ---------- */
+const BOOK_PHONE='201278796494';
+const BOOK_PHONE_TXT='+20 127 879 6494';
+const BOOK_MSG='مساء الخير كابتن كريم، شفت مثال حصر اللافتات على ريزم وحابب أحجز عرض توضيحي ١٥ دقيقة.';
+const bookWa=()=>'https://wa.me/'+BOOK_PHONE+'?text='+encodeURIComponent(BOOK_MSG);
+const CAT_AR={Directional:'اتجاهية',Identification:'تعريفية',Information:'معلومات',Regulatory:'تنظيمية',Safety:'سلامة',Decorative:'ديكورية','Room Sign':'لافتات الغرف',Directory:'أدلة وخرائط','Exterior & Architectural':'خارجية ومعمارية','Parking & Vehicular':'مواقف ومركبات','Recreation & Pool':'ترفيه ومسابح وشاطئ',Accessibility:'إتاحة وذوي الإعاقة','Operational / BOH':'خلفية وعمليات','Temporary & Promo':'مؤقتة وترويجية'};
+const catAr=k=>CAT_AR[k]||k||'';
+const typeAr=(cat,ty)=>{ if(!ty)return ''; try{ for(const c of CAT){ const h=(c.types||[]).find(x=>x.v===ty); if(h&&h.ar)return h.ar; } }catch(e){} return ty; };
+window.__bookWa=bookWa;
 const uid=()=>db.uid();
 const pcs=n=>{n=Number(n)||0; return n===1?'قطعة':(n===2?'قطعتين':(n<=10?n+' قطع':n+' قطعة'));};
 const todayISO=()=>new Date().toISOString().slice(0,10);
@@ -2143,7 +2153,7 @@ function sharePayload(hid,planImgs){
     S:S.map(s=>({
       c:s.code, y:s.type||'', l:s.location||'', z:s.zone||'', k:s.category||'',
       q:Number(s.quantity||1), w:s.width||'', h:s.height||'',
-      n:s.notes||'', st:s.status||'',
+      n:s.notes||'', st:s.status||'', pr:s.priority||'',
       p:(s.plan&&planIdx[s.plan.planId]!==undefined)?[planIdx[s.plan.planId],Math.round(s.plan.x*1000),Math.round(s.plan.y*1000)]:null
     }))
   };
@@ -2153,6 +2163,7 @@ function sharePayload(hid,planImgs){
   return payload;
 }
 async function buildShare(hid){
+  if(!data.hotels.some(h=>h.id===hid)) throw new Error('الفندق مش موجود — اختار الفندق تاني');
   const plans=data.plans.filter(p=>p.hotelId===hid);
   /* 1) لينك قصير على السيرفر (Cloudflare KV) */
   try{
@@ -2187,8 +2198,16 @@ async function buildShare(hid){
   }
   return out;
 }
+function refreshShareHotels(){
+  const sel=document.getElementById('shHotel'); if(!sel)return;
+  const cur=sel.value;
+  fillSelect(sel,data.hotels.map(h=>({value:h.id,label:h.name})),'');
+  sel.value=data.hotels.some(h=>h.id===cur)?cur:(currentHotel()?.id||'');
+}
+window.__refreshShareHotels=refreshShareHotels;
 function shareCard(){
-  const v=document.getElementById('view-reports'); if(!v||document.getElementById('shareCard'))return;
+  const v=document.getElementById('view-reports'); if(!v)return;
+  if(document.getElementById('shareCard')){ refreshShareHotels(); return; }
   const card=document.createElement('div'); card.className='panel'; card.id='shareCard';
   card.innerHTML='<h2>⇗ رابط مشاركة للفندق والمورد</h2>'
    +'<p class="sign-meta">يفتح من أي موبايل من غير تسجيل ولا تطبيق — فيه المخطط واللافتات بالمناطق، ومنه حفظ PDF.</p>'
@@ -2200,7 +2219,9 @@ function shareCard(){
   fillSelect(q1('#shHotel'),data.hotels.map(h=>({value:h.id,label:h.name})),'');
   const h0=currentHotel(); if(h0&&q1('#shHotel')) q1('#shHotel').value=h0.id;
   q1('#shMake').onclick=async()=>{
-    const hid=q1('#shHotel').value; if(!hid)return toast('اختار فندق');
+    let hid=q1('#shHotel').value;
+    if(!data.hotels.some(h=>h.id===hid)){ refreshShareHotels(); hid=q1('#shHotel').value; }
+    if(!hid)return toast('اختار فندق');
     const btn=q1('#shMake'); btn.disabled=true; btn.textContent='جاري الإنشاء...';
     try{
       const r=await buildShare(hid);
@@ -2216,7 +2237,7 @@ function shareCard(){
         catch(e){ const el=q1('#shLink'); el.select(); document.execCommand&&document.execCommand('copy'); toast('الرابط اتنسخ'); }
       };
       q1('#shWa').onclick=()=>window.open('https://wa.me/?text='+encodeURIComponent('تقرير حصر اللافتات — '+ (data.hotels.find(x=>x.id===hid)?.name||'') +'\n'+r.link),'_blank');
-    }catch(e){ console.error(e); toast('مش قادر أعمل الرابط'); }
+    }catch(e){ console.error(e); toast((e&&e.message)||'مش قادر أعمل الرابط'); }
     btn.disabled=false; btn.textContent='إنشاء رابط المشاركة';
   };
 }
@@ -2235,10 +2256,11 @@ function viewerHtml(p){
 
   const rows=zones.map(z=>{
     const L=S.filter(s=>(s.z||'—')===z);
-    return '<div class="sv-zone"><h3>'+esc(z)+' <span>'+pcs(L.reduce((a,s)=>a+(Number(s.q)||1),0))+'</span></h3>'
+    return '<div class="sv-zone"><h3>'+esc(zoneAr(z))+' <span>'+pcs(L.reduce((a,s)=>a+(Number(s.q)||1),0))+'</span></h3>'
       +L.map(s=>'<article class="sv-item">'
-        +'<div class="sv-top"><b>'+esc(s.c)+'</b>'+(pinNo[s.c]?'<i class="sv-no">#'+pinNo[s.c]+'</i>':'')+'<span class="sv-q">×'+(s.q||1)+'</span></div>'
-        +'<div class="sv-t">'+esc(s.y||'')+(s.l?' — '+esc(s.l):'')+'</div>'
+        +'<div class="sv-top"><b>'+esc(s.c)+'</b>'+(pinNo[s.c]?'<i class="sv-no">#'+pinNo[s.c]+'</i>':'')+(s.pr?'<i class="sv-pr'+(String(s.pr).charAt(0)==='A'?' a':'')+'">'+esc(s.pr)+'</i>':'')+'<span class="sv-q">×'+(s.q||1)+'</span></div>'
+        +'<div class="sv-t">'+esc(typeAr(s.k,s.y))+(s.l?' — '+esc(s.l):'')+'</div>'
+        +(s.k?'<div class="sv-m">التصنيف: '+esc(catAr(s.k))+'</div>':'')
         +((s.w||s.h)?'<div class="sv-m">المقاس: '+(s.w||'—')+' × '+(s.h||'—')+' سم</div>':'')
         +(s.n?'<div class="sv-n">'+esc(s.n)+'</div>':'')
         +'</article>').join('')+'</div>';
@@ -2253,6 +2275,9 @@ function viewerHtml(p){
    +'<header class="sv-head">'+(p.lg?'<img class="sv-hlogo" src="'+p.lg+'" alt="">':'')+'<div><small>تقرير حصر اللافتات</small><b>'+esc(p.n||'')+'</b><span>'+esc(p.t||'')+'</span></div></header>'
    +'<div class="sv-stats"><div><b>'+S.length+'</b><span>بند</span></div><div><b>'+total+'</b><span>إجمالي القطع</span></div><div><b>'+zones.length+'</b><span>منطقة</span></div></div>'
    +'<div class="sv-note">التوصيفات دي مقترحة وقابلة للتعديل مع المورد حسب المكان والاستخدام.</div>'
+   +'<div class="sv-book"><b>حابب حصر زي ده لفندقك؟</b><span>عرض توضيحي ١٥ دقيقة أونلاين، في أي وقت يناسبك.</span>'
+   +'<a href="'+bookWa()+'" target="_blank" rel="noopener">احجز عرض توضيحي ١٥ دقيقة</a>'
+   +'<small>واتساب مباشر: <span dir="ltr">'+BOOK_PHONE_TXT+'</span></small></div>'
    +planHtml
    +'<section class="sv-sec"><h2>اللافتات المطلوبة</h2>'+rows+'</section>'
    +'<footer class="sv-foot"><button onclick="window.print()">حفظ PDF</button><span style="display:inline-flex;align-items:center;gap:6px"><img src="'+LOGO+'" alt="Rhythm" style="height:15px;width:auto;opacity:.6">تم الإنشاء بواسطة ريزم — Rhythm Integrated Solutions</span></footer>'
@@ -2287,16 +2312,402 @@ const VIEWER_CSS='<style>'
  +'#shareView .sv-t{font-size:12.5px;font-weight:700;margin:4px 0 2px}'
  +'#shareView .sv-m{font-size:11px;color:#7d8d82}'
  +'#shareView .sv-n{font-size:11.5px;color:#41544a;line-height:1.7;margin-top:5px;background:#f4f8f2;border-radius:10px;padding:7px 9px}'
+ +'#shareView .sv-book{margin:12px 14px 0;background:#0b120e;color:#fff;border-radius:18px;padding:16px;text-align:center}'
+ +'#shareView .sv-book b{display:block;font-size:14px;margin-bottom:4px}'
+ +'#shareView .sv-book span{display:block;color:#9fb3a4;font-size:11.5px;line-height:1.7}'
+ +'#shareView .sv-book a{display:block;margin:10px auto 0;max-width:320px;background:#25d366;color:#fff;text-decoration:none;border-radius:12px;padding:12px 16px;font-weight:800;font-size:13px}'
+ +'#shareView .sv-book small{display:block;margin-top:8px;color:#c9d6cc;font-size:11px}'
+ +'#shareView .sv-pr{font-style:normal;font-size:9.5px;font-weight:800;border-radius:20px;padding:1px 7px;background:#eef3ea;color:#5a6a61;white-space:nowrap}'
+ +'#shareView .sv-pr.a{background:#fdecec;color:#b3261e}'
  +'#shareView .sv-foot{margin:18px 14px 0;display:flex;flex-direction:column;gap:10px;align-items:center;color:#8a978e;font-size:10.5px}'
  +'#shareView .sv-foot button{background:linear-gradient(180deg,#95cc46,#6ea91b);color:#fff;border:0;border-radius:12px;padding:12px 22px;font-weight:800;font-size:13px;width:100%;max-width:320px}'
- +'@media print{#shareView .sv-foot button{display:none}#shareView{background:#fff}}'
+ +'@media print{#shareView .sv-foot button,#shareView .sv-book{display:none}#shareView{background:#fff}}'
  +'</style>';
 
+/* ---------- حصر تجريبي جاهز (مثال) — بيانات وهمية بالكامل، مش عميل حقيقي ---------- */
+const DEMO_SURVEY={
+"v": 1,
+"n": "فندق المثال — حصر نموذجي",
+"c": "DEMO",
+"t": new Intl.DateTimeFormat('ar-EG',{dateStyle:'long'}).format(new Date()),
+"lg": null,
+"S": [
+{
+"c": "S-001",
+"y": "Main Gate Sign",
+"l": "مدخل الموقع من الطريق",
+"z": "Gate",
+"k": "Exterior & Architectural",
+"q": 1,
+"w": 300,
+"h": 100,
+"n": "",
+"st": "",
+"pr": "A - حرجة"
+},
+{
+"c": "S-002",
+"y": "Pylon / Totem",
+"l": "مدخل الفندق من الشارع",
+"z": "Main Entrance",
+"k": "Exterior & Architectural",
+"q": 1,
+"w": 250,
+"h": 400,
+"n": "التوتيم عليه اللوجو واتجاهات المطعم والشاطئ",
+"st": "",
+"pr": "A - حرجة"
+},
+{
+"c": "S-003",
+"y": "Main Entrance ID",
+"l": "الواجهة الشمالية",
+"z": "Main Entrance",
+"k": "Identification",
+"q": 2,
+"w": 120,
+"h": 40,
+"n": "",
+"st": "",
+"pr": "B - عالية"
+},
+{
+"c": "S-004",
+"y": "Hotel Directory Board",
+"l": "اللوبي — يمين الاستقبال",
+"z": "Lobby",
+"k": "Directory",
+"q": 1,
+"w": 180,
+"h": 120,
+"n": "دليل الفندق بالمناطق الرئيسية",
+"st": "",
+"pr": "A - حرجة"
+},
+{
+"c": "S-005",
+"y": "Reception",
+"l": "اللوبي",
+"z": "Lobby",
+"k": "Identification",
+"q": 2,
+"w": 90,
+"h": 25,
+"n": "",
+"st": "",
+"pr": "B - عالية"
+},
+{
+"c": "S-006",
+"y": "Wall Directional",
+"l": "اللوبي — نهاية الممر",
+"z": "Corridor",
+"k": "Directional",
+"q": 6,
+"w": 90,
+"h": 20,
+"n": "اتجاهات: المطعم، المسبح، الشاطئ، السبا",
+"st": "",
+"pr": "B - عالية"
+},
+{
+"c": "S-007",
+"y": "Floor / Level Number",
+"l": "ردهة المصاعد — كل دور",
+"z": "Floors",
+"k": "Directional",
+"q": 5,
+"w": 60,
+"h": 40,
+"n": "أرقام الأدوار من ١ إلى ٥",
+"st": "",
+"pr": "C - متوسطة"
+},
+{
+"c": "S-008",
+"y": "Lift Directory",
+"l": "ردهة المصاعد — الدور الأرضي",
+"z": "Lifts",
+"k": "Directory",
+"q": 1,
+"w": 120,
+"h": 60,
+"n": "",
+"st": "",
+"pr": "C - متوسطة"
+},
+{
+"c": "S-009",
+"y": "Lift ID",
+"l": "المصاعد — ٤ مصاعد",
+"z": "Lifts",
+"k": "Identification",
+"q": 4,
+"w": 30,
+"h": 20,
+"n": "",
+"st": "",
+"pr": "C - متوسطة"
+},
+{
+"c": "S-010",
+"y": "Room Number + Braille",
+"l": "ممرات الغرف — الأدوار ١–٥",
+"z": "Guest Rooms & Suites",
+"k": "Room Sign",
+"q": 240,
+"w": 25,
+"h": 10,
+"n": "ترقيم الغرف بطريقة برايل",
+"st": "",
+"pr": "B - عالية"
+},
+{
+"c": "S-011",
+"y": "Corridor Room-Range",
+"l": "ممرات الغرف — كل دور",
+"z": "Guest Rooms & Suites",
+"k": "Room Sign",
+"q": 10,
+"w": 60,
+"h": 15,
+"n": "",
+"st": "",
+"pr": "C - متوسطة"
+},
+{
+"c": "S-012",
+"y": "Emergency Exit",
+"l": "الممرات — كل دور",
+"z": "Corridor",
+"k": "Safety",
+"q": 25,
+"w": 30,
+"h": 15,
+"n": "مضيئة فوتولوميسنت",
+"st": "",
+"pr": "A - حرجة"
+},
+{
+"c": "S-013",
+"y": "Fire Extinguisher",
+"l": "الممرات والمناطق الخلفية",
+"z": "Corridor",
+"k": "Safety",
+"q": 18,
+"w": 20,
+"h": 20,
+"n": "",
+"st": "",
+"pr": "A - حرجة"
+},
+{
+"c": "S-014",
+"y": "Evacuation Plan",
+"l": "كل دور عند ردهة المصاعد",
+"z": "Floors",
+"k": "Safety",
+"q": 5,
+"w": 40,
+"h": 30,
+"n": "مخطط الإخلاء لكل دور",
+"st": "",
+"pr": "A - حرجة"
+},
+{
+"c": "S-015",
+"y": "Restaurant / Outlet ID",
+"l": "المطعم الرئيسي",
+"z": "Restaurants",
+"k": "Identification",
+"q": 1,
+"w": 150,
+"h": 50,
+"n": "",
+"st": "",
+"pr": "B - عالية"
+},
+{
+"c": "S-016",
+"y": "Menu Board",
+"l": "مدخل المطعم",
+"z": "Restaurants",
+"k": "Information",
+"q": 2,
+"w": 90,
+"h": 120,
+"n": "قابل للتحديث — شرائح مغناطيسية",
+"st": "",
+"pr": "C - متوسطة"
+},
+{
+"c": "S-017",
+"y": "Opening Hours",
+"l": "المطعم والبار",
+"z": "Restaurants",
+"k": "Information",
+"q": 3,
+"w": 40,
+"h": 30,
+"n": "",
+"st": "",
+"pr": "D - منخفضة"
+},
+{
+"c": "S-018",
+"y": "Pool Rules",
+"l": "مدخل المسبح",
+"z": "Pool",
+"k": "Regulatory",
+"q": 2,
+"w": 80,
+"h": 60,
+"n": "",
+"st": "",
+"pr": "B - عالية"
+},
+{
+"c": "S-019",
+"y": "Pool Depth Marker",
+"l": "حوض المسبح",
+"z": "Pool",
+"k": "Safety",
+"q": 4,
+"w": 40,
+"h": 20,
+"n": "مقاسات العمق ١.٢ و٢.٤ م",
+"st": "",
+"pr": "A - حرجة"
+},
+{
+"c": "S-020",
+"y": "Beach Zone Marker",
+"l": "الشاطئ — مداخل المناطق",
+"z": "Beach",
+"k": "Recreation & Pool",
+"q": 6,
+"w": 60,
+"h": 40,
+"n": "",
+"st": "",
+"pr": "C - متوسطة"
+},
+{
+"c": "S-021",
+"y": "Safety Flag Station",
+"l": "برج الإنقاذ على الشاطئ",
+"z": "Beach",
+"k": "Recreation & Pool",
+"q": 1,
+"w": 90,
+"h": 60,
+"n": "لوحة أعلام السلامة اليومية",
+"st": "",
+"pr": "B - عالية"
+},
+{
+"c": "S-022",
+"y": "Spa / Gym ID",
+"l": "مدخل السبا والجيم",
+"z": "Spa",
+"k": "Identification",
+"q": 2,
+"w": 90,
+"h": 30,
+"n": "",
+"st": "",
+"pr": "C - متوسطة"
+},
+{
+"c": "S-023",
+"y": "Accessible Toilet",
+"l": "الحمامات العامة — اللوبي",
+"z": "Public Toilets",
+"k": "Accessibility",
+"q": 3,
+"w": 30,
+"h": 20,
+"n": "",
+"st": "",
+"pr": "B - عالية"
+},
+{
+"c": "S-024",
+"y": "Accessible Parking",
+"l": "الباركنج — أول صف",
+"z": "Parking",
+"k": "Accessibility",
+"q": 4,
+"w": 60,
+"h": 40,
+"n": "",
+"st": "",
+"pr": "B - عالية"
+},
+{
+"c": "S-025",
+"y": "Parking Entrance",
+"l": "مدخل الباركنج",
+"z": "Parking",
+"k": "Parking & Vehicular",
+"q": 1,
+"w": 200,
+"h": 60,
+"n": "",
+"st": "",
+"pr": "C - متوسطة"
+},
+{
+"c": "S-026",
+"y": "Staff Entrance",
+"l": "المدخل الخلفي",
+"z": "BOH",
+"k": "Operational / BOH",
+"q": 2,
+"w": 90,
+"h": 30,
+"n": "",
+"st": "",
+"pr": "D - منخفضة"
+},
+{
+"c": "S-027",
+"y": "Service Corridor",
+"l": "ممرات الخدمة — الدور الأرضي",
+"z": "Service Corridors",
+"k": "Operational / BOH",
+"q": 8,
+"w": 60,
+"h": 15,
+"n": "",
+"st": "",
+"pr": "D - منخفضة"
+},
+{
+"c": "S-028",
+"y": "Kids Club",
+"l": "منطقة الأطفال",
+"z": "Kids Club",
+"k": "Identification",
+"q": 1,
+"w": 120,
+"h": 40,
+"n": "",
+"st": "",
+"pr": "C - متوسطة"
+}
+]
+};
+window.__openDemo=()=>{ try{ if(location.hash!=='#demo') history.replaceState(null,'','#demo'); }catch(_){ location.hash='#demo'; } maybeViewer(); };
+
 async function maybeViewer(){
+  const demo=location.hash==='#demo';
   const m=location.hash.match(/^#r=(.+)$/);
   const sm=location.pathname.match(/^\/s\/([A-Za-z0-9]{6,10})\/?$/);
   let p=null, shortKey=null;
-  if(m){
+  if(demo){
+    p=DEMO_SURVEY;
+  }else if(m){
     try{ p=await unpack(decodeURIComponent(m[1])); }catch(e){ console.error(e); return false; }
   }else if(sm){
     shortKey=sm[1].toUpperCase();
@@ -2325,7 +2736,14 @@ async function maybeViewer(){
     el.addEventListener('click',()=>{ el.classList.toggle('zoomed'); });
   });
   const b=document.getElementById('svOpenApp');
-  if(b)b.onclick=()=>{ if(shortKey){ location.href='/'; } else { location.hash=''; location.reload(); } };
+  if(b){
+    if(demo){
+      b.textContent='رجوع للتطبيق';
+      b.onclick=()=>{ d.remove(); document.body.classList.remove('sharing'); document.body.style.overflow=''; try{ history.replaceState(null,'',location.pathname+location.search); }catch(_){ location.hash=''; } };
+    }else{
+      b.onclick=()=>{ if(shortKey){ location.href='/'; } else { location.hash=''; location.reload(); } };
+    }
+  }
   return true;
 }
 
@@ -2656,6 +3074,14 @@ render=function(){ _r2(); try{ hotelStats(); }catch(e){} };
 })();
 
 </script>
+
+
+
+
+
+
+
+
 
 
 
@@ -3271,6 +3697,20 @@ render=function(){ _r2(); try{ hotelStats(); }catch(e){} };
     }, 900);
   }
 
+  /* أزرار «شوف مثال جاهز» و«احجز عرض توضيحي» — تفتح مثال جاهز أو واتساب ريزم */
+  function wireCta() {
+    const wa = window.__bookWa ? window.__bookWa() : 'https://wa.me/201278796494';
+    ['wBook', 'bookBtn'].forEach((id) => { const a = el(id); if (a) a.href = wa; });
+    ['wBookNum', 'bookNum2'].forEach((id) => { const a = el(id); if (a) a.href = 'https://wa.me/201278796494'; });
+    const openDemo = () => { try { if (window.__openDemo) window.__openDemo(); } catch (e) {} };
+    ['wDemo', 'demoBtn'].forEach((id) => {
+      const b = el(id);
+      if (!b || b.dataset.cta) return;
+      b.dataset.cta = '1';
+      b.onclick = openDemo;
+    });
+  }
+
   /* شيل «تخطي ببيانات تجريبية» وضيف طريق الانضمام لمهندس جاي بكود */
   function tuneWelcome() {
     const skip = el('wSkip');
@@ -3317,6 +3757,7 @@ render=function(){ _r2(); try{ hotelStats(); }catch(e){} };
     mount();
     lockChip();
     tuneWelcome();
+    wireCta();
     welcomeIfNeeded();
     const ws = el('wStart');
     if (ws && !ws.dataset.hooked) {
@@ -3333,6 +3774,8 @@ render=function(){ _r2(); try{ hotelStats(); }catch(e){} };
       try {
         lockChip();
         paint();
+        wireCta();
+        if (window.__refreshShareHotels) window.__refreshShareHotels();
       } catch (e) {}
     };
   }
