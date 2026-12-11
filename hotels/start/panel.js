@@ -1,6 +1,6 @@
-/* ===== ريزم للفنادق — بدء فندق حقيقي =====
-   الشيب اللي فوق بيبدّل بين الفنادق الموجودة بس. الخانة دي بتعمل فندق جديد
-   وتشيل البيانات التجريبية، وبتفتح شاشة البداية كل مرة لو لسه مفيش فندق حقيقي. */
+/* ===== ريزم للفنادق — النسخة مقفولة على فندق واحد =====
+   مفيش إنشاء فندق من جوه نسخة الفنادق. الطريق الوحيد: كود الفندق + الرقم السري من ريزم.
+   الشيب فوق شمال بيعرض اسم الفندق بس، من غير قايمة. */
 (function () {
   const T = () => window.__T;
   const el = (id) => document.getElementById(id);
@@ -10,78 +10,121 @@
     const id = (d.settings || {}).currentHotelId;
     return (d.hotels || []).find((h) => h.id === id) || (d.hotels || [])[0] || null;
   }
-  const isDemo = (h) => h && (h.id === 'hotel-demo' || /تجريبي/.test(h.name || ''));
+  const connected = () => {
+    try {
+      return !!window.__sync.state().token;
+    } catch (e) {
+      return false;
+    }
+  };
 
-  function realHotels() {
-    return (T().data.hotels || []).filter((h) => !isDemo(h));
+  /* ---------- الشيب: اسم الفندق بس ---------- */
+  function lockChip() {
+    const sel = el('hotelSwitch');
+    if (!sel) return;
+    sel.style.display = 'none';
+    let chip = el('hotelChip');
+    if (!chip) {
+      chip = document.createElement('div');
+      chip.id = 'hotelChip';
+      chip.style.cssText =
+        'display:flex;align-items:center;gap:6px;max-width:44vw;padding:0 14px;height:42px;border-radius:12px;' +
+        'border:1px solid var(--line,#e3e9e3);background:#fff;font-weight:700;font-size:13px;' +
+        'white-space:nowrap;overflow:hidden;text-overflow:ellipsis';
+      sel.parentNode.insertBefore(chip, sel);
+    }
+    const h = activeHotel();
+    chip.textContent = h ? h.name : 'من غير فندق';
+    chip.title = h ? `${h.name} — كود ${h.code}` : 'انضم بكود الفندق';
   }
 
+  /* ---------- شاشة البداية = انضمام بكود ---------- */
+  function welcomeJoin() {
+    const w = el('welcome');
+    if (!w) return;
+    const box = w.querySelector('section') || w;
+    box.innerHTML =
+      '<h2>أهلاً بيك في ريزم للفنادق</h2>' +
+      '<p>اكتب كود الفندق والرقم السري اللي جابهم لك ريزم، وهتشوف حصر الفندق على جهازك.</p>' +
+      '<label style="text-align:right;display:block;margin-top:14px">كود الفندق' +
+      '<input id="wjCode" placeholder="8 حروف" autocapitalize="characters" style="width:100%;margin-top:6px;min-height:46px;text-transform:uppercase"></label>' +
+      '<label style="text-align:right;display:block;margin-top:10px">الرقم السري' +
+      '<input id="wjPin" inputmode="numeric" type="password" autocomplete="off" style="width:100%;margin-top:6px;min-height:46px"></label>' +
+      '<button class="primary" id="wjGo" style="width:100%;margin-top:14px;min-height:48px">انضم بكود الفندق</button>' +
+      '<p class="sign-meta" id="wjMsg" style="margin-top:10px;min-height:18px"></p>' +
+      '<button class="secondary" id="wjLater" style="width:100%;margin-top:6px;min-height:44px">بعدين — التطبيق شغال أوفلاين</button>';
+    el('wjGo').onclick = async () => {
+      const code = (el('wjCode').value || '').toUpperCase().replace(/[^A-Z0-9]/g, '');
+      const pin = (el('wjPin').value || '').replace(/\D/g, '');
+      const msg = el('wjMsg');
+      if (code.length < 6) return (msg.textContent = 'اكتب كود الفندق صح');
+      if (pin.length < 4) return (msg.textContent = 'اكتب الرقم السري');
+      msg.textContent = 'بيتم الانضمام…';
+      try {
+        await window.__sync.join(code, pin);
+        w.classList.remove('open');
+        msg.textContent = '';
+        paint();
+        lockChip();
+        T().toast('تم الانضمام للفندق');
+      } catch (e) {
+        const m = String(e.message || e);
+        msg.textContent =
+          m === 'wrong_pin' ? 'الرقم السري غلط' : m === 'not_found' ? 'الكود مش موجود — راجع ريزم' : m === 'offline' ? 'محتاج نت للانضمام' : 'مقدرتش أنضم: ' + m;
+      }
+    };
+    el('wjLater').onclick = () => w.classList.remove('open');
+  }
+
+  /* ---------- خانة الفندق في الإعدادات ---------- */
   function paint() {
     const box = el('startBody');
     if (!box) return;
     const h = activeHotel();
-    const demoOnly = !realHotels().length;
+    const on = connected();
     const status = el('startStatus');
     if (status) {
-      status.textContent = h
-        ? isDemo(h)
-          ? 'إنت دلوقتي على البيانات التجريبية. ابدأ فندقك الحقيقي من هنا.'
-          : `الفندق الحالي: ${h.name} (كود ${h.code})`
-        : 'مفيش فندق. ابدأ بفندقك الحقيقي.';
+      status.textContent = on && h ? `${h.name} — كود ${h.code}` : 'مش متصل بفندق. الكود والرقم السري بيجوا من ريزم.';
     }
     box.innerHTML =
-      `<div class="arow" style="flex-wrap:wrap"><button class="primary" id="startNewBtn">${demoOnly ? 'ابدأ فندق حقيقي' : 'إضافة فندق تاني'}</button></div>` +
-      (demoOnly && h && isDemo(h) ? '<p class="sign-meta" style="margin-top:8px">البيانات التجريبية هتتشال تلقائي لما تعمل فندقك (لو مفيش عليها يافطات مسجّلة).</p>' : '') +
+      (on
+        ? '<p class="sign-meta">الحصر بيوصل لكل الأجهزة اللي انضمت بنفس الكود. عدد المهندسين مفتوح.</p>' +
+          '<div class="arow" style="flex-wrap:wrap"><button class="secondary" id="startSwitchBtn">تغيير الفندق</button></div>'
+        : '<div class="arow" style="flex-wrap:wrap"><button class="primary" id="startJoinBtn">انضم بكود الفندق</button></div>') +
       '<div id="startForm"></div>';
-    const keep = el('startForm');
-    if (keep && keep.dataset.open === '1') { /* سيب الفورم مفتوح لو المستخدم بيكتب */ }
-    el('startNewBtn').onclick = form;
+    if (on) {
+      el('startSwitchBtn').onclick = async () => {
+        if (!confirm('تغيير الفندق هيفصل الجهاز عن الفندق الحالي. البيانات المحلية هتتشال لما تنضم للفندق الجديد. نكمل؟')) return;
+        try {
+          await fetch;
+        } catch (e) {}
+        const s = window.__sync.state();
+        try {
+          await fetch((localStorage.getItem('rhythmSyncApi') || 'https://rhythm-hotels-sync.kareem-wahba.workers.dev').replace(/\/$/, '') + '/api/leave', {
+            method: 'POST',
+            headers: { 'content-type': 'application/json', authorization: 'Bearer ' + s.token },
+            body: '{}',
+          });
+        } catch (e) {}
+        window.__sync.reset();
+        const w = el('welcome');
+        if (w) {
+          welcomeJoin();
+          w.classList.add('open');
+        }
+        paint();
+      };
+    } else {
+      el('startJoinBtn').onclick = () => {
+        const w = el('welcome');
+        if (w) {
+          welcomeJoin();
+          w.classList.add('open');
+        }
+      };
+    }
   }
-
-  function form() {
-    const h = activeHotel();
-    const zones = (h && h.zones && h.zones.length ? h.zones : []).slice();
-    el('startForm').innerHTML =
-      `<div style="margin-top:12px">
-         <label>اسم الفندق<input id="stName" placeholder="مثال: فندق شرم الشيخ"></label>
-         <label style="margin-top:8px">كود الفندق (اختياري)<input id="stCode" maxlength="6" placeholder="SHM"></label>
-         <button class="primary" id="stGo" style="margin-top:10px">حفظ وابدأ</button>
-       </div>`;
-    el('stName').focus();
-    el('stGo').onclick = () => {
-      const d = T().data;
-      const name = (el('stName').value || '').trim();
-      if (!name) return T().toast('اكتب اسم الفندق');
-      let code = (el('stCode').value || '').trim().toUpperCase().replace(/[^A-Z0-9]/g, '');
-      if (!code) code = (name.replace(/[^A-Za-z0-9]/g, '').toUpperCase().slice(0, 5) || 'HTL' + Math.floor(100 + Math.random() * 900));
-      if ((d.hotels || []).some((x) => (x.code || '').toUpperCase() === code)) return T().toast('كود الفندق مستخدم بالفعل');
-      const id = crypto.randomUUID ? crypto.randomUUID() : String(Date.now());
-      d.hotels = d.hotels || [];
-      d.hotels.push({ id, name, code, zones: zones.length ? zones : ['المدخل واللوبي'] });
-      d.settings = d.settings || {};
-      d.settings.currentHotelId = id;
-      d.settings.welcomed = true;
-      d.settings.useDemo = false;
-      /* شيل الفندق التجريبي لو مفيش عليه يافطات */
-      const demo = d.hotels.filter(isDemo);
-      demo.forEach((dh) => {
-        const hasSigns = (d.signs || []).some((s) => s.hotelId === dh.id);
-        const hasOther = (d.designs || []).some((x) => x.hotelId === dh.id) || (d.wos || []).some((x) => x.hotelId === dh.id);
-        if (!hasSigns && !hasOther) d.hotels = d.hotels.filter((x) => x.id !== dh.id);
-      });
-      T().db.write(d);
-      T().render();
-      const sel = el('hotelSwitch');
-      if (sel) {
-        sel.value = id;
-        sel.dispatchEvent(new Event('change'));
-      }
-      T().toast('تم إنشاء الفندق — ابدأ الحصر');
-      const f = el('startForm');
-      if (f) f.innerHTML = '';
-      paint();
-    };
-  }
+  window.__hotelPaint = paint;
 
   function mount() {
     const view = el('view-settings');
@@ -96,47 +139,31 @@
     paint();
   }
 
-  /* شاشة البداية تفتح كل مرة لو لسه مفيش فندق حقيقي */
-  function welcomeIfDemoOnly() {
-    const w = el('welcome');
-    if (!w) return;
-    if (realHotels().length) return;
+  /* شاشة الانضمام تفتح لحد ما الجهاز يبقى متصل بفندق */
+  function welcomeIfNeeded() {
+    if (connected()) return;
     setTimeout(() => {
+      const w = el('welcome');
+      if (!w || connected()) return;
+      welcomeJoin();
       w.classList.add('open');
-      const inp = el('wHotel');
-      if (inp) inp.focus();
     }, 900);
-  }
-
-  /* نفس التنظيف لو بدأ من شاشة البداية */
-  function cleanupDemo() {
-    const d = T().data;
-    if (!realHotels().length) return;
-    const demo = (d.hotels || []).filter(isDemo);
-    let changed = false;
-    demo.forEach((dh) => {
-      const used = (d.signs || []).some((s) => s.hotelId === dh.id) ||
-        (d.designs || []).some((x) => x.hotelId === dh.id) ||
-        (d.wos || []).some((x) => x.hotelId === dh.id);
-      if (!used) { d.hotels = d.hotels.filter((x) => x.id !== dh.id); changed = true; }
-    });
-    if (changed) { T().db.write(d); T().render(); paint(); }
   }
 
   function boot() {
     mount();
-    welcomeIfDemoOnly();
-    const ws = el('wStart');
-    if (ws && !ws.dataset.hooked) {
-      const prev = ws.onclick;
-      ws.dataset.hooked = '1';
-      ws.onclick = function (e) {
-        if (prev) prev.call(this, e);
-        setTimeout(() => { try { cleanupDemo(); } catch (_) {} }, 400);
-      };
-    }
+    lockChip();
+    welcomeIfNeeded();
+    const r = T().render;
+    T().render = function () {
+      r();
+      try {
+        lockChip();
+        paint();
+      } catch (e) {}
+    };
   }
-  window.__start = { paint, realHotels };
+
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', () => setTimeout(boot, 700));
   else setTimeout(boot, 700);
 })();

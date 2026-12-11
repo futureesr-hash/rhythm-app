@@ -68,7 +68,6 @@
       changes.push({ kind, id: item.id, upd, payload: item });
     };
     (d.signs || []).forEach((s) => s && s.id && put('sign', s));
-    (d.hotels || []).forEach((h) => h && h.id && put('hotel', h));
     Object.keys(st.shadow).forEach((k) => {
       if (seen[k]) return;
       const sh = st.shadow[k];
@@ -217,13 +216,11 @@
     const status = el('syncStatus');
     if (!st.token) {
       if (status) status.textContent = 'مش مفعّلة. فعّلها عشان فريق الفندق يشتغل على نفس الحصر من أكتر من جهاز.';
-      if (!el('syncCreateBtn')) {
+      if (!el('syncJoinBtn')) {
         box.innerHTML =
-          '<div class="arow"><button class="primary" id="syncCreateBtn">إنشاء كود للفندق</button>' +
-          '<button class="secondary" id="syncJoinBtn">الانضمام بكود</button></div>' +
+          '<div class="arow"><button class="primary" id="syncJoinBtn">انضم بكود الفندق</button></div>' +
           '<div id="syncForm"></div>' +
-          '<p class="sign-meta" style="margin-top:10px">التطبيق شغال أوفلاين زي ما هو. المزامنة بتحصل لما يكون فيه نت.</p>';
-        el('syncCreateBtn').onclick = () => formCreate();
+          '<p class="sign-meta" style="margin-top:10px">الكود والرقم السري بيجوا من ريزم. التطبيق شغال أوفلاين زي ما هو، والمزامنة بتحصل لما يكون فيه نت.</p>';
         el('syncJoinBtn').onclick = () => formJoin();
       }
       return;
@@ -265,32 +262,25 @@
     window.open('https://wa.me/?text=' + encodeURIComponent(txt), '_blank');
   }
 
-  function formCreate() {
-    el('syncForm').innerHTML =
-      `<div style="margin-top:12px">
-         <label>رقم سري للمشاركة (4-8 أرقام)<input id="syncPin1" inputmode="numeric" type="password" autocomplete="new-password"></label>
-         <label style="margin-top:8px">تأكيد الرقم<input id="syncPin2" inputmode="numeric" type="password" autocomplete="new-password"></label>
-         <label style="margin-top:8px">اسم الفندق (اختياري)<input id="syncName" value="${((T().data.hotels || [])[0] || {}).name || ''}"></label>
-         <button class="primary" id="syncCreateGo" style="margin-top:10px">إنشاء الكود</button>
-       </div>`;
-    el('syncCreateGo').onclick = async () => {
-      const p1 = (el('syncPin1').value || '').replace(/\D/g, '');
-      const p2 = (el('syncPin2').value || '').replace(/\D/g, '');
-      if (p1.length < 4 || p1.length > 8) return toast('الرقم السري 4-8 أرقام');
-      if (p1 !== p2) return toast('الرقمين مش متطابقين');
-      if (!navigator.onLine) return toast('محتاج نت لإنشاء الكود');
-      try {
-        const r = await api('/api/room', { pin: p1, name: el('syncName').value || '', deviceName: deviceName() });
-        st = { code: r.code, token: r.token, deviceId: r.deviceId, seq: 0, shadow: {}, lastSync: 0 };
-        persist();
-        toast('اتعمل كود الفندق');
-        paint();
-        syncNow(false);
-      } catch (e) {
-        toast('مقدرتش أعمل الكود: ' + e.message);
-      }
-    };
+  async function joinRoom(code, pin) {
+    if (!navigator.onLine) throw new Error('offline');
+    const r = await api('/api/join', { code, pin, deviceName: deviceName() });
+    /* نسخة الفنادق بتتقفل على فندق واحد: بنمسح المحلي ونسحب بيانات الغرفة */
+    const d = T().data;
+    d.hotels = [];
+    d.signs = [];
+    T().db.write(d);
+    T().render();
+    st = { code: r.code, token: r.token, deviceId: r.deviceId, seq: 0, shadow: {}, lastSync: 0 };
+    persist();
+    paint();
+    await syncNow(false);
+    T().render();
+    if (window.__syncDraw) window.__syncDraw();
+    if (window.__hotelPaint) window.__hotelPaint();
+    return r;
   }
+  window.__syncJoin = joinRoom;
 
   function formJoin() {
     el('syncForm').innerHTML =
@@ -306,23 +296,8 @@
       if (pin.length < 4) return toast('اكتب الرقم السري');
       if (!navigator.onLine) return toast('محتاج نت للانضمام');
       try {
-        const r = await api('/api/join', { code, pin, deviceName: deviceName() });
-        /* جهاز جديد عليه بيانات تجريبية بس: ننضّفه قبل أول سحب عشان ميرفعش التجريبي للغرفة */
-        const d = T().data;
-        const real = (d.hotels || []).filter((h) => h && h.id !== 'hotel-demo');
-        if (!real.length) {
-          d.hotels = [];
-          d.signs = (d.signs || []).filter((s) => s && s.hotelId !== 'hotel-demo');
-          T().db.write(d);
-          T().render();
-        }
-        st = { code: r.code, token: r.token, deviceId: r.deviceId, seq: 0, shadow: {}, lastSync: 0 };
-        persist();
+        await joinRoom(code, pin);
         toast('تم الانضمام');
-        paint();
-        await syncNow(false);
-        T().render();
-        if (window.__syncDraw) window.__syncDraw();
       } catch (e) {
         toast(e.message === 'wrong_pin' ? 'الرقم السري غلط' : e.message === 'not_found' ? 'الكود مش موجود' : 'مقدرتش أنضم: ' + e.message);
       }
@@ -429,7 +404,7 @@
     paint();
   }
 
-  window.__sync = { syncNow, state: () => st, paint, reset: () => { st = { shadow: {} }; persist(); paint(); } };
+  window.__sync = { syncNow, join: joinRoom, state: () => st, paint, reset: () => { st = { shadow: {} }; persist(); paint(); } };
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', () => setTimeout(boot, 600));
   else setTimeout(boot, 600);
 })();
