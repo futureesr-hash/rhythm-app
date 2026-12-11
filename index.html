@@ -194,7 +194,20 @@ input,select,textarea{border-radius:12px}
 .in-deliver{background:#eef5e6;color:#34520f;border:1px solid #cfe5b2}
 .in-undeliver{background:#fef2f2;color:#b3261e;border:1px solid #fecaca}
 .go-install{background:#e0f4f1!important;color:#00796b!important;border:1px solid #b2dfdb!important}
+
+/* ===== خريطة تحديد مكان اللافتة ===== */
+#mapModal .map-modal{max-width:560px;width:100%}
+#mapBox{height:46vh;min-height:260px;border-radius:12px;overflow:hidden;margin:8px 0;background:#eef2ee}
+#mapHint{margin:4px 0;line-height:1.6}
+.map-foot{display:flex;gap:8px;flex-wrap:wrap;margin-top:8px}
+.map-foot button{flex:1 1 140px}
+.rhythm-pin{display:flex;align-items:center;justify-content:center}
+.rhythm-pin .pin-dot{width:18px;height:18px;border-radius:50%;background:#76bc21;border:3px solid #fff;box-shadow:0 1px 6px rgba(0,0,0,.45)}
+#mapCoordLine a{color:#34520f;font-weight:600}
+#mapModal.offline #mapBox{display:none}
+a.maplink{display:inline-flex;align-items:center;gap:4px;padding:2px 8px;border:1px solid #cfe3b8;border-radius:999px;color:#34520f;background:#f3f9ec;text-decoration:none;font-weight:600}
 </style>
+<link rel="stylesheet" href="vendor/leaflet/leaflet.css">
 </head>
 <body>
 <div class="app-shell">
@@ -221,7 +234,7 @@ input,select,textarea{border-radius:12px}
 <div class="sbar" id="sbar"><button type="button" class="sbtn on" data-s="1"><b>1</b><span>الأساسي</span></button><button type="button" class="sbtn" data-s="2"><b>2</b><span>القياسات</span></button><button type="button" class="sbtn" data-s="3"><b>3</b><span>الصور والحالة</span></button></div>
 <div class="spnl on" data-s="1"><div class="form-grid"><label>المنطقة<select name="zone" id="formZone" required></select></label><label class="wide">التصنيف الرئيسي<select name="category" id="formCat" required></select><input id="newCat" placeholder="اسم التصنيف الجديد" style="display:none;margin-top:6px"></label><label class="wide">النوع الفرعي<select name="type" id="formType" required></select><input id="newType" placeholder="اسم النوع الجديد" style="display:none;margin-top:6px"></label><label class="wide"><span>الموقع التفصيلي <small style="font-weight:400;color:#6b7d6e;font-size:12px">(اختياري)</small></span><input name="location" placeholder="مثال: مدخل المطعم الرئيسي — لو حابب تحدده"></label></div><details class="fsec" id="bulkSec"><summary>⚡ إضافة بالجملة (ترقيم الغرف)</summary><label style="display:flex;gap:8px;align-items:center;margin:8px 0"><input type="checkbox" id="bulkOn" style="width:auto"> إنشاء يافطة مستقلة لكل رقم</label><div id="bulkBox" style="display:none"><div class="form-grid"><label>بادئة الموقع<input id="bkPrefix" value="غرفة "></label><label>من رقم<input id="bkFrom" type="number" inputmode="numeric" placeholder="101"></label><label>إلى رقم<input id="bkTo" type="number" inputmode="numeric" placeholder="140"></label><label>أرقام مستبعدة<input id="bkSkip" placeholder="مثال: 113, 213"></label></div><div class="sign-meta" id="bkInfo"></div><div class="sign-meta">بتاخد نفس بيانات النموذج، والكمية 1 لكل واحدة، والصورة الأولى للأولى بس.</div></div></details></div>
 <div class="spnl" data-s="2"><div class="form-grid"><label>العرض (سم)<input name="width" type="number" min="0" step="0.1"></label><label>الارتفاع (سم)<input name="height" type="number" min="0" step="0.1"></label><label>الكمية<input name="quantity" type="number" min="1" value="1" required></label><label>الأولوية<select name="priority"><option>A - حرجة</option><option>B - عالية</option><option selected>C - متوسطة</option><option>D - منخفضة</option></select></label><label>الخامة<input name="material" placeholder="Acrylic / Stainless Steel / Wood"></label><label>الإضاءة<select name="lighting"><option>بدون إضاءة</option><option>Front-lit</option><option>Back-lit</option><option>Internal LED</option><option>Existing Power</option></select></label></div></div>
-<div class="spnl" data-s="3"><details class="fsec" open><summary>الصور</summary><div class="form-grid"><label class="wide">صورة المعاينة / الوضع الحالي<input name="photo" type="file" accept="image/*"></label><details class="fsec wide"><summary>صور المراحل — بعد التنفيذ / مشكلة (اختياري)</summary><div class="form-grid"><label class="wide">صورة بعد التنفيذ<input name="afterPhoto" type="file" accept="image/*"></label><label class="wide">صورة مشكلة / ملاحظة<input name="issuePhoto" type="file" accept="image/*"></label></div></details></div></details><details class="fsec" open><summary>الحالة والملاحظات والموقع</summary><div class="form-grid"><label id="statusWrap">مرحلة التنفيذ<select name="status" id="formStatus"></select></label><input type="hidden" name="surveyDate"><label class="wide">ملاحظات<textarea name="notes" rows="3"></textarea></label><details class="fsec wide"><summary>الموقع على الخريطة (GPS) — اختياري</summary><div style="display:flex;gap:8px;align-items:center"><input name="latitude" id="gpsLat" placeholder="خط العرض" readonly><input name="longitude" id="gpsLng" placeholder="خط الطول" readonly><button type="button" class="secondary" id="gpsBtn" style="white-space:nowrap">تحديد موقعي</button></div></details></div></details></div>
+<div class="spnl" data-s="3"><details class="fsec" open><summary>الصور</summary><div class="form-grid"><label class="wide">صورة المعاينة / الوضع الحالي<input name="photo" type="file" accept="image/*"></label><details class="fsec wide"><summary>صور المراحل — بعد التنفيذ / مشكلة (اختياري)</summary><div class="form-grid"><label class="wide">صورة بعد التنفيذ<input name="afterPhoto" type="file" accept="image/*"></label><label class="wide">صورة مشكلة / ملاحظة<input name="issuePhoto" type="file" accept="image/*"></label></div></details></div></details><details class="fsec" open><summary>الحالة والملاحظات والموقع</summary><div class="form-grid"><label id="statusWrap">مرحلة التنفيذ<select name="status" id="formStatus"></select></label><input type="hidden" name="surveyDate"><label class="wide">ملاحظات<textarea name="notes" rows="3"></textarea></label><details class="fsec wide" open><summary>الموقع على الخريطة — اختياري</summary><div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap"><input name="latitude" id="gpsLat" placeholder="خط العرض" readonly><input name="longitude" id="gpsLng" placeholder="خط الطول" readonly><button type="button" class="secondary" id="mapPickBtn" style="white-space:nowrap"><svg class="ic-pin" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 21s7-6.2 7-11a7 7 0 1 0-14 0c0 4.8 7 11 7 11z"/><circle cx="12" cy="10" r="2.5"/></svg> حدد المكان على الخريطة</button><button type="button" class="small-btn" id="gpsNowBtn" style="white-space:nowrap">استخدم موقعي الحالي</button></div><div id="mapCoordLine" class="sign-meta" style="margin-top:6px"></div></details></div></details></div>
 <div class="mfoot"><div class="snav" id="snav"><button type="button" class="secondary" id="sPrev">← السابق</button><button type="button" class="primary" id="sNext">التالي →</button></div>
 <div class="modal-actions"><button type="button" class="secondary" id="cancelModal">إلغاء</button><button type="submit" class="primary" id="sSubmit">حفظ البيانات</button></div></div>
 </form></section></div>
@@ -595,7 +608,7 @@ $('#hotelForm').addEventListener('submit',e=>{e.preventDefault();const o=Object.
 $('#zoneForm').addEventListener('submit',e=>{e.preventDefault();const o=Object.fromEntries(new FormData(e.currentTarget)),h=data.hotels.find(x=>x.id===o.hotelId);if(!h)return;if(h.zones.some(z=>z.toLowerCase()===o.name.trim().toLowerCase()))return toast('المنطقة موجودة بالفعل');h.zones.push(o.name.trim());db.log(data,'إضافة منطقة',`${h.name}: ${o.name}`);e.currentTarget.elements.name.value='';save();toast('تم إضافة المنطقة')});
 $('#hotelSwitch').addEventListener('change',()=>{(data.settings=data.settings||{}).currentHotelId=$('#hotelSwitch').value;save();fillSurvey()});
 $('#formHotel').addEventListener('change',updateZones);$('#searchInput').addEventListener('input',drawSigns);['zoneFilter','statusFilter','priorityFilter'].forEach(id=>$('#'+id).addEventListener('change',drawSigns));
-$('#gpsBtn').onclick=()=>{if(!navigator.geolocation){toast('المتصفح لا يدعم تحديد الموقع');return}$('#gpsBtn').disabled=true;$('#gpsBtn').textContent='جاري التحديد...';navigator.geolocation.getCurrentPosition(pos=>{$('#gpsLat').value=pos.coords.latitude.toFixed(6);$('#gpsLng').value=pos.coords.longitude.toFixed(6);$('#gpsBtn').disabled=false;$('#gpsBtn').textContent='تحديث الموقع';toast('تم تحديد الموقع')},err=>{toast(err.code===1?'اسمح للمتصفح باستخدام الموقع':'تعذر تحديد الموقع؛ تأكد من تشغيل GPS والإنترنت');$('#gpsBtn').disabled=false;$('#gpsBtn').textContent='إعادة المحاولة'},{enableHighAccuracy:true,timeout:15000,maximumAge:0})};$('#addSign').onclick=$('#addSignTop').onclick=()=>openModal();$('#closeModal').onclick=$('#cancelModal').onclick=closeModal;$('#signModal').addEventListener('click',e=>{if(e.target.id==='signModal')closeModal()});$$('.nav-link').forEach(b=>b.onclick=()=>navigate(b.dataset.view));$$('[data-goto]').forEach(b=>b.onclick=()=>navigate(b.dataset.goto));
+/* زرار الـGPS القديم اتشال — الخريطة والدبوس بقوا المسار الأساسي (شوف بلوك الخريطة تحت) */$('#addSign').onclick=$('#addSignTop').onclick=()=>openModal();$('#closeModal').onclick=$('#cancelModal').onclick=closeModal;$('#signModal').addEventListener('click',e=>{if(e.target.id==='signModal')closeModal()});$$('.nav-link').forEach(b=>b.onclick=()=>navigate(b.dataset.view));$$('[data-goto]').forEach(b=>b.onclick=()=>navigate(b.dataset.goto));
 document.addEventListener('click',e=>{const edit=e.target.closest('[data-edit]'),del=e.target.closest('[data-delete]');if(edit){const s=data.signs.find(x=>x.id===edit.dataset.edit);if(s)openModal(s)}if(del){const s=data.signs.find(x=>x.id===del.dataset.delete);if(s&&confirm(`حذف اليافطة ${s.code}؟`)){const idx=data.signs.indexOf(s);data.signs=data.signs.filter(x=>x.id!==s.id);db.log(data,'حذف يافطة',s.code);save();undoable('تم حذف '+s.code,()=>{data.signs.splice(Math.min(idx,data.signs.length),0,s);save()})}}});
 $('#menuBtn').onclick=e=>{e.stopPropagation();$('#sidebar').classList.toggle('open')};
 document.addEventListener('click',e=>{
@@ -797,7 +810,7 @@ const cats=[...new Set(S.map(cat))],zs=[...new Set([...h.zones,...S.map(x=>x.zon
 const matrix=S.length?`<table><tr><th>المنطقة</th>${cats.map(c=>`<th>${esc(c)}</th>`).join('')}<th>الإجمالي</th></tr>${zs.map(z=>`<tr><td><b>${esc(zoneAr(z))}</b></td>${cats.map(c=>`<td>${q(S.filter(x=>x.zone===z&&cat(x)===c))||'·'}</td>`).join('')}<td><b>${q(S.filter(x=>x.zone===z))}</b></td></tr>`).join('')}</table>`:em('لا توجد يافطات');
 const tmap={};S.forEach(x=>{const k=cat(x)+'|'+x.type;(tmap[k]=tmap[k]||{c:cat(x),t:x.type,n:0,r:0});tmap[k].n+=Number(x.quantity||1);tmap[k].r++});
 const types=Object.values(tmap).sort((a,b)=>b.n-a.n).map(x=>`<tr><td>${esc(x.c)}</td><td>${esc(x.t)}</td><td>${x.r}</td><td><b>${x.n}</b></td></tr>`).join('');
-const signsList=zs.map(z=>{const L=S.filter(x=>x.zone===z);return `<h3>${esc(zoneAr(z))} — ${q(L)} قطعة</h3>`+L.map(x=>`<div class="sg"><div class="sgi"><div><b>${esc(x.code)}</b><span class="tg">${esc(x.status)}</span><span class="tg ${x.priority?.startsWith('A')?'pA':''}">${esc(x.priority||'C')}</span></div><div class="t">${esc(signTitle(x))}</div><div class="m">${esc(cat(x))} · ${x.width||'—'} × ${x.height||'—'} سم · كمية ${x.quantity||1} · ${esc(x.material||'—')} · ${esc(x.lighting||'')}${x.surveyDate?' · معاينة '+esc(x.surveyDate):''}${x.latitude?` · GPS ${esc(x.latitude)}, ${esc(x.longitude)}`:''}</div>${x.notes?`<div class="n">ملاحظة: ${esc(x.notes)}</div>`:''}</div><div class="ph">${im(x.photo,'قبل')}${im(x.afterPhoto,'بعد')}${im(x.issuePhoto,'مشكلة')}</div></div>`).join('')}).join('')||em('لا توجد يافطات');
+const signsList=zs.map(z=>{const L=S.filter(x=>x.zone===z);return `<h3>${esc(zoneAr(z))} — ${q(L)} قطعة</h3>`+L.map(x=>`<div class="sg"><div class="sgi"><div><b>${esc(x.code)}</b><span class="tg">${esc(x.status)}</span><span class="tg ${x.priority?.startsWith('A')?'pA':''}">${esc(x.priority||'C')}</span></div><div class="t">${esc(signTitle(x))}</div><div class="m">${esc(cat(x))} · ${x.width||'—'} × ${x.height||'—'} سم · كمية ${x.quantity||1} · ${esc(x.material||'—')} · ${esc(x.lighting||'')}${x.surveyDate?' · معاينة '+esc(x.surveyDate):''}${x.latitude?` · <a class="maplink" dir="ltr" target="_blank" rel="noopener" href="${(window.__gmap?window.__gmap(x.latitude,x.longitude):'https://www.google.com/maps/search/?api=1&query='+encodeURIComponent(x.latitude)+','+encodeURIComponent(x.longitude))}"><svg class="ic-pin" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 21s7-6.2 7-11a7 7 0 1 0-14 0c0 4.8 7 11 7 11z"/><circle cx="12" cy="10" r="2.5"/></svg> ${esc(x.latitude)}, ${esc(x.longitude)}</a>`:''}</div>${x.notes?`<div class="n">ملاحظة: ${esc(x.notes)}</div>`:''}</div><div class="ph">${im(x.photo,'قبل')}${im(x.afterPhoto,'بعد')}${im(x.issuePhoto,'مشكلة')}</div></div>`).join('')}).join('')||em('لا توجد يافطات');
 const dTab=ds.length?`<table><tr><th>الطلب</th><th>الحالة</th><th>يافطات</th><th>نسخ</th><th>ملاحظات الفندق والاستشاري</th></tr>${ds.map(d=>`<tr><td>${esc(d.title)}</td><td>${esc(d.status)}</td><td>${d.signIds.length}</td><td>${d.files.length}</td><td>${d.notes.map(n=>`<b>${esc(n.who)}</b> (V${n.v}): ${esc(n.text)}`).join('<br>')||'—'}</td></tr>`).join('')}</table>`+(ph?ds.filter(d=>d.files.length).map(d=>`<div class="bx"><b>${esc(d.title)}</b> — آخر نسخة V${d.files.length}<br><img src="${d.files.at(-1).img}" loading="lazy" decoding="async" alt="" style="max-height:170px;max-width:100%;margin-top:4px;border-radius:6px"></div>`).join(''):''):em('لا توجد طلبات تصميم');
 const wTab=ws.length?`<table><tr><th>أمر التشغيل</th><th>التسليم</th><th>الحالة</th><th>المراحل</th><th>الجودة</th><th>ملاحظات الرفض</th></tr>${ws.map(w=>{const sg=data.signs.filter(x=>w.signIds.includes(x.id)),f=sg.filter(x=>w.qc[x.id]?.ok===false);return `<tr><td>${esc(w.title)}</td><td>${esc(w.due||'—')}</td><td>${woState(w)}</td><td>${w.stages.filter(Boolean).length}/${stg.length}</td><td>مطابق ${sg.filter(x=>w.qc[x.id]?.ok===true).length} / ${sg.length}</td><td>${f.map(x=>esc(x.code)+': '+esc(w.qc[x.id].note||'—')).join('<br>')||'—'}</td></tr>`}).join('')}</table>`:em('لا توجد أوامر تشغيل');
 const IL=inList(h),iTab=IL.length?`<table><tr><th>الكود</th><th>النوع / الموقع</th><th>الحالة</th><th>المركّب</th><th>العيوب</th></tr>${IL.map(x=>`<tr><td>${esc(x.code)}</td><td>${esc(signTitle(x))}</td><td>${esc(x.status)}</td><td>${instQty(x)} / ${x.quantity||1}</td><td>${(x.inst?.defects||[]).map(d=>(d.fixed?'✔ ':'⚠ ')+esc(d.text)).join('<br>')||'—'}</td></tr>`).join('')}</table>`:em('لا توجد يافطات في مرحلة التركيب');
@@ -829,7 +842,7 @@ function drawAlerts(){
 }
 document.addEventListener('click',e=>{const r=e.target.closest('.alert-row');if(e.target.id==='alMore'){alAll=!alAll;return drawAlerts()}if(!r)return;const a=alCur[+r.dataset.al];if(!a)return;if(a.hid){const sw=$('#hotelSwitch');sw.value=a.hid;sw.dispatchEvent(new Event('change'))}navigate(a.v)});
 function shareText(hid){const h=data.hotels.find(x=>x.id===hid),S=data.signs.filter(x=>x.hotelId===hid),q=a=>a.reduce((t,x)=>t+Number(x.quantity||1),0),tot=q(S),done=S.reduce((t,x)=>t+instQty(x),0),al=getAlerts().filter(a=>a.hid===hid).slice(0,5);
-return [`📋 تقرير مشروع اللافتات — ${h.name}`,`📅 ${new Date().toISOString().slice(0,10)}`,'',`• إجمالي الكميات: ${tot} (${S.length} بند)`,`• منفذ/مسلّم: ${tot?Math.round(done/tot*100):0}%`,`• أولوية حرجة: ${q(S.filter(x=>x.priority?.startsWith('A')))}`,'','المراحل:',...statuses.map(t=>[t,q(S.filter(x=>x.status===t))]).filter(a=>a[1]).map(a=>`  - ${a[0]}: ${a[1]}`),...(al.length?['','تنبيهات:',...al.map(a=>'  ⚠ '+a.m.replace(h.name+': ',''))]:[])].join('\n')}
+return [`📋 تقرير مشروع اللافتات — ${h.name}`,`📅 ${new Date().toISOString().slice(0,10)}`,'',`• إجمالي الكميات: ${tot} (${S.length} بند)`,`• منفذ/مسلّم: ${tot?Math.round(done/tot*100):0}%`,`• أولوية حرجة: ${q(S.filter(x=>x.priority?.startsWith('A')))}`,...(function(){var W=S.filter(x=>x.latitude&&x.longitude);if(!W.length)return [];var f=W[0];return ['',`• مواقع ${W.length} يافطة على الخريطة:`,'  '+`${(window.__gmap?window.__gmap(f.latitude,f.longitude):'')}`]})(),'','المراحل:',...statuses.map(t=>[t,q(S.filter(x=>x.status===t))]).filter(a=>a[1]).map(a=>`  - ${a[0]}: ${a[1]}`),...(al.length?['','تنبيهات:',...al.map(a=>'  ⚠ '+a.m.replace(h.name+': ',''))]:[])].join('\n')}
 async function shareReport(){const id=$('#rpHotel').value;if(!id)return toast('اختر فندقاً');const t=shareText(id);try{if(navigator.share){await navigator.share({title:'تقرير اللافتات',text:t});return}}catch(e){if(e.name==='AbortError')return}try{if(window.open('https://wa.me/?text='+encodeURIComponent(t),'_blank'))return}catch{}try{await navigator.clipboard.writeText(t);toast('تم نسخ الملخص، الصقه في واتساب')}catch{toast('تعذّرت المشاركة')}}
 $('#rpShare').onclick=$('#rpShare2').onclick=shareReport;
 async function drawStorage(){const el=$('#stInfo');if(!el)return;let u=0,qt=0,pst=false;try{const e=await navigator.storage.estimate();u=e.usage||0;qt=e.quota||0}catch{}try{pst=await navigator.storage.persisted()}catch{}
@@ -1032,8 +1045,157 @@ render();
 if(pinOn())lockNow();
 if(!data.settings?.welcomed&&!data.hotels.some(h=>!isDemo(h)))showWelcome();
 const hm=location.hash.match(/^#sign=(.+)$/);if(hm){$('#searchInput').value=decodeURIComponent(hm[1]);navigate('signs')}
+
+/* ===== خريطة تحديد مكان اللافتة — Leaflet + OpenStreetMap (من غير مفتاح ولا اشتراك) ===== */
+(function(){
+  var TILE='https://tile.openstreetmap.org/{z}/{x}/{y}.png';
+  var ARD='٠١٢٣٤٥٦٧٨٩', FAD='۰۱۲۳۴۵۶۷۸۹';
+  function dec(v){
+    var s=String(v==null?'':v);
+    s=s.replace(/[٠-٩]/g,function(c){return String(ARD.indexOf(c))});
+    s=s.replace(/[۰-۹]/g,function(c){return String(FAD.indexOf(c))});
+    s=s.replace(/[^0-9.\-]/g,'');
+    var n=parseFloat(s);
+    return isFinite(n)?n.toFixed(5):'';
+  }
+  window.__gfmt=dec;
+  window.__gmap=function(a,b){return 'https://www.google.com/maps/search/?api=1&query='+dec(a)+','+dec(b)};
+  window.__omap=function(a,b){return 'https://www.openstreetmap.org/?mlat='+dec(a)+'&mlon='+dec(b)+'#map=18/'+dec(a)+'/'+dec(b)};
+  var LAST='rhythmLastMapLoc', DEF=[26.8206,30.8025];
+  var loading=null, picker=null;
+  var $=function(s){return document.querySelector(s)};
+  function num(n){var v=Number(n);return isFinite(v)?v:null}
+  function fmt(n){var v=num(n);return v===null?'':v.toFixed(5)}
+  function osm(lat,lng){return 'https://www.openstreetmap.org/?mlat='+lat+'&mlon='+lng+'#map=18/'+lat+'/'+lng}
+  function hotel(){try{return currentHotel()}catch(e){return null}}
+  function readLast(){try{return JSON.parse(localStorage.getItem(LAST)||'{}')}catch(e){return {}}}
+  function lastLoc(){var j=readLast(),h=hotel();var v=(h&&j[h.id])||j.__last;return v&&v.length===2?v:null}
+  function saveLast(lat,lng){try{var j=readLast(),h=hotel();if(h)j[h.id]=[lat,lng];j.__last=[lat,lng];localStorage.setItem(LAST,JSON.stringify(j))}catch(e){}}
+  function loadLeaflet(){
+    if(window.L)return Promise.resolve(window.L);
+    if(loading)return loading;
+    loading=new Promise(function(ok,no){
+      var s=document.createElement('script');
+      s.src='vendor/leaflet/leaflet.js';
+      s.onload=function(){window.L?ok(window.L):no(new Error('L'))};
+      s.onerror=function(){no(new Error('leaflet'))};
+      document.head.appendChild(s);
+    });
+    return loading;
+  }
+  function coordLine(){
+    var f=$('#signForm'); if(!f)return;
+    var el=$('#mapCoordLine'); if(!el)return;
+    var la=f.elements.latitude?f.elements.latitude.value:'', ln=f.elements.longitude?f.elements.longitude.value:'';
+    if(la&&ln){ el.innerHTML='<svg class="ic-pin" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 21s7-6.2 7-11a7 7 0 1 0-14 0c0 4.8 7 11 7 11z"/><circle cx="12" cy="10" r="2.5"/></svg> <bdi dir="ltr" style="unicode-bidi:isolate;display:inline-block">'+esc(fmt(la))+', '+esc(fmt(ln))+'</bdi> · <a href="'+(window.__gmap?window.__gmap(la,ln):osm(fmt(la),fmt(ln)))+'" target="_blank" rel="noopener">افتح في جوجل ماب</a>'; }
+    else el.textContent='مفيش موقع محدد — تقدر تحطه من الخريطة بدبوس.';
+  }
+  function closeMap(){ var m=$('#mapModal'); if(m)m.classList.remove('open'); }
+  function setHint(t){ var h=$('#mapHint'); if(h)h.innerHTML=t; }
+  async function openMap(){
+    var f=$('#signForm'); if(!f)return;
+    var la=f.elements.latitude.value, ln=f.elements.longitude.value;
+    var cur=(la&&ln)?[num(la),num(ln)]:null;
+    var modal=$('#mapModal'); modal.classList.add('open');
+    if(!navigator.onLine){
+      modal.classList.add('offline');
+      setHint(cur?('مفيش نت — الخريطة محتاجة اتصال. الموقع المحفوظ: <b>'+fmt(cur[0])+', '+fmt(cur[1])+'</b>')
+                 :'مفيش نت — الخريطة محتاجة اتصال. الإحداثيات المحفوظة هتفضل زي ما هي وتتزامن لما النت يرجع.');
+      return;
+    }
+    modal.classList.remove('offline');
+    setHint('بنجهّز الخريطة…');
+    var L;
+    try{ L=await loadLeaflet(); }catch(e){ setHint('تعذّر تحميل الخريطة — جرّب تاني والنت شغال.'); return; }
+    var start=cur||lastLoc()||DEF;
+    var zoom=cur?18:(lastLoc()?17:6);
+    if(picker&&picker.map){ try{picker.map.remove()}catch(e){} picker=null; }
+    var map=L.map($('#mapBox')).setView(start,zoom);
+    L.tileLayer(TILE,{maxZoom:19,attribution:'© OpenStreetMap'}).addTo(map);
+    var icon=L.divIcon({className:'rhythm-pin',html:'<div class="pin-dot"></div>',iconSize:[22,22],iconAnchor:[11,11]});
+    var marker=L.marker(start,{draggable:true,icon:icon}).addTo(map);
+    picker={map:map,marker:marker,lat:start[0],lng:start[1],moved:!!cur};
+    function upd(extra){
+      setHint('الموقع: <bdi dir="ltr" style="unicode-bidi:isolate;display:inline-block">'+fmt(picker.lat)+', '+fmt(picker.lng)+'</bdi> · حرّك الدبوس أو دوس على الخريطة'+(extra||''));
+    }
+    marker.on('dragend',function(){var p=marker.getLatLng();picker.lat=p.lat;picker.lng=p.lng;picker.moved=true;upd()});
+    map.on('click',function(e){marker.setLatLng(e.latlng);picker.lat=e.latlng.lat;picker.lng=e.latlng.lng;picker.moved=true;upd()});
+    upd();
+    setTimeout(function(){try{map.invalidateSize()}catch(e){}},150);
+    if(!cur&&navigator.geolocation){
+      navigator.geolocation.getCurrentPosition(function(p){
+        if(!picker||picker.moved)return;
+        picker.lat=p.coords.latitude;picker.lng=p.coords.longitude;
+        picker.map.setView([picker.lat,picker.lng],18);
+        picker.marker.setLatLng([picker.lat,picker.lng]);
+        upd(' · (من الـGPS بدقة '+Math.round(p.coords.accuracy)+' م)');
+      },function(){ if(picker&&!picker.moved) upd(' · الـGPS مش متاح — حرّك الدبوس بإيدك'); },
+      {enableHighAccuracy:true,timeout:7000,maximumAge:60000});
+    }
+  }
+  function confirmMap(){
+    if(!picker){closeMap();return}
+    var f=$('#signForm');
+    f.elements.latitude.value=fmt(picker.lat);
+    f.elements.longitude.value=fmt(picker.lng);
+    saveLast(picker.lat,picker.lng);
+    coordLine(); closeMap();
+    try{toast('تم تحديد الموقع على الخريطة')}catch(e){}
+  }
+  function gpsNow(){
+    if(!navigator.geolocation)return toast('الجهاز مش بيدعم تحديد الموقع');
+    toast('بجيب موقعك…');
+    navigator.geolocation.getCurrentPosition(function(p){
+      var f=$('#signForm');
+      f.elements.latitude.value=fmt(p.coords.latitude);
+      f.elements.longitude.value=fmt(p.coords.longitude);
+      saveLast(p.coords.latitude,p.coords.longitude);
+      coordLine();
+      toast('تم تحديد موقعك (دقة '+Math.round(p.coords.accuracy)+' م)');
+    },function(){ toast('مش قادر أجيب موقعك — استخدم الدبوس على الخريطة') },{enableHighAccuracy:true,timeout:9000,maximumAge:60000});
+  }
+  function gpsInMap(){
+    if(!picker||!navigator.geolocation)return toast('الخريطة لسه بتجهّز');
+    toast('بجيب موقعك…');
+    navigator.geolocation.getCurrentPosition(function(p){
+      picker.lat=p.coords.latitude;picker.lng=p.coords.longitude;picker.moved=true;
+      picker.map.setView([picker.lat,picker.lng],18);
+      picker.marker.setLatLng([picker.lat,picker.lng]);
+      setHint('الموقع: <bdi dir="ltr" style="unicode-bidi:isolate;display:inline-block">'+fmt(picker.lat)+', '+fmt(picker.lng)+'</bdi> · (من الـGPS بدقة '+Math.round(p.coords.accuracy)+' م)');
+    },function(){ toast('الـGPS مش متاح جوه الفندق — حرّك الدبوس بإيدك') },{enableHighAccuracy:true,timeout:9000,maximumAge:60000});
+  }
+  function wire(){
+    var b=$('#mapPickBtn'); if(b)b.onclick=openMap;
+    var g=$('#gpsNowBtn'); if(g)g.onclick=gpsNow;
+    var c=$('#mapClose'); if(c)c.onclick=closeMap;
+    var ok=$('#mapOk'); if(ok)ok.onclick=confirmMap;
+    var mg=$('#mapGps'); if(mg)mg.onclick=gpsInMap;
+    var mm=$('#mapModal'); if(mm)mm.addEventListener('click',function(e){ if(e.target===mm) closeMap(); });
+    var f=$('#signForm'); if(f)f.addEventListener('input',function(e){ if(e.target&&(e.target.name==='latitude'||e.target.name==='longitude')) coordLine(); });
+    var sm=$('#signModal');
+    if(sm&&window.MutationObserver){ new MutationObserver(function(){ if(sm.classList.contains('open')) setTimeout(coordLine,60); }).observe(sm,{attributes:true,attributeFilter:['class']}); }
+    coordLine();
+  }
+  if(document.readyState==='loading') document.addEventListener('DOMContentLoaded',wire); else wire();
+  window.__mapPicker=function(){ return picker; };
+})();
 </script>
 <script src="specs.js"></script>
+<div class="modal-backdrop" id="mapModal"><section class="modal map-modal">
+<div class="modal-head"><div><h2>حدد مكان اللافتة</h2><small>حرّك الدبوس على المكان الصح — مش لازم GPS</small></div><button class="close" id="mapClose" type="button">×</button></div>
+<div id="mapHint" class="sign-meta">…</div>
+<div id="mapBox"></div>
+<div class="map-foot"><button type="button" class="secondary" id="mapGps">موقعي الحالي</button><button type="button" class="primary" id="mapOk">تأكيد الموقع</button></div>
+</section></div>
+
+
+
+
+
+
+
+
+
 
 
 
