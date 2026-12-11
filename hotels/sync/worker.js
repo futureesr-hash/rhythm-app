@@ -1,12 +1,16 @@
 /* ريزم للفنادق — مزامنة بين الأجهزة
    Cloudflare Worker + D1. كل نداء JSON. المصادقة: توكن جهاز (Bearer).
-   الغرفة = كود الفندق (8 حروف) + رقم سري يختاره الفندق. السيرفر يحفظ بصمة الرقم فقط. */
+   الغرفة = كود الفندق (8 حروف) + رقم سري يختاره الفندق. السيرفر يحفظ بصمة الرقم فقط.
+
+   /api/sync بيرجّع نتيجة لكل تغيير على حدة (results[]) عشان العميل يعرف بالظبط
+   إيه اللي اتطبق وإيه اللي اترفض وليه، بدل ما يعلّم كل حاجة «مرفوعة» ويضيّع الباقي. */
 
 const ALPHABET = 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789';
 const PBKDF2_ITER = 100000; /* حد Cloudflare */
 const MAX_CHANGES = 400;
 const MAX_PAYLOAD = 120000;
 const MAX_ITEMS = 8000;
+const PULL_LIMIT = 2000;
 const JOIN_FAIL_WINDOW = 3600e3;
 const JOIN_FAIL_MAX = 25;
 
@@ -94,7 +98,7 @@ export default {
         const token = randHex(24);
         await db.prepare('INSERT INTO devices(id,room_code,name,token,created_at,last_seen,revoked) VALUES(?,?,?,?,?,?,0)')
           .bind(deviceId, code, deviceName, token, now, now).run();
-        return json({ ok: true, code, deviceId, token, name });
+        return json({ ok: true, code, deviceId, token, name, maxPayload: MAX_PAYLOAD, maxChanges: MAX_CHANGES });
       }
 
       /* ---------- الانضمام ---------- */
@@ -122,7 +126,7 @@ export default {
         const token = randHex(24);
         await db.prepare('INSERT INTO devices(id,room_code,name,token,created_at,last_seen,revoked) VALUES(?,?,?,?,?,?,0)')
           .bind(deviceId, code, deviceName, token, now, now).run();
-        return json({ ok: true, code, deviceId, token, name: room.name || '' });
+        return json({ ok: true, code, deviceId, token, name: room.name || '', maxPayload: MAX_PAYLOAD, maxChanges: MAX_CHANGES });
       }
 
       /* ---------- المزامنة ---------- */
@@ -133,40 +137,65 @@ export default {
         const b = await req.json().catch(() => null);
         if (!b) return bad('bad_body');
         const since = Math.max(0, Number(b.since) || 0);
-        const changes = Array.isArray(b.changes) ? b.changes.slice(0, MAX_CHANGES) : [];
+        const incoming = Array.isArray(b.changes) ? b.changes : [];
+        const changes = incoming.slice(0, MAX_CHANGES);
         const code = dev.room_code;
-        let applied = 0;
         const now = Date.now();
+        let applied = 0;
+        const results = [];
+        const countRow = await env.DB.prepare('SELECT COUNT(*) AS n FROM items WHERE room_code=?').bind(code).first();
+        let itemCount = Number(countRow.n) || 0;
         for (const c of changes) {
           const kind = c.kind === 'hotel' ? 'hotel' : 'sign';
           const id = String(c.id || '').slice(0, 80);
-          if (!id) continue;
+          if (!id) {
+            results.push({ kind, id, status: 'bad_id' });
+            continue;
+          }
           const upd = Math.min(Math.max(0, Number(c.upd) || 0), now + 864e5);
           const deleted = c.deleted ? 1 : 0;
           const payload = deleted ? null : JSON.stringify(c.payload ?? null);
-          if (payload && payload.length > MAX_PAYLOAD) continue;
-          const cur = await db.prepare('SELECT upd FROM items WHERE room_code=? AND kind=? AND item_id=?')
+          if (payload && payload.length > MAX_PAYLOAD) {
+            results.push({ kind, id, status: 'too_large', size: payload.length, max: MAX_PAYLOAD });
+            continue;
+          }
+          const cur = await db.prepare('SELECT upd,payload,deleted FROM items WHERE room_code=? AND kind=? AND item_id=?')
             .bind(code, kind, id).first();
-          if (cur && Number(cur.upd) >= upd) continue; // الأحدث عندنا يفوز
+          if (cur && Number(cur.upd) >= upd) {
+            results.push({
+              kind, id, status: 'newer', upd: Number(cur.upd), deleted: !!Number(cur.deleted),
+              payload: cur.payload ? JSON.parse(cur.payload) : null,
+            });
+            continue;
+          }
+          if (!cur && itemCount >= MAX_ITEMS) {
+            results.push({ kind, id, status: 'room_full' });
+            continue;
+          }
           const seq = await nextSeq(env.DB, code);
           await db.prepare(
             'INSERT INTO items(room_code,kind,item_id,payload,upd,seq,deleted) VALUES(?,?,?,?,?,?,?) ' +
             'ON CONFLICT(room_code,kind,item_id) DO UPDATE SET payload=excluded.payload,upd=excluded.upd,seq=excluded.seq,deleted=excluded.deleted'
           ).bind(code, kind, id, payload, upd, seq, deleted).run();
+          if (!cur) itemCount++;
           applied++;
+          results.push({ kind, id, status: 'applied', upd, seq });
         }
-        const count = await db.prepare('SELECT COUNT(*) AS n FROM items WHERE room_code=?').bind(code).first();
-        if (Number(count.n) > MAX_ITEMS) return bad('room_full', 413);
         const rows = await db.prepare(
-          'SELECT kind,item_id,payload,upd,seq,deleted FROM items WHERE room_code=? AND seq>? ORDER BY seq ASC LIMIT 2000'
-        ).bind(code, since).all();
+          'SELECT kind,item_id,payload,upd,seq,deleted FROM items WHERE room_code=? AND seq>? ORDER BY seq ASC LIMIT ?'
+        ).bind(code, since, PULL_LIMIT).all();
         const out = (rows.results || []).map((r) => ({
           kind: r.kind, id: r.item_id, upd: Number(r.upd), seq: Number(r.seq), deleted: !!Number(r.deleted),
           payload: r.payload ? JSON.parse(r.payload) : null,
         }));
         const top = out.length ? out[out.length - 1].seq : since;
         await db.prepare('UPDATE devices SET last_seen=? WHERE id=?').bind(now, dev.id).run();
-        return json({ ok: true, seq: top, applied, changes: out, serverTime: now });
+        return json({
+          ok: true, seq: top, applied, results,
+          maxPayload: MAX_PAYLOAD, maxChanges: MAX_CHANGES,
+          notProcessed: Math.max(0, incoming.length - changes.length),
+          changes: out, serverTime: now,
+        });
       }
 
       /* ---------- تغيير الرقم السري ---------- */
