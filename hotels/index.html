@@ -531,10 +531,7 @@ window.RHYTHM_SPECS = {"Directional||Wall Directional":[{"ar":"لافتة إرش
     var m=document.getElementById('signModal');
     if(m) new MutationObserver(function(){ hint.style.display='none'; refresh(); }).observe(m,{attributes:true,attributeFilter:['class']});
     form.addEventListener('submit',function(){
-      if(!sel.value) return;
-      var n=form.querySelector('[name="notes"]'); if(!n) return;
-      var cur=(n.value||'').trim();
-      if(cur.indexOf(sel.value)<0) n.value=sel.value+(cur?'\n'+cur:'');
+      /* التوصيف بيتحفظ في خانته (name=spec) — مش في الملاحظات، عشان ميتلخبطش مع المقاس المسجّل */
     },true);
     refresh();
   }
@@ -1039,6 +1036,9 @@ if(c==='__new'){c=$('#newCat').value.trim();if(!c){toast('اكتب اسم الت
 if(t==='__new'){t=$('#newType').value.trim();if(!t){toast('اكتب اسم النوع الجديد');return false}if(!typeList(c).some(x=>x.v===t))(data.custom.types[c]=data.custom.types[c]||[]).push(t);ts.insertAdjacentHTML('beforeend',`<option value="${esc(t)}">${esc(t)}</option>`);ts.value=t}
 return true}
 function fillRp(){const el=$('#rpHotel');if(!el)return;const o=el.value;el.innerHTML=data.hotels.map(h=>`<option value="${esc(h.id)}">${esc(h.name)}</option>`).join('');el.value=data.hotels.some(h=>h.id===o)?o:(currentHotel()?.id||'')}
+function specOf(x){let t=(x&&x.spec)||'';const n=(x&&x.notes)||'';if(!t&&n){const all=window.RHYTHM_SPECS||{};outer:for(const k in all){for(const sp of all[k]){if(n.indexOf(sp.ar)>=0){t=sp.ar;break outer;}}}}return t}
+function specDefaultSize(t){const all=window.RHYTHM_SPECS||{};if(t){for(const k in all){for(const sp of all[k]){if(sp.ar===t)return sp.size||'';}}}return ''}
+function notesWithoutSpec(x,t){let n=(x&&x.notes)||'';if(t){n=n.split('\n').filter(l=>l.trim()!==t.trim()).join('\n').trim();}return n}
 function buildReport(hid,ph){const h=data.hotels.find(x=>x.id===hid),S=data.signs.filter(x=>x.hotelId===hid),q=a=>a.reduce((t,x)=>t+Number(x.quantity||1),0),tot=q(S),pc=n=>tot?Math.round(n/tot*100):0;
 const rp=(data.reports||{})[hid]||{},ho=(data.handovers||{})[hid],ds=(data.designs||[]).filter(d=>d.hotelId===hid),ws=(data.wos||[]).filter(w=>w.hotelId===hid),em=t=>`<div class="em">${t}</div>`;
 const im=(u,t)=>ph&&u?`<figure><img src="${u}" alt="">${t}</figure>`:'',cat=x=>x.category||'—',od=S.flatMap(x=>openDef(x)),inst=S.reduce((t,x)=>t+instQty(x),0);
@@ -1048,7 +1048,7 @@ const cats=[...new Set(S.map(cat))],zs=[...new Set([...h.zones,...S.map(x=>x.zon
 const matrix=S.length?`<table><tr><th>المنطقة</th>${cats.map(c=>`<th>${esc(c)}</th>`).join('')}<th>الإجمالي</th></tr>${zs.map(z=>`<tr><td><b>${esc(zoneAr(z))}</b></td>${cats.map(c=>`<td>${q(S.filter(x=>x.zone===z&&cat(x)===c))||'·'}</td>`).join('')}<td><b>${q(S.filter(x=>x.zone===z))}</b></td></tr>`).join('')}</table>`:em('لا توجد يافطات');
 const tmap={};S.forEach(x=>{const k=cat(x)+'|'+x.type;(tmap[k]=tmap[k]||{c:cat(x),t:x.type,n:0,r:0});tmap[k].n+=Number(x.quantity||1);tmap[k].r++});
 const types=Object.values(tmap).sort((a,b)=>b.n-a.n).map(x=>`<tr><td>${esc(x.c)}</td><td>${esc(x.t)}</td><td>${x.r}</td><td><b>${x.n}</b></td></tr>`).join('');
-const signsList=zs.map(z=>{const L=S.filter(x=>x.zone===z);return `<h3>${esc(zoneAr(z))} — ${q(L)} قطعة</h3>`+L.map(x=>`<div class="sg"><div class="sgi"><div><b>${esc(x.code)}</b><span class="tg">${esc(x.status)}</span><span class="tg ${x.priority?.startsWith('A')?'pA':''}">${esc(x.priority||'C')}</span></div><div class="t">${esc(signTitle(x))}</div><div class="m">${esc(cat(x))} · ${x.width||'—'} × ${x.height||'—'} سم · كمية ${x.quantity||1} · ${esc(x.material||'—')} · ${esc(x.lighting||'')}${x.condition?' · حالة اللافتة: '+esc(x.condition):''}${x.surveyDate?' · معاينة '+esc(x.surveyDate):''}${x.latitude?` · GPS ${esc(x.latitude)}, ${esc(x.longitude)}`:''}</div>${x.notes?`<div class="n">ملاحظة: ${esc(x.notes)}</div>`:''}</div><div class="ph">${im(x.photo,'قبل')}${im(x.afterPhoto,'بعد')}${im(x.issuePhoto,'مشكلة')}</div></div>`).join('')}).join('')||em('لا توجد يافطات');
+const signsList=zs.map(z=>{const L=S.filter(x=>x.zone===z);return `<h3>${esc(zoneAr(z))} — ${q(L)} قطعة</h3>`+L.map(x=>`<div class="sg"><div class="sgi"><div><b>${esc(x.code)}</b><span class="tg">${esc(x.status)}</span><span class="tg ${x.priority?.startsWith('A')?'pA':''}">${esc(x.priority||'C')}</span></div><div class="t">${esc(signTitle(x))}</div><div class="m">${esc(cat(x))} · كمية ${x.quantity||1} · ${esc(x.lighting||'')}${x.condition?' · حالة اللافتة: '+esc(x.condition):''}${x.surveyDate?' · معاينة '+esc(x.surveyDate):''}${x.latitude?` · GPS ${esc(x.latitude)}, ${esc(x.longitude)}`:''}</div><div class="m szr"><b>المقاس المسجّل:</b> ${(x.width&&x.height)?esc(x.width)+' × '+esc(x.height)+' سم':'غير مسجّل'} &nbsp;·&nbsp; <b>الخامة المسجّلة:</b> ${x.material?esc(x.material):'غير مسجّلة'}</div>${specOf(x)?`<div class="bx ref"><b>توصيف مرجعي من مكتبة ريزم${specDefaultSize(specOf(x))?' (مقاس افتراضي '+esc(specDefaultSize(specOf(x)))+' سم)':''} — للمرجع فقط، مش المقاس المسجّل:</b><br>${esc(specOf(x))}</div>`:''}${notesWithoutSpec(x,specOf(x))?`<div class="n">ملاحظة: ${esc(notesWithoutSpec(x,specOf(x)))}</div>`:''}</div><div class="ph">${im(x.photo,'قبل')}${im(x.afterPhoto,'بعد')}${im(x.issuePhoto,'مشكلة')}</div></div>`).join('')}).join('')||em('لا توجد يافطات');
 const dTab=ds.length?`<table><tr><th>الطلب</th><th>الحالة</th><th>يافطات</th><th>نسخ</th><th>ملاحظات الفندق والاستشاري</th></tr>${ds.map(d=>`<tr><td>${esc(d.title)}</td><td>${esc(d.status)}</td><td>${d.signIds.length}</td><td>${d.files.length}</td><td>${d.notes.map(n=>`<b>${esc(n.who)}</b> (V${n.v}): ${esc(n.text)}`).join('<br>')||'—'}</td></tr>`).join('')}</table>`+(ph?ds.filter(d=>d.files.length).map(d=>`<div class="bx"><b>${esc(d.title)}</b> — آخر نسخة V${d.files.length}<br><img src="${d.files.at(-1).img}" loading="lazy" decoding="async" alt="" style="max-height:170px;max-width:100%;margin-top:4px;border-radius:6px"></div>`).join(''):''):em('لا توجد طلبات تصميم');
 const wTab=ws.length?`<table><tr><th>أمر التشغيل</th><th>التسليم</th><th>الحالة</th><th>المراحل</th><th>الجودة</th><th>ملاحظات الرفض</th></tr>${ws.map(w=>{const sg=data.signs.filter(x=>w.signIds.includes(x.id)),f=sg.filter(x=>w.qc[x.id]?.ok===false);return `<tr><td>${esc(w.title)}</td><td>${esc(w.due||'—')}</td><td>${woState(w)}</td><td>${w.stages.filter(Boolean).length}/${stg.length}</td><td>مطابق ${sg.filter(x=>w.qc[x.id]?.ok===true).length} / ${sg.length}</td><td>${f.map(x=>esc(x.code)+': '+esc(w.qc[x.id].note||'—')).join('<br>')||'—'}</td></tr>`}).join('')}</table>`:em('لا توجد أوامر تشغيل');
 const IL=inList(h),iTab=IL.length?`<table><tr><th>الكود</th><th>النوع / الموقع</th><th>الحالة</th><th>المركّب</th><th>العيوب</th></tr>${IL.map(x=>`<tr><td>${esc(x.code)}</td><td>${esc(signTitle(x))}</td><td>${esc(x.status)}</td><td>${instQty(x)} / ${x.quantity||1}</td><td>${(x.inst?.defects||[]).map(d=>(d.fixed?'✔ ':'⚠ ')+esc(d.text)).join('<br>')||'—'}</td></tr>`).join('')}</table>`:em('لا توجد يافطات في مرحلة التركيب');
@@ -1455,9 +1455,7 @@ const hm=location.hash.match(/^#sign=(.+)$/);if(hm){$('#searchInput').value=deco
   form.addEventListener('change',fillSpec,true);
   form.addEventListener('submit',function(){
     var sel=document.getElementById('specSel'); if(!sel||!sel.value) return;
-    var n=form.elements.notes; if(!n) return;
-    var cur=(n.value||'').trim();
-    if(cur.indexOf(sel.value)<0) n.value=sel.value+(cur?'\n'+cur:'');
+    /* التوصيف بيتحفظ في خانته (name=spec) — مش في الملاحظات */
   },true);
   fillSpec();
   const sm=document.getElementById('signModal');
@@ -1695,10 +1693,7 @@ window.__trimReport=function(el){
   }
   let lastSpec='';
   function syncNotes(){
-    const sel=document.getElementById('specSel'); if(!sel||!sel.value) return;
-    const n=document.querySelector('#signForm [name="notes"]'); if(!n) return;
-    const cur=(n.value||'').trim();
-    if(cur===''||cur===lastSpec){ n.value=sel.value; lastSpec=sel.value; }
+    /* التوصيف بيتحفظ في خانته (name=spec) — مش في الملاحظات، عشان ميتلخبطش مع المقاس المسجّل */
   }
   function apply(cv,tv){
     const cs=document.getElementById('formCat'), ts=document.getElementById('formType'); if(!cs||!ts) return;
@@ -1818,7 +1813,7 @@ window.__trimReport=function(el){
 
   function fixCards(root){
       Array.prototype.forEach.call(root.querySelectorAll('.sg'),function(sg){
-        const m=sg.querySelector('.m'); if(!m) return;
+        const m=sg.querySelector('.m:not(.szr)'); if(!m) return;
         const parts=(m.textContent||'').split('·').map(function(x){return x.trim();}).filter(function(x){return x && x!=='—';});
         const out=[]; let seenCat=false;
         parts.forEach(function(p){
@@ -1828,7 +1823,7 @@ window.__trimReport=function(el){
           else if(/^معاينة/.test(p)) out.push(['تاريخ المعاينة',p.replace(/^معاينة\s*/,'')]);
           else if(/^GPS/.test(p)) out.push(['إحداثيات',p.replace(/^GPS\s*/,'')]);
           else if(!seenCat){ out.push(['التصنيف',p]); seenCat=true; }
-          else out.push(['الخامة / الإضاءة',p]);
+          else out.push(['الإضاءة',p]);
         });
         const g=document.createElement('div'); g.className='sg-grid';
         out.forEach(function(kv){
@@ -2661,6 +2656,14 @@ render=function(){ _r2(); try{ hotelStats(); }catch(e){} };
 })();
 
 </script>
+
+
+
+
+
+
+
+
 
 
 
