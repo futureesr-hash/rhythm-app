@@ -68,14 +68,13 @@
       changes.push({ kind, id: item.id, upd, payload: item });
     };
     (d.signs || []).forEach((s) => s && s.id && put('sign', s));
+    (d.hotels || []).forEach((h) => h && h.id && put('hotel', h));
     Object.keys(st.shadow).forEach((k) => {
       if (seen[k]) return;
       const sh = st.shadow[k];
       if (sh.d) return;
       const i = k.indexOf(':');
       const kind = k.slice(0, i);
-      /* الفنادق بتيجي من ريزم — جهاز الفندق مابيعدّلش ولا بيمسح فندق */
-      if (kind !== 'sign') return;
       const id = k.slice(i + 1);
       const upd = now;
       st.shadow[k] = { u: upd, h: null, d: 1 };
@@ -218,11 +217,13 @@
     const status = el('syncStatus');
     if (!st.token) {
       if (status) status.textContent = 'مش مفعّلة. فعّلها عشان فريق الفندق يشتغل على نفس الحصر من أكتر من جهاز.';
-      if (!el('syncJoinBtn')) {
+      if (!el('syncCreateBtn')) {
         box.innerHTML =
-          '<div class="arow"><button class="primary" id="syncJoinBtn">انضم بكود الفندق</button></div>' +
+          '<div class="arow"><button class="primary" id="syncCreateBtn">إنشاء كود للفندق</button>' +
+          '<button class="secondary" id="syncJoinBtn">الانضمام بكود</button></div>' +
           '<div id="syncForm"></div>' +
-          '<p class="sign-meta" style="margin-top:10px">الكود والرقم السري بيجوا من ريزم. التطبيق شغال أوفلاين زي ما هو، والمزامنة بتحصل لما يكون فيه نت.</p>';
+          '<p class="sign-meta" style="margin-top:10px">التطبيق شغال أوفلاين زي ما هو. المزامنة بتحصل لما يكون فيه نت.</p>';
+        el('syncCreateBtn').onclick = () => formCreate();
         el('syncJoinBtn').onclick = () => formJoin();
       }
       return;
@@ -264,34 +265,32 @@
     window.open('https://wa.me/?text=' + encodeURIComponent(txt), '_blank');
   }
 
-  async function joinRoom(code, pin) {
-    if (!navigator.onLine) throw new Error('offline');
-    const r = await api('/api/join', { code, pin, deviceName: deviceName() });
-    /* نسخة الفنادق بتتقفل على فندق واحد: بنمسح المحلي ونسحب بيانات الغرفة */
-    const d = T().data;
-    /* خد نسخة داخلية قبل المسح عشان أي بيانات محلية قديمة تفضل قابلة للاسترجاع */
-    try { if (window.__T.takeSnapshot) await window.__T.takeSnapshot(true); } catch (e) {}
-    d.hotels = [];
-    d.signs = [];
-    T().db.write(d);
-    T().render();
-    st = { code: r.code, token: r.token, deviceId: r.deviceId, seq: 0, shadow: {}, lastSync: 0 };
-    persist();
-    paint();
-    await syncNow(false);
-    const after = T().data;
-    after.settings = after.settings || {};
-    if (!(after.hotels || []).some((h) => h.id === after.settings.currentHotelId)) {
-      if ((after.hotels || []).length) after.settings.currentHotelId = after.hotels[0].id;
-    }
-    after.settings.useDemo = false;
-    T().db.write(after);
-    T().render();
-    if (window.__syncDraw) window.__syncDraw();
-    if (window.__hotelPaint) window.__hotelPaint();
-    return r;
+  function formCreate() {
+    el('syncForm').innerHTML =
+      `<div style="margin-top:12px">
+         <label>رقم سري للمشاركة (4-8 أرقام)<input id="syncPin1" inputmode="numeric" type="password" autocomplete="new-password"></label>
+         <label style="margin-top:8px">تأكيد الرقم<input id="syncPin2" inputmode="numeric" type="password" autocomplete="new-password"></label>
+         <label style="margin-top:8px">اسم الفندق (اختياري)<input id="syncName" value="${((T().data.hotels || [])[0] || {}).name || ''}"></label>
+         <button class="primary" id="syncCreateGo" style="margin-top:10px">إنشاء الكود</button>
+       </div>`;
+    el('syncCreateGo').onclick = async () => {
+      const p1 = (el('syncPin1').value || '').replace(/\D/g, '');
+      const p2 = (el('syncPin2').value || '').replace(/\D/g, '');
+      if (p1.length < 4 || p1.length > 8) return toast('الرقم السري 4-8 أرقام');
+      if (p1 !== p2) return toast('الرقمين مش متطابقين');
+      if (!navigator.onLine) return toast('محتاج نت لإنشاء الكود');
+      try {
+        const r = await api('/api/room', { pin: p1, name: el('syncName').value || '', deviceName: deviceName() });
+        st = { code: r.code, token: r.token, deviceId: r.deviceId, seq: 0, shadow: {}, lastSync: 0 };
+        persist();
+        toast('اتعمل كود الفندق');
+        paint();
+        syncNow(false);
+      } catch (e) {
+        toast('مقدرتش أعمل الكود: ' + e.message);
+      }
+    };
   }
-  window.__syncJoin = joinRoom;
 
   function formJoin() {
     el('syncForm').innerHTML =
@@ -307,8 +306,29 @@
       if (pin.length < 4) return toast('اكتب الرقم السري');
       if (!navigator.onLine) return toast('محتاج نت للانضمام');
       try {
-        await joinRoom(code, pin);
+        const r = await api('/api/join', { code, pin, deviceName: deviceName() });
+        /* نسخة الفنادق مقفولة على فندق واحد: بنمسح المحلي ونسحب بيانات غرفة الفندق */
+        const d = T().data;
+        try { if (T().takeSnapshot) await T().takeSnapshot(true); } catch (e) {}
+        d.hotels = [];
+        d.signs = [];
+        T().db.write(d);
+        T().render();
+        st = { code: r.code, token: r.token, deviceId: r.deviceId, seq: 0, shadow: {}, lastSync: 0 };
+        persist();
         toast('تم الانضمام');
+        paint();
+        await syncNow(false);
+        const after = T().data;
+        after.settings = after.settings || {};
+        if (!(after.hotels || []).some((h) => h.id === after.settings.currentHotelId) && (after.hotels || []).length) {
+          after.settings.currentHotelId = after.hotels[0].id;
+        }
+        after.settings.useDemo = false;
+        T().db.write(after);
+        T().render();
+        if (window.__syncDraw) window.__syncDraw();
+        if (window.__hotelPaint) window.__hotelPaint();
       } catch (e) {
         toast(e.message === 'wrong_pin' ? 'الرقم السري غلط' : e.message === 'not_found' ? 'الكود مش موجود' : 'مقدرتش أنضم: ' + e.message);
       }
@@ -415,7 +435,7 @@
     paint();
   }
 
-  window.__sync = { syncNow, join: joinRoom, state: () => st, paint, reset: () => { st = { shadow: {} }; persist(); paint(); } };
+  window.__sync = { syncNow, state: () => st, paint, formCreate, formJoin, reset: () => { st = { shadow: {} }; persist(); paint(); } };
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', () => setTimeout(boot, 600));
   else setTimeout(boot, 600);
 })();
