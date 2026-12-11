@@ -587,6 +587,19 @@ function fillZoneSelect(sel,list,ph){
   if(list.includes(old))sel.value=old;
 }
 const starter={hotels:[{id:'hotel-demo',name:'بيانات تجريبية',code:'DEMO',opening:'',zones:ZONES.map(z=>z.v)}],signs:[],audit:[]};
+/* الفندق التجريبي المحفوظ من نسخ قديمة كان ممكن يبقى باسم عميل حقيقي — يترجع للاسم المحايد مرة واحدة */
+const DEMO_HOTEL_NAME='بيانات تجريبية';
+function scrubLegacyHotelNames(d){
+  let changed=false;
+  if(!d||!Array.isArray(d.hotels)) return false;
+  d.hotels.forEach(h=>{
+    if(!h||h.id!=='hotel-demo') return;
+    const nm=String(h.name||'').trim();
+    if(nm!==DEMO_HOTEL_NAME){ h.name=DEMO_HOTEL_NAME; changed=true; }
+    if(String(h.code||'')!=='DEMO'){ h.code='DEMO'; changed=true; }
+  });
+  return changed;
+}
 const idb={d:null,open(){return new Promise((ok,no)=>{try{const r=indexedDB.open(IDB_NAME,1);r.onupgradeneeded=()=>r.result.createObjectStore('kv');r.onsuccess=()=>ok(r.result);r.onerror=()=>no(r.error)}catch(e){no(e)}})},
  get(k){return new Promise((ok,no)=>{const q=this.d.transaction('kv').objectStore('kv').get(k);q.onsuccess=()=>ok(q.result);q.onerror=()=>no(q.error)})},
  put(k,v){return new Promise((ok,no)=>{const t=this.d.transaction('kv','readwrite');t.objectStore('kv').put(v,k);t.oncomplete=ok;t.onerror=t.onabort=()=>no(t.error)})},
@@ -615,6 +628,7 @@ const db={
         chosen = v || lsFresh;
       }
       if(!chosen) return structuredClone(starter);
+      if(scrubLegacyHotelNames(chosen)) { try{ await idb.put(KEY, chosen); }catch{} try{ localStorage.setItem(KEY, JSON.stringify(chosen)); }catch{} }
       if(chosen !== v) { try{ await idb.put(KEY, chosen); }catch{} }
       return chosen;
     }catch(e){
