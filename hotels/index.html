@@ -1281,7 +1281,7 @@ $('#pinSet').onclick=async()=>{const a=await ask({title:'اكتب رقماً س�
 $('#pinOff').onclick=async()=>{const a=await ask({title:'اكتب الرقم الحالي لإيقاف القفل',numeric:true,pw:true});if(!a)return;if((await sha((data.settings.pinSalt||'')+a.v))!==data.settings.pinHash)return toast('الرقم غلط');delete data.settings.pinHash;delete data.settings.pinSalt;db.write(data);drawPin();toast('تم إيقاف القفل')};
 $('#pinForgot').onclick=async()=>{if(!confirm('نسيت الرقم؟ الحل الوحيد هو مسح كل بيانات التطبيق من الجهاز، ومعاها النسخ الداخلية كلها. هننزّل نسخة JSON على جهازك قبل المسح. تكمل؟'))return;try{doBackup()}catch{}if(!confirm('تأكيد أخير: مسح كل البيانات بعد ما نزّلنا النسخة؟'))return;try{localStorage.removeItem(KEY)}catch{}await new Promise(r=>{const q=indexedDB.deleteDatabase('rhythm-wayfinding');q.onsuccess=q.onerror=q.onblocked=()=>r()});location.reload()};
 document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='hidden')hideAt=Date.now();else if(pinOn()&&hideAt&&Date.now()-hideAt>60000)lockNow()});
-window.__T={db,idb,KEY,get data(){return data},render,navigate,toast,takeSnapshot,drawBk};
+window.__T={db,idb,KEY,get data(){return data},get render(){return render},set render(f){render=f},get navigate(){return navigate},set navigate(f){navigate=f},toast,takeSnapshot,drawBk};
 setTimeout(()=>{takeSnapshot(false)},2500);
 render();
 if(pinOn())lockNow();
@@ -2661,6 +2661,8 @@ render=function(){ _r2(); try{ hotelStats(); }catch(e){} };
 })();
 
 </script>
+
+
 
 
 
