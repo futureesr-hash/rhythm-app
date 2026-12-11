@@ -1847,6 +1847,9 @@ window.__trimReport=function(el){
   function fixCards(root){
       Array.prototype.forEach.call(root.querySelectorAll('.sg'),function(sg){
         const m=sg.querySelector('.m:not(.szr)'); if(!m) return;
+        const mapA=m.querySelector('a.maplink');
+        const mapHref=mapA?mapA.getAttribute('href'):null, mapTxt=mapA?mapA.textContent.trim():'';
+        if(mapA) mapA.remove();
         const parts=(m.textContent||'').split('·').map(function(x){return x.trim();}).filter(function(x){return x && x!=='—';});
         const out=[]; let seenCat=false;
         parts.forEach(function(p){
@@ -1859,6 +1862,14 @@ window.__trimReport=function(el){
           else out.push(['الإضاءة',p]);
         });
         const g=document.createElement('div'); g.className='sg-grid';
+        if(mapHref){
+          const d0=document.createElement('div');
+          const i0=document.createElement('i'); i0.textContent='إحداثيات اللافتة';
+          const b0=document.createElement('b');
+          const a0=document.createElement('a'); a0.href=mapHref; a0.target='_blank'; a0.rel='noopener';
+          a0.className='maplink'; a0.setAttribute('dir','ltr'); a0.textContent=mapTxt||'افتح الخريطة';
+          b0.appendChild(a0); d0.appendChild(i0); d0.appendChild(b0); g.appendChild(d0);
+        }
         out.forEach(function(kv){
           const d=document.createElement('div');
           const i=document.createElement('i'); i.textContent=kv[0];
@@ -3178,7 +3189,7 @@ render=function(){ _r2(); try{ hotelStats(); }catch(e){} };
     var marker=L.marker(start,{draggable:true,icon:icon}).addTo(map);
     picker={map:map,marker:marker,lat:start[0],lng:start[1],moved:!!cur};
     function upd(extra){
-      setHint('الموقع: <b>'+fmt(picker.lat)+', '+fmt(picker.lng)+'</b> · حرّك الدبوس أو دوس على الخريطة'+(extra||''));
+      setHint('الموقع: <bdi dir="ltr" style="unicode-bidi:isolate;display:inline-block">'+fmt(picker.lat)+', '+fmt(picker.lng)+'</bdi> · حرّك الدبوس أو دوس على الخريطة'+(extra||''));
     }
     marker.on('dragend',function(){var p=marker.getLatLng();picker.lat=p.lat;picker.lng=p.lng;picker.moved=true;upd()});
     map.on('click',function(e){marker.setLatLng(e.latlng);picker.lat=e.latlng.lat;picker.lng=e.latlng.lng;picker.moved=true;upd()});
@@ -3223,7 +3234,7 @@ render=function(){ _r2(); try{ hotelStats(); }catch(e){} };
       picker.lat=p.coords.latitude;picker.lng=p.coords.longitude;picker.moved=true;
       picker.map.setView([picker.lat,picker.lng],18);
       picker.marker.setLatLng([picker.lat,picker.lng]);
-      setHint('الموقع: <b>'+fmt(picker.lat)+', '+fmt(picker.lng)+'</b> · (من الـGPS بدقة '+Math.round(p.coords.accuracy)+' م)');
+      setHint('الموقع: <bdi dir="ltr" style="unicode-bidi:isolate;display:inline-block">'+fmt(picker.lat)+', '+fmt(picker.lng)+'</bdi> · (من الـGPS بدقة '+Math.round(p.coords.accuracy)+' م)');
     },function(){ say('الـGPS مش متاح جوه الفندق — حرّك الدبوس بإيدك') },{enableHighAccuracy:true,timeout:9000,maximumAge:60000});
   }
   function wire(){
