@@ -35,7 +35,7 @@
       sel.parentNode.insertBefore(chip, sel);
     }
     const h = activeHotel();
-    if (!h) {
+    if (!h || !connected()) {
       chip.style.display = 'none';
       return;
     }

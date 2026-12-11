@@ -2682,6 +2682,8 @@ render=function(){ _r2(); try{ hotelStats(); }catch(e){} };
 
 
 
+
+
 <!-- SYNC-BLOCK-START -->
 <script type="module">
 /* ===== ريزم للفنادق — المشاركة بين الأجهزة (مزامنة) =====
@@ -3147,7 +3149,7 @@ render=function(){ _r2(); try{ hotelStats(); }catch(e){} };
       sel.parentNode.insertBefore(chip, sel);
     }
     const h = activeHotel();
-    if (!h) {
+    if (!h || !connected()) {
       chip.style.display = 'none';
       return;
     }
