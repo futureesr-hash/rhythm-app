@@ -307,22 +307,28 @@
       if (!navigator.onLine) return toast('محتاج نت للانضمام');
       try {
         const r = await api('/api/join', { code, pin, deviceName: deviceName() });
-        /* جهاز جديد عليه بيانات تجريبية بس: ننضّفه قبل أول سحب عشان ميرفعش التجريبي للغرفة */
+        /* نسخة الفنادق مقفولة على فندق واحد: بنمسح المحلي ونسحب بيانات غرفة الفندق */
         const d = T().data;
-        const real = (d.hotels || []).filter((h) => h && h.id !== 'hotel-demo');
-        if (!real.length) {
-          d.hotels = [];
-          d.signs = (d.signs || []).filter((s) => s && s.hotelId !== 'hotel-demo');
-          T().db.write(d);
-          T().render();
-        }
+        try { if (T().takeSnapshot) await T().takeSnapshot(true); } catch (e) {}
+        d.hotels = [];
+        d.signs = [];
+        T().db.write(d);
+        T().render();
         st = { code: r.code, token: r.token, deviceId: r.deviceId, seq: 0, shadow: {}, lastSync: 0 };
         persist();
         toast('تم الانضمام');
         paint();
         await syncNow(false);
+        const after = T().data;
+        after.settings = after.settings || {};
+        if (!(after.hotels || []).some((h) => h.id === after.settings.currentHotelId) && (after.hotels || []).length) {
+          after.settings.currentHotelId = after.hotels[0].id;
+        }
+        after.settings.useDemo = false;
+        T().db.write(after);
         T().render();
         if (window.__syncDraw) window.__syncDraw();
+        if (window.__hotelPaint) window.__hotelPaint();
       } catch (e) {
         toast(e.message === 'wrong_pin' ? 'الرقم السري غلط' : e.message === 'not_found' ? 'الكود مش موجود' : 'مقدرتش أنضم: ' + e.message);
       }
@@ -429,7 +435,7 @@
     paint();
   }
 
-  window.__sync = { syncNow, state: () => st, paint, reset: () => { st = { shadow: {} }; persist(); paint(); } };
+  window.__sync = { syncNow, state: () => st, paint, formCreate, formJoin, reset: () => { st = { shadow: {} }; persist(); paint(); } };
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', () => setTimeout(boot, 600));
   else setTimeout(boot, 600);
 })();
