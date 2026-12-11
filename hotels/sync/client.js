@@ -279,6 +279,13 @@
     persist();
     paint();
     await syncNow(false);
+    const after = T().data;
+    after.settings = after.settings || {};
+    if (!(after.hotels || []).some((h) => h.id === after.settings.currentHotelId)) {
+      if ((after.hotels || []).length) after.settings.currentHotelId = after.hotels[0].id;
+    }
+    after.settings.useDemo = false;
+    T().db.write(after);
     T().render();
     if (window.__syncDraw) window.__syncDraw();
     if (window.__hotelPaint) window.__hotelPaint();

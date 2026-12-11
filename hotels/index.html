@@ -2678,6 +2678,10 @@ render=function(){ _r2(); try{ hotelStats(); }catch(e){} };
 
 
 
+
+
+
+
 <!-- SYNC-BLOCK-START -->
 <script type="module">
 /* ===== ريزم للفنادق — المشاركة بين الأجهزة (مزامنة) =====
@@ -2961,6 +2965,13 @@ render=function(){ _r2(); try{ hotelStats(); }catch(e){} };
     persist();
     paint();
     await syncNow(false);
+    const after = T().data;
+    after.settings = after.settings || {};
+    if (!(after.hotels || []).some((h) => h.id === after.settings.currentHotelId)) {
+      if ((after.hotels || []).length) after.settings.currentHotelId = after.hotels[0].id;
+    }
+    after.settings.useDemo = false;
+    T().db.write(after);
     T().render();
     if (window.__syncDraw) window.__syncDraw();
     if (window.__hotelPaint) window.__hotelPaint();
@@ -3130,7 +3141,8 @@ render=function(){ _r2(); try{ hotelStats(); }catch(e){} };
       chip.id = 'hotelChip';
       chip.style.cssText =
         'display:flex;align-items:center;gap:6px;max-width:44vw;padding:0 14px;height:42px;border-radius:12px;' +
-        'border:1px solid var(--line,#e3e9e3);background:#fff;font-weight:700;font-size:13px;' +
+        'border:1px solid var(--line,#e3e9e3);background:#fff;color:#22331f;font-weight:700;font-size:13px;' +
+        'justify-content:center;' +
         'white-space:nowrap;overflow:hidden;text-overflow:ellipsis';
       sel.parentNode.insertBefore(chip, sel);
     }

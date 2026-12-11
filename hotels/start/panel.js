@@ -29,7 +29,8 @@
       chip.id = 'hotelChip';
       chip.style.cssText =
         'display:flex;align-items:center;gap:6px;max-width:44vw;padding:0 14px;height:42px;border-radius:12px;' +
-        'border:1px solid var(--line,#e3e9e3);background:#fff;font-weight:700;font-size:13px;' +
+        'border:1px solid var(--line,#e3e9e3);background:#fff;color:#22331f;font-weight:700;font-size:13px;' +
+        'justify-content:center;' +
         'white-space:nowrap;overflow:hidden;text-overflow:ellipsis';
       sel.parentNode.insertBefore(chip, sel);
     }
