@@ -2670,6 +2670,12 @@ render=function(){ _r2(); try{ hotelStats(); }catch(e){} };
 
 
 
+
+
+
+
+
+
 <!-- SYNC-BLOCK-START -->
 <script type="module">
 /* ===== ريزم للفنادق — المشاركة بين الأجهزة (مزامنة) =====
@@ -2748,6 +2754,8 @@ render=function(){ _r2(); try{ hotelStats(); }catch(e){} };
       if (sh.d) return;
       const i = k.indexOf(':');
       const kind = k.slice(0, i);
+      /* الفنادق بتيجي من ريزم — جهاز الفندق مابيعدّلش ولا بيمسح فندق */
+      if (kind !== 'sign') return;
       const id = k.slice(i + 1);
       const upd = now;
       st.shadow[k] = { u: upd, h: null, d: 1 };
@@ -2941,6 +2949,8 @@ render=function(){ _r2(); try{ hotelStats(); }catch(e){} };
     const r = await api('/api/join', { code, pin, deviceName: deviceName() });
     /* نسخة الفنادق بتتقفل على فندق واحد: بنمسح المحلي ونسحب بيانات الغرفة */
     const d = T().data;
+    /* خد نسخة داخلية قبل المسح عشان أي بيانات محلية قديمة تفضل قابلة للاسترجاع */
+    try { if (window.__T.takeSnapshot) await window.__T.takeSnapshot(true); } catch (e) {}
     d.hotels = [];
     d.signs = [];
     T().db.write(d);
@@ -3123,8 +3133,13 @@ render=function(){ _r2(); try{ hotelStats(); }catch(e){} };
       sel.parentNode.insertBefore(chip, sel);
     }
     const h = activeHotel();
-    chip.textContent = h ? h.name : 'من غير فندق';
-    chip.title = h ? `${h.name} — كود ${h.code}` : 'انضم بكود الفندق';
+    if (!h) {
+      chip.style.display = 'none';
+      return;
+    }
+    chip.style.display = 'flex';
+    chip.textContent = h.name;
+    chip.title = `${h.name} — كود ${h.code}`;
   }
 
   /* ---------- شاشة البداية = انضمام بكود ---------- */

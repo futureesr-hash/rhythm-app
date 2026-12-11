@@ -74,6 +74,8 @@
       if (sh.d) return;
       const i = k.indexOf(':');
       const kind = k.slice(0, i);
+      /* الفنادق بتيجي من ريزم — جهاز الفندق مابيعدّلش ولا بيمسح فندق */
+      if (kind !== 'sign') return;
       const id = k.slice(i + 1);
       const upd = now;
       st.shadow[k] = { u: upd, h: null, d: 1 };
@@ -267,6 +269,8 @@
     const r = await api('/api/join', { code, pin, deviceName: deviceName() });
     /* نسخة الفنادق بتتقفل على فندق واحد: بنمسح المحلي ونسحب بيانات الغرفة */
     const d = T().data;
+    /* خد نسخة داخلية قبل المسح عشان أي بيانات محلية قديمة تفضل قابلة للاسترجاع */
+    try { if (window.__T.takeSnapshot) await window.__T.takeSnapshot(true); } catch (e) {}
     d.hotels = [];
     d.signs = [];
     T().db.write(d);

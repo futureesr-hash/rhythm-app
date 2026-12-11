@@ -34,8 +34,13 @@
       sel.parentNode.insertBefore(chip, sel);
     }
     const h = activeHotel();
-    chip.textContent = h ? h.name : 'من غير فندق';
-    chip.title = h ? `${h.name} — كود ${h.code}` : 'انضم بكود الفندق';
+    if (!h) {
+      chip.style.display = 'none';
+      return;
+    }
+    chip.style.display = 'flex';
+    chip.textContent = h.name;
+    chip.title = `${h.name} — كود ${h.code}`;
   }
 
   /* ---------- شاشة البداية = انضمام بكود ---------- */
