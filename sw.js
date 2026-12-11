@@ -1,5 +1,5 @@
-const CACHE_VERSION = 'rhythm-v5.4.2';
-const CORE_ASSETS = ['./', './index.html', './manifest.json'];
+const CACHE_VERSION = 'rhythm-v5.4.3';
+const CORE_ASSETS = ['./', './index.html', './manifest.json', './specs.js', './spec-library.js'];
 self.addEventListener('install', e => {
   e.waitUntil(caches.open(CACHE_VERSION).then(c => Promise.allSettled(CORE_ASSETS.map(u => c.add(u).catch(() => null)))).then(() => self.skipWaiting()));
 });
