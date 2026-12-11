@@ -6,11 +6,14 @@ self.addEventListener('install', e => {
 self.addEventListener('activate', e => {
   e.waitUntil(caches.keys().then(keys => Promise.all(keys.filter(k => k !== CACHE_VERSION).map(k => caches.delete(k)))).then(() => self.clients.claim()));
 });
+const HOTELS_PATH = new URL('./hotels/', self.location).pathname;
 self.addEventListener('fetch', e => {
   const { request } = e;
   if (request.method !== 'GET') return;
   const url = new URL(request.url);
   if (url.origin !== location.origin) return;
+  /* نسخة الفنادق لها Service Worker مستقل — لا نتدخل في صفحاتها أو كاشها */
+  if (url.pathname.startsWith(HOTELS_PATH)) return;
   if (request.mode === 'navigate') {
     e.respondWith(fetch(request).then(r => { const clone = r.clone(); caches.open(CACHE_VERSION).then(c => c.put(request, clone)); return r; }).catch(() => caches.match(request).then(r => r || caches.match('./index.html'))));
     return;
