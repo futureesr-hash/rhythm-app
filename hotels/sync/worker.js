@@ -3,7 +3,7 @@
    الغرفة = كود الفندق (8 حروف) + رقم سري يختاره الفندق. السيرفر يحفظ بصمة الرقم فقط. */
 
 const ALPHABET = 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789';
-const PBKDF2_ITER = 120000;
+const PBKDF2_ITER = 100000; /* حد Cloudflare */
 const MAX_CHANGES = 400;
 const MAX_PAYLOAD = 120000;
 const MAX_ITEMS = 8000;
