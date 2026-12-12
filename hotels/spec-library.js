@@ -1319,6 +1319,7 @@ window.RHYTHM_SPEC_LIB = {
   var curId = '';
   var autoBlock = null;
   var sel = { mat: '', thk: '', fin: '', lit: '', ins: '', color: '', size: '' };
+  var openField = '';
   var secById = {};
   (LIB.sections || []).forEach(function (s) { secById[s.id] = s; });
   var FIELDS = [['mat', 'الخامة'], ['thk', 'التخانة'], ['fin', 'نوع الدهان'], ['lit', 'الإضاءة'], ['ins', 'التركيب']];
@@ -1428,31 +1429,35 @@ window.RHYTHM_SPEC_LIB = {
       for (var i = 0; i < LIB.items.length; i++) if (LIB.items[i].id === curId) return LIB.items[i];
       return null;
     }
-    function chipStyle(on) {
-      return 'padding:6px 10px;font-size:11.5px;border:1px solid ' + (on ? '#548d12' : '#d8e0d8') +
-        ';border-radius:999px;background:' + (on ? '#76bc21' : '#fff') + ';color:' + (on ? '#fff' : '#33463a') +
-        ';cursor:pointer;font-family:inherit;margin:0 0 4px 4px';
-    }
     function paintChips() {
       chipWrap.textContent = '';
       FIELDS.forEach(function (f) {
-        var w = el('div', { style: 'margin-bottom:6px' });
+        var w = el('div', { style: 'margin-bottom:8px' });
         w.appendChild(el('label', { text: f[1], style: labStyle }));
-        var line = el('div', { style: 'display:flex;flex-wrap:wrap;gap:0' });
-        optionsFor(f[0]).forEach(function (v) {
-          var b = el('button', { type: 'button', 'data-f': f[0], 'data-v': v, text: v, style: chipStyle(sel[f[0]] === v) });
-          line.appendChild(b);
-        });
-        /* قيمة حرة */
-        var custom = el('button', { type: 'button', 'data-f': f[0], 'data-v': '__free', text: '+ تاني', style: chipStyle(sel[f[0]] === '__free') });
-        line.appendChild(custom);
+        var cur = valueOf(f[0]);
+        var btn = el('button', { type: 'button', 'data-open': f[0], style:
+          'width:100%;text-align:start;padding:9px 10px;border:1px solid ' + (openField === f[0] ? '#76bc21' : '#d8e0d8') +
+          ';border-radius:8px;background:#fff;font-family:inherit;font-size:12px;color:' + (cur ? '#263238' : '#8a978f') +
+          ';display:flex;justify-content:space-between;align-items:center;gap:8px;cursor:pointer;box-sizing:border-box' });
+        btn.appendChild(el('span', { text: cur || 'اختار…' }));
+        btn.appendChild(el('span', { text: openField === f[0] ? '▴' : '▾', style: 'color:#76bc21;font-size:11px' }));
+        w.appendChild(btn);
+        if (openField === f[0]) {
+          var panel = el('div', { style:
+            'margin-top:4px;border:1px solid #d8e0d8;border-radius:8px;background:#fff;max-height:200px;overflow:auto;box-shadow:0 6px 16px rgba(0,0,0,.10)' });
+          optionsFor(f[0]).forEach(function (v) {
+            panel.appendChild(el('button', { type: 'button', 'data-f': f[0], 'data-v': v, text: v, style:
+              'display:block;width:100%;text-align:start;padding:9px 10px;border:0;border-bottom:1px solid #f0f4f0;background:' +
+              (sel[f[0]] === v ? '#f0f8e8' : '#fff') + ';font-family:inherit;font-size:12px;color:#263238;cursor:pointer;font-weight:' +
+              (sel[f[0]] === v ? '700' : '400') }));
+          });
+          panel.appendChild(el('button', { type: 'button', 'data-f': f[0], 'data-v': '__free', text: '+ اكتب قيمة تانية',
+            style: 'display:block;width:100%;text-align:start;padding:9px 10px;border:0;background:#fff;font-family:inherit;font-size:12px;color:#548d12;font-weight:700;cursor:pointer' }));
+          w.appendChild(panel);
+        }
         if (sel[f[0]] === '__free') {
-          var inp = el('input', { 'data-free': f[0], placeholder: 'اكتب القيمة', value: sel['_' + f[0]] || '', style:
-            'width:100%;margin-top:4px;padding:7px;border:1px solid #d8e0d8;border-radius:8px;font-family:inherit;font-size:11.5px;box-sizing:border-box' });
-          w.appendChild(line);
-          w.appendChild(inp);
-        } else {
-          w.appendChild(line);
+          w.appendChild(el('input', { 'data-free': f[0], value: sel['_' + f[0]] || '', placeholder: 'اكتب القيمة', style:
+            'width:100%;margin-top:4px;padding:8px;border:1px solid #d8e0d8;border-radius:8px;font-family:inherit;font-size:12px;box-sizing:border-box' }));
         }
         chipWrap.appendChild(w);
       });
@@ -1563,11 +1568,19 @@ window.RHYTHM_SPEC_LIB = {
       syncNotes();
     });
     chipWrap.addEventListener('click', function (e) {
+      var opener = e.target.closest('button[data-open]');
+      if (opener) {
+        var f0 = opener.getAttribute('data-open');
+        openField = (openField === f0) ? '' : f0;
+        paintChips();
+        return;
+      }
       var b = e.target.closest('button[data-f]');
       if (!b) return;
       var f = b.getAttribute('data-f'), v = b.getAttribute('data-v');
       if (v === '__free') {
         sel[f] = '__free';
+        openField = '';
         paintChips();
         compose();
         var inp = chipWrap.querySelector('[data-free="' + f + '"]');
@@ -1575,6 +1588,7 @@ window.RHYTHM_SPEC_LIB = {
         return;
       }
       sel[f] = (sel[f] === v) ? '' : v;
+      openField = '';
       paintChips();
       compose();
       syncNotes();
