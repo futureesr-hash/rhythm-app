@@ -3,7 +3,37 @@
    (material / thickness / finish / lighting / fixing) used by the spec builder.
    No sizes; the surveyor enters the size. Client/project names are removed. */
 window.RHYTHM_SPEC_LIB = {
-  version: '2.0.0',
+  version: '2.1.0',
+  families: {
+    "letters": {
+      "ar": "حروف ولوحات مضيئة",
+      "en": "Channel letters & illuminated panels"
+    },
+    "roomnum": {
+      "ar": "أرقام غرف وأدوار",
+      "en": "Room & floor numbers"
+    },
+    "logo": {
+      "ar": "لوجو داخلي",
+      "en": "Indoor logo"
+    },
+    "stand": {
+      "ar": "ستاندات على الوجهين",
+      "en": "Double-sided stands"
+    },
+    "lounge": {
+      "ar": "لافتات صالة واستقبال",
+      "en": "Lounge & reception signs"
+    },
+    "sticker": {
+      "ar": "لافتات لاصقة (ستيكر)",
+      "en": "Adhesive / sticker signs"
+    },
+    "building": {
+      "ar": "لافتة رقم مبنى",
+      "en": "Building number sign"
+    }
+  },
   sections: [
   {
     "id": "S1",
@@ -97,6 +127,11 @@ window.RHYTHM_SPEC_LIB = {
   items: [
   {
     "id": "S01",
+    "fam": "roomnum",
+    "head": {
+      "ar": "لافتة رقم غرفة",
+      "en": "Illuminated Room Number Sign"
+    },
     "sec": "S1",
     "src": [
       "1"
@@ -135,6 +170,11 @@ window.RHYTHM_SPEC_LIB = {
   },
   {
     "id": "S02",
+    "fam": "roomnum",
+    "head": {
+      "ar": "لافتة رقم غرفة",
+      "en": "Non-illuminated Connecting Room Number Sign"
+    },
     "sec": "S1",
     "src": [
       "2"
@@ -163,6 +203,11 @@ window.RHYTHM_SPEC_LIB = {
   },
   {
     "id": "S03",
+    "fam": "letters",
+    "head": {
+      "ar": "لافتة مدخل رئيسي وجانبي",
+      "en": "Main & Side Entrance Sign"
+    },
     "sec": "S1",
     "src": [
       "3"
@@ -201,6 +246,11 @@ window.RHYTHM_SPEC_LIB = {
   },
   {
     "id": "S04",
+    "fam": "logo",
+    "head": {
+      "ar": "لوجو داخلي",
+      "en": "Internal Logo Sign"
+    },
     "sec": "S1",
     "src": [
       "4"
@@ -229,6 +279,11 @@ window.RHYTHM_SPEC_LIB = {
   },
   {
     "id": "S05",
+    "fam": "letters",
+    "head": {
+      "ar": "لافتة كلوب هاوس",
+      "en": "Clubhouse Sign"
+    },
     "sec": "S2",
     "src": [
       "5"
@@ -265,6 +320,11 @@ window.RHYTHM_SPEC_LIB = {
   },
   {
     "id": "S06",
+    "fam": "letters",
+    "head": {
+      "ar": "لافتة كلوب هاوس",
+      "en": "Clubhouse Sign"
+    },
     "sec": "S2",
     "src": [
       "6"
@@ -303,6 +363,11 @@ window.RHYTHM_SPEC_LIB = {
   },
   {
     "id": "S07",
+    "fam": "letters",
+    "head": {
+      "ar": "لافتة مطعم",
+      "en": "Restaurant Sign"
+    },
     "sec": "S2",
     "src": [
       "7"
@@ -343,6 +408,11 @@ window.RHYTHM_SPEC_LIB = {
   },
   {
     "id": "S08",
+    "fam": "letters",
+    "head": {
+      "ar": "لافتة مطعم",
+      "en": "Restaurant Sign"
+    },
     "sec": "S2",
     "src": [
       "8"
@@ -383,6 +453,11 @@ window.RHYTHM_SPEC_LIB = {
   },
   {
     "id": "S09",
+    "fam": "letters",
+    "head": {
+      "ar": "لافتة مطعم",
+      "en": "Restaurant Sign"
+    },
     "sec": "S2",
     "src": [
       "9"
@@ -421,6 +496,11 @@ window.RHYTHM_SPEC_LIB = {
   },
   {
     "id": "S10",
+    "fam": "letters",
+    "head": {
+      "ar": "لافتة مطعم ستيك",
+      "en": "Steak Restaurant Sign"
+    },
     "sec": "S2",
     "src": [
       "10"
@@ -465,6 +545,11 @@ window.RHYTHM_SPEC_LIB = {
   },
   {
     "id": "S11",
+    "fam": "letters",
+    "head": {
+      "ar": "لافتة مدخل مطعم رئيسي",
+      "en": "Restaurant Main Entrance Sign"
+    },
     "sec": "S2",
     "src": [
       "11"
@@ -503,6 +588,11 @@ window.RHYTHM_SPEC_LIB = {
   },
   {
     "id": "S12",
+    "fam": "letters",
+    "head": {
+      "ar": "لافتة مدخل مطعم جانبي",
+      "en": "Restaurant Side Entrance Sign"
+    },
     "sec": "S2",
     "src": [
       "12"
@@ -541,6 +631,11 @@ window.RHYTHM_SPEC_LIB = {
   },
   {
     "id": "S13",
+    "fam": "letters",
+    "head": {
+      "ar": "لافتة مطعم خارجية",
+      "en": "Outdoor Restaurant Sign"
+    },
     "sec": "S2",
     "src": [
       "13"
@@ -575,6 +670,11 @@ window.RHYTHM_SPEC_LIB = {
   },
   {
     "id": "S14",
+    "fam": "letters",
+    "head": {
+      "ar": "لافتة مطعم داخلية",
+      "en": "Indoor Restaurant Sign"
+    },
     "sec": "S2",
     "src": [
       "14",
@@ -604,6 +704,11 @@ window.RHYTHM_SPEC_LIB = {
   },
   {
     "id": "S15",
+    "fam": "letters",
+    "head": {
+      "ar": "لافتة مطعم",
+      "en": "Restaurant Sign"
+    },
     "sec": "S2",
     "src": [
       "16"
@@ -640,6 +745,11 @@ window.RHYTHM_SPEC_LIB = {
   },
   {
     "id": "S16",
+    "fam": "letters",
+    "head": {
+      "ar": "لافتة مطعم",
+      "en": "Restaurant Sign"
+    },
     "sec": "S2",
     "src": [
       "17"
@@ -680,6 +790,11 @@ window.RHYTHM_SPEC_LIB = {
   },
   {
     "id": "S17",
+    "fam": "letters",
+    "head": {
+      "ar": "لافتة مطعم",
+      "en": "Restaurant Sign"
+    },
     "sec": "S2",
     "src": [
       "18"
@@ -724,6 +839,11 @@ window.RHYTHM_SPEC_LIB = {
   },
   {
     "id": "S18",
+    "fam": "letters",
+    "head": {
+      "ar": "لافتة مطعم",
+      "en": "Restaurant Sign"
+    },
     "sec": "S2",
     "src": [
       "19"
@@ -754,6 +874,11 @@ window.RHYTHM_SPEC_LIB = {
   },
   {
     "id": "S19",
+    "fam": "stand",
+    "head": {
+      "ar": "ستاند مطعم",
+      "en": "Illuminated Restaurant Stand"
+    },
     "sec": "S2",
     "src": [
       "20"
@@ -801,6 +926,11 @@ window.RHYTHM_SPEC_LIB = {
   },
   {
     "id": "S20",
+    "fam": "lounge",
+    "head": {
+      "ar": "لافتة صالة كبار الزوار الخارجية",
+      "en": "Executive Lounge Outdoor Sign"
+    },
     "sec": "S3",
     "src": [
       "21",
@@ -832,6 +962,11 @@ window.RHYTHM_SPEC_LIB = {
   },
   {
     "id": "S21",
+    "fam": "lounge",
+    "head": {
+      "ar": "لافتة مكتب استقبال المطاعم",
+      "en": "Welcome Desk Sign for Restaurants"
+    },
     "sec": "S3",
     "src": [
       "23"
@@ -858,6 +993,11 @@ window.RHYTHM_SPEC_LIB = {
   },
   {
     "id": "S22",
+    "fam": "stand",
+    "head": {
+      "ar": "ستاند تحذير «ممنوع الغطس»",
+      "en": "No Diving Warning Stand"
+    },
     "sec": "S4",
     "src": [
       "24",
@@ -894,6 +1034,11 @@ window.RHYTHM_SPEC_LIB = {
   },
   {
     "id": "S23",
+    "fam": "stand",
+    "head": {
+      "ar": "ستاند لوحة معلومات الحمام",
+      "en": "Pool Information Board Stand"
+    },
     "sec": "S4",
     "src": [
       "26",
@@ -923,6 +1068,11 @@ window.RHYTHM_SPEC_LIB = {
   },
   {
     "id": "S24",
+    "fam": "stand",
+    "head": {
+      "ar": "ستاند مواعيد فتح وغلق الحمام",
+      "en": "Pool Opening Hours Stand"
+    },
     "sec": "S4",
     "src": [
       "28",
@@ -957,6 +1107,11 @@ window.RHYTHM_SPEC_LIB = {
   },
   {
     "id": "S25",
+    "fam": "stand",
+    "head": {
+      "ar": "ستاند نقطة تجمع",
+      "en": "Assembly Point Stand"
+    },
     "sec": "S4",
     "src": [
       "38"
@@ -985,6 +1140,11 @@ window.RHYTHM_SPEC_LIB = {
   },
   {
     "id": "S26",
+    "fam": "sticker",
+    "head": {
+      "ar": "لافتة دورة مياه داخلية",
+      "en": "Indoor Toilet Sign"
+    },
     "sec": "S5",
     "src": [
       "39",
@@ -1016,6 +1176,11 @@ window.RHYTHM_SPEC_LIB = {
   },
   {
     "id": "S27",
+    "fam": "sticker",
+    "head": {
+      "ar": "لافتة دورة مياه خارجية",
+      "en": "Outdoor Toilet Sign"
+    },
     "sec": "S5",
     "src": [
       "43"
@@ -1044,6 +1209,11 @@ window.RHYTHM_SPEC_LIB = {
   },
   {
     "id": "S28",
+    "fam": "sticker",
+    "head": {
+      "ar": "لافتة دورة مياه خارجية",
+      "en": "Outdoor Toilet Sign"
+    },
     "sec": "S5",
     "src": [
       "44"
@@ -1072,6 +1242,11 @@ window.RHYTHM_SPEC_LIB = {
   },
   {
     "id": "S29",
+    "fam": "sticker",
+    "head": {
+      "ar": "لافتة دورة مياه خارجية",
+      "en": "Outdoor Toilet Sign"
+    },
     "sec": "S5",
     "src": [
       "45"
@@ -1100,6 +1275,11 @@ window.RHYTHM_SPEC_LIB = {
   },
   {
     "id": "S30",
+    "fam": "sticker",
+    "head": {
+      "ar": "لافتة دورة مياه خارجية",
+      "en": "Outdoor Accessible Toilet Sign"
+    },
     "sec": "S5",
     "src": [
       "46"
@@ -1128,6 +1308,11 @@ window.RHYTHM_SPEC_LIB = {
   },
   {
     "id": "S31",
+    "fam": "sticker",
+    "head": {
+      "ar": "لافتة إرشادية أرضية",
+      "en": "Floor Directional Sign"
+    },
     "sec": "S5",
     "src": [
       "47"
@@ -1154,6 +1339,11 @@ window.RHYTHM_SPEC_LIB = {
   },
   {
     "id": "S32",
+    "fam": "stand",
+    "head": {
+      "ar": "ستاند إرشادي",
+      "en": "Illuminated Directional Stand"
+    },
     "sec": "S6",
     "src": [
       "48"
@@ -1190,6 +1380,11 @@ window.RHYTHM_SPEC_LIB = {
   },
   {
     "id": "S33",
+    "fam": "building",
+    "head": {
+      "ar": "لافتة رقم مبنى",
+      "en": "Building Number Sign"
+    },
     "sec": "S6",
     "src": [
       "49"
@@ -1224,6 +1419,11 @@ window.RHYTHM_SPEC_LIB = {
   },
   {
     "id": "S34",
+    "fam": "sticker",
+    "head": {
+      "ar": "لافتة صحة وسلامة",
+      "en": "Health & Safety Sign"
+    },
     "sec": "S6",
     "src": [
       "52",
@@ -1251,6 +1451,11 @@ window.RHYTHM_SPEC_LIB = {
   },
   {
     "id": "S35",
+    "fam": "roomnum",
+    "head": {
+      "ar": "لافتة رقم دور",
+      "en": "Floor Number Sign"
+    },
     "sec": "S6",
     "src": [
       "53"
@@ -1279,6 +1484,11 @@ window.RHYTHM_SPEC_LIB = {
   },
   {
     "id": "S36",
+    "fam": "sticker",
+    "head": {
+      "ar": "لافتة خطة إخلاء",
+      "en": "Evacuation Plan Sign"
+    },
     "sec": "S6",
     "src": [
       "55"
@@ -1337,10 +1547,28 @@ window.RHYTHM_SPEC_LIB = {
     return n;
   }
   function nameOf(it) { return it.name[lang === 'en' ? 'en' : 'ar'] || it.name.ar; }
-  function optionsFor(f) {
-    if (f === 'fin') return PAINTS;
-    var v = (LIB.values[f] || []).filter(function (x) { return x && x !== 'غير محدد'; });
-    return v;
+  /* الاقتراحات بتتاخد من بنود نفس عائلة اللافتة بس — الغياب من المكتبة مش دليل إن القيمة غلط،
+     عشان كده الحرية في الكتابة موجودة دايماً ومفيش أي تحذير على القيمة المكتوبة */
+  function famValues(it, f) {
+    var outv = [];
+    if (!it || !it.fam) return outv;
+    LIB.items.forEach(function (o) {
+      if (!o.fam || o.fam !== it.fam || !o.attrs) return;
+      var v = o.attrs[f] || '';
+      if (f === 'fin') v = paintOnly(v);
+      if (v && v !== 'غير محدد' && outv.indexOf(v) < 0) outv.push(v);
+    });
+    return outv;
+  }
+  function optionsFor(it, f) {
+    var base = (f === 'fin') ? PAINTS.slice() : [];
+    famValues(it, f).forEach(function (v) { if (base.indexOf(v) < 0) base.push(v); });
+    return base;
+  }
+  function famLabel(it) {
+    var fm = it && LIB.families && LIB.families[it.fam];
+    if (!fm) return '';
+    return (lang === 'en' ? fm.en : fm.ar) || '';
   }
   function paintOnly(v) {
     if (!v || v === 'غير محدد') return '';
@@ -1371,7 +1599,7 @@ window.RHYTHM_SPEC_LIB = {
     });
     head.appendChild(langBox);
     box.appendChild(head);
-    box.appendChild(el('small', { text: 'اختار نوع اللافتة، وبعدين اختار من الاقتراحات (كلها من التوصيفات اللي عندك). اللي مش موجود اكتبه بنفسك.',
+    box.appendChild(el('small', { text: 'اختار نوع اللافتة، وبعدين اختار من الاقتراحات (كلها من التوصيفات اللي عندك في نفس عائلة اللافتة). اللي مش موجود اكتبه بنفسك.',
       style: 'display:block;color:#6b7d6e;font-size:11px;margin:4px 0 6px;line-height:1.6' }));
 
     var labStyle = 'display:block;font-size:10.5px;font-weight:700;color:#5e6b62;margin-bottom:3px';
@@ -1381,6 +1609,7 @@ window.RHYTHM_SPEC_LIB = {
     typeWrap.appendChild(el('label', { text: '١) نوع اللافتة', style: labStyle }));
     var typeSel = el('select', { id: 'libType', style: selStyle });
     typeWrap.appendChild(typeSel);
+    typeWrap.appendChild(el('div', { id: 'libFam', style: 'font-size:10.5px;color:#6b7d6e;margin-top:4px;line-height:1.6' }));
     box.appendChild(typeWrap);
 
     var chipWrap = el('div', { id: 'libChips' });
@@ -1431,6 +1660,8 @@ window.RHYTHM_SPEC_LIB = {
     }
     function paintChips() {
       chipWrap.textContent = '';
+      var famEl = document.getElementById('libFam');
+      if (famEl) famEl.textContent = famLabel(current()) ? ('العائلة: ' + famLabel(current())) : '';
       FIELDS.forEach(function (f) {
         var w = el('div', { style: 'margin-bottom:8px' });
         w.appendChild(el('label', { text: f[1], style: labStyle }));
@@ -1445,7 +1676,12 @@ window.RHYTHM_SPEC_LIB = {
         if (openField === f[0]) {
           var panel = el('div', { style:
             'margin-top:4px;border:1px solid #d8e0d8;border-radius:8px;background:#fff;max-height:200px;overflow:auto;box-shadow:0 6px 16px rgba(0,0,0,.10)' });
-          optionsFor(f[0]).forEach(function (v) {
+          var opts = optionsFor(current(), f[0]);
+          if (!opts.length) {
+            panel.appendChild(el('div', { text: 'مفيش اقتراح للـ' + f[1] + ' في العائلة دي — اكتب القيمة اللي الفندق طلبها.',
+              style: 'padding:9px 10px;font-size:11px;color:#6b7d6e;line-height:1.6;border-bottom:1px solid #f0f4f0' }));
+          }
+          opts.forEach(function (v) {
             panel.appendChild(el('button', { type: 'button', 'data-f': f[0], 'data-v': v, text: v, style:
               'display:block;width:100%;text-align:start;padding:9px 10px;border:0;border-bottom:1px solid #f0f4f0;background:' +
               (sel[f[0]] === v ? '#f0f8e8' : '#fff') + ';font-family:inherit;font-size:12px;color:#263238;cursor:pointer;font-weight:' +
@@ -1469,7 +1705,8 @@ window.RHYTHM_SPEC_LIB = {
     function compose() {
       var it = current();
       var lines = [];
-      if (it) lines.push(nameOf(it));
+      /* عنوان محايد: نوع اللافتة بس — من غير أي استنتاج لمكوّن الخامة */
+      if (it) lines.push((it.head && (it.head[lang === 'en' ? 'en' : 'ar'])) || nameOf(it));
       FIELDS.forEach(function (f) {
         var v = valueOf(f[0]);
         if (!v) return;
@@ -1502,7 +1739,8 @@ window.RHYTHM_SPEC_LIB = {
         sel[f[0]] = (v && v !== 'غير محدد') ? v : '';
         sel['_' + f[0]] = '';
       });
-      sel.color = '';
+      /* اللون بيفضل زي ما المستخدم كتبه (دهان الفندق واحد لكل اللافتات) */
+      sel.color = (colourInp.value || '').trim();
       paintChips();
       compose();
     }
@@ -1514,13 +1752,26 @@ window.RHYTHM_SPEC_LIB = {
         if (lh) lh.style.display = 'none';
       }
     }
+    /* بنلاقي بلوك التوصيف اللي اتكتب من المكتبة جوه الملاحظات (ولو المستخدم عدّله بإيده)
+       عشان نحدّثه مكانه، مش نضيف نسخة تانية ولا نمسح كلام المستخدم */
+    function findBlock(cur) {
+      if (!cur) return null;
+      if (autoBlock && cur.indexOf(autoBlock) >= 0) return autoBlock;
+      var blocks = cur.split(/\n{2,}/);
+      for (var i = blocks.length - 1; i >= 0; i--) {
+        var b = blocks[i];
+        if (/(^|\n)(الخامة|التخانة|نوع الدهان|الإضاءة|التركيب|الدهان|المقاس): /.test(b)) return b;
+      }
+      return null;
+    }
     function syncNotes() {
       var text = (out.value || '').trim();
       if (!text) return;
       var cur = notes.value || '';
-      if (autoBlock && cur.indexOf(autoBlock) >= 0) {
-        if (autoBlock === text) return;
-        notes.value = cur.replace(autoBlock, text);
+      var found = findBlock(cur);
+      if (found) {
+        if (found === text) { autoBlock = text; return; }
+        notes.value = cur.replace(found, text);
         autoBlock = text;
         state.textContent = 'اتحدث في الملاحظات ✓';
       } else if (!cur.trim()) {
@@ -1529,7 +1780,7 @@ window.RHYTHM_SPEC_LIB = {
         state.textContent = 'اتضاف للملاحظات ✓';
       } else {
         autoBlock = null;
-        state.textContent = 'اضغط «أضف للملاحظات»';
+        state.textContent = 'الملاحظات فيها كلامك — اضغط «أضف للملاحظات»';
         return;
       }
       notes.dispatchEvent(new Event('input', { bubbles: true }));
@@ -1538,27 +1789,58 @@ window.RHYTHM_SPEC_LIB = {
     function add() {
       var text = (out.value || '').trim();
       if (!text) return;
-      var cur = (notes.value || '').trim();
+      var raw = notes.value || '';
+      var cur = raw.trim();
       if (cur.indexOf(text) >= 0) { state.textContent = 'النص ده موجود في الملاحظات بالفعل'; return; }
-      notes.value = cur ? (cur + '\n\n' + text) : text;
-      autoBlock = text;
-      state.textContent = 'اتضاف ✓';
+      var found = findBlock(raw);
+      if (found) {
+        notes.value = raw.replace(found, text);
+        autoBlock = text;
+        state.textContent = 'اتحدث مكانه في الملاحظات ✓';
+      } else {
+        notes.value = cur ? (cur + '\n\n' + text) : text;
+        autoBlock = text;
+        state.textContent = 'اتضاف ✓';
+      }
       notes.dispatchEvent(new Event('input', { bubbles: true }));
       clearLegacy();
       try { notes.scrollIntoView({ block: 'center', behavior: 'smooth' }); } catch (e) {}
     }
-    function addOriginal() {
+    var origBox = null;
+    function originalText(it) {
+      var lines = lang === 'en' ? it.spec.en : it.spec.ar;
+      return lines.map(function (l) { return '• ' + l; }).join('\n');
+    }
+    function toggleOriginal() {
       var it = current();
       if (!it) return;
-      var lines = lang === 'en' ? it.spec.en : it.spec.ar;
-      var text = lines.map(function (l) { return '• ' + l; }).join('\n');
-      var cur = (notes.value || '').trim();
-      if (cur.indexOf(text) >= 0) { state.textContent = 'التوصيف الأصلي موجود بالفعل'; return; }
-      notes.value = cur ? (cur + '\n\n' + text) : text;
-      autoBlock = null;
-      state.textContent = 'التوصيف الأصلي اتضاف ✓';
-      notes.dispatchEvent(new Event('input', { bubbles: true }));
-      clearLegacy();
+      if (!origBox) {
+        origBox = el('div', { id: 'libOrigBox', style:
+          'display:none;margin-top:8px;padding:8px 10px;border:1px solid #e2e8e2;border-radius:8px;background:#fff' });
+        var oh = el('div', { style: 'display:flex;justify-content:space-between;align-items:center;gap:8px;margin-bottom:4px' });
+        oh.appendChild(el('b', { text: 'التوصيف الأصلي من المكتبة (للمراجعة)', style: 'font-size:11px;color:#5e6b62' }));
+        var copyBtn = el('button', { type: 'button', id: 'libOrigAdd', text: 'ضيفه للملاحظات', style:
+          'padding:5px 9px;font-size:10.5px;border:1px solid #cfd8d0;border-radius:7px;background:#fff;color:#3f5a3a;cursor:pointer;font-family:inherit' });
+        oh.appendChild(copyBtn);
+        origBox.appendChild(oh);
+        origBox.appendChild(el('div', { id: 'libOrigText', style: 'font-size:11px;line-height:1.8;color:#44524a;white-space:pre-wrap' }));
+        row.parentNode.insertBefore(origBox, row.nextSibling);
+        copyBtn.addEventListener('click', function () {
+          var t = (document.getElementById('libOrigText').textContent || '').trim();
+          var cur = (notes.value || '').trim();
+          if (!t) return;
+          if (cur.indexOf(t) >= 0) { state.textContent = 'التوصيف الأصلي موجود بالفعل'; return; }
+          notes.value = cur ? (cur + '\n\n' + t) : t;
+          autoBlock = null;
+          state.textContent = 'التوصيف الأصلي اتضاف ✓';
+          notes.dispatchEvent(new Event('input', { bubbles: true }));
+          clearLegacy();
+        });
+      }
+      var shown = origBox.style.display === 'block';
+      origBox.style.display = shown ? 'none' : 'block';
+      document.getElementById('libOrigText').textContent = originalText(it);
+      origBtn.textContent = shown ? 'التوصيف الأصلي كامل' : 'إخفاء التوصيف الأصلي';
     }
 
     typeSel.addEventListener('change', function () {
@@ -1600,6 +1882,9 @@ window.RHYTHM_SPEC_LIB = {
       compose();
       syncNotes();
     });
+    out.addEventListener('input', function () {
+      state.textContent = 'النص اتعدّل بإيدك — أي تغيير في الاختيارات هيعيد تكوينه';
+    });
     colourInp.addEventListener('input', function () { sel.color = colourInp.value.trim(); compose(); syncNotes(); });
     sizeInp.addEventListener('input', function () { sel.size = sizeInp.value.trim(); compose(); syncNotes(); });
     langBox.addEventListener('click', function (e) {
@@ -1609,7 +1894,7 @@ window.RHYTHM_SPEC_LIB = {
       paintLang(); paintTypes(); compose();
     });
     addBtn.addEventListener('click', add);
-    origBtn.addEventListener('click', addOriginal);
+    origBtn.addEventListener('click', toggleOriginal);
 
     paintLang();
     paintTypes();
@@ -1620,10 +1905,12 @@ window.RHYTHM_SPEC_LIB = {
     var modal = document.getElementById('signModal');
     if (modal) new MutationObserver(function () {
       if (!modal.classList.contains('open')) return;
-      autoBlock = null;
+      autoBlock = findBlock(notes.value || '');
       state.textContent = '';
       paintTypes();
-      seed();
+      /* لو فيه توصيف متسجل في الملاحظات، منعيدش ضبط الاختيارات على قيم المكتبة
+         (عشان اختيارات المستخدم متضيعش لما يفتح النموذج تاني) */
+      if (autoBlock) { paintChips(); compose(); } else { seed(); }
     }).observe(modal, { attributes: true, attributeFilter: ['class'] });
 
     form.dataset.libReady = '1';
