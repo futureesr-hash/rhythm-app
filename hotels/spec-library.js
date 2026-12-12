@@ -132,7 +132,8 @@ window.RHYTHM_SPEC_LIB = {
       "ar": "لافتة رقم غرفة",
       "en": "Illuminated Room Number Sign"
     },
-    "sec": "S1",
+
+    "body": {"ar":["الوجه الخلفي من معدن مبثوق بسماكة 1.25 مم وعمق 2 سم على الجوانب."],"en":["The back face is made of extruded metal, 1.25 mm thick, and 2 cm depth on the sides."]},
     "src": [
       "1"
     ],
@@ -208,7 +209,8 @@ window.RHYTHM_SPEC_LIB = {
       "ar": "لافتة مدخل رئيسي وجانبي",
       "en": "Main & Side Entrance Sign"
     },
-    "sec": "S1",
+
+    "body": {"ar":["الوجه الخلفي من أكريليك أبيض بسماكة 3 مم وعمق 6 سم على الجوانب."],"en":["The back face is made of white acrylic 3 mm thick, and 6 cm depth on the sides."]},
     "src": [
       "3"
     ],
@@ -251,7 +253,8 @@ window.RHYTHM_SPEC_LIB = {
       "ar": "لوجو داخلي",
       "en": "Internal Logo Sign"
     },
-    "sec": "S1",
+
+    "body": {"ar":["الوجه الخلفي من خشب (MDF) بسماكة 15 مم."],"en":["The back face is made of wood (MDF) 15 mm thick."]},
     "src": [
       "4"
     ],
@@ -284,7 +287,8 @@ window.RHYTHM_SPEC_LIB = {
       "ar": "لافتة كلوب هاوس",
       "en": "Clubhouse Sign"
     },
-    "sec": "S2",
+
+    "body": {"ar":["الوجه الخلفي من أكريليك أبيض بسماكة 3 مم وعمق 7 سم على الجوانب."],"en":["The back face is made of white acrylic 3 mm thick, and 7 cm depth on the sides."]},
     "src": [
       "5"
     ],
@@ -325,7 +329,8 @@ window.RHYTHM_SPEC_LIB = {
       "ar": "لافتة كلوب هاوس",
       "en": "Clubhouse Sign"
     },
-    "sec": "S2",
+
+    "body": {"ar":["خلفية اللافتة من ألومنيوم بسماكة 2 مم وعمق 10 سم على الجوانب.","الوجه الخلفي من أكريليك صلب شبه شفاف بسماكة 10 مم."],"en":["The sign background is made of aluminum, 2 mm thick, and 10 cm depth on the sides.","The back face is made of semi-transparent solid acrylic 10 mm thick."]},
     "src": [
       "6"
     ],
@@ -368,7 +373,8 @@ window.RHYTHM_SPEC_LIB = {
       "ar": "لافتة مطعم",
       "en": "Restaurant Sign"
     },
-    "sec": "S2",
+
+    "body": {"ar":["خلفية اللافتة من ألومنيوم بسماكة 2 مم وعمق 10 سم على الجوانب.","الوجه الخلفي من خشب (MDF) بسماكة 15 مم."],"en":["The sign background is made of aluminum, 2 mm thick, and 10 cm depth on the sides.","The back face is made of wood (MDF) 15 mm thick."]},
     "src": [
       "7"
     ],
@@ -399,8 +405,8 @@ window.RHYTHM_SPEC_LIB = {
       ]
     },
     "attrs": {
-      "mat": "ألومنيوم",
-      "thk": "2 مم",
+      "mat": "أكريليك",
+      "thk": "3 مم",
       "fin": "بوليستر إلكتروستاتيك أبيض",
       "lit": "LED للوجه 12V",
       "ins": "غير محدد"
@@ -413,7 +419,8 @@ window.RHYTHM_SPEC_LIB = {
       "ar": "لافتة مطعم",
       "en": "Restaurant Sign"
     },
-    "sec": "S2",
+
+    "body": {"ar":["خلفية اللافتة من ألومنيوم بسماكة 2 مم وعمق 10 سم على الجوانب.","الوجه الخلفي من خشب (MDF) بسماكة 15 مم."],"en":["The sign background is made of aluminum, 2 mm thick, and 10 cm depth on the sides.","The back face is made of wood (MDF) 15 mm thick."]},
     "src": [
       "8"
     ],
@@ -458,7 +465,8 @@ window.RHYTHM_SPEC_LIB = {
       "ar": "لافتة مطعم",
       "en": "Restaurant Sign"
     },
-    "sec": "S2",
+
+    "body": {"ar":["الوجه الخلفي من معدن بسماكة 1.25 مم وعمق 3 سم على الجوانب."],"en":["The back face is made of metal 1.25 mm thick, and 3 cm depth on sides."]},
     "src": [
       "9"
     ],
@@ -501,7 +509,8 @@ window.RHYTHM_SPEC_LIB = {
       "ar": "لافتة مطعم ستيك",
       "en": "Steak Restaurant Sign"
     },
-    "sec": "S2",
+
+    "body": {"ar":["الوجه الخلفي من أكريليك أبيض بسماكة 3 مم وعمق 6 سم على الجوانب.","الوجه الخلفي من خشب (MDF) بسماكة 15 مم."],"en":["The back face is made of white acrylic 3 mm thick, and 6 cm depth on the sides.","The back face is made of wood (MDF) 15 mm thick."]},
     "src": [
       "10"
     ],
@@ -550,7 +559,8 @@ window.RHYTHM_SPEC_LIB = {
       "ar": "لافتة مدخل مطعم رئيسي",
       "en": "Restaurant Main Entrance Sign"
     },
-    "sec": "S2",
+
+    "body": {"ar":["الوجه الخلفي من معدن بسماكة 1.25 مم وعمق 3 سم على الجوانب."],"en":["The back face is made of metal 1.25 mm thick, and 3 cm depth on sides."]},
     "src": [
       "11"
     ],
@@ -593,7 +603,8 @@ window.RHYTHM_SPEC_LIB = {
       "ar": "لافتة مدخل مطعم جانبي",
       "en": "Restaurant Side Entrance Sign"
     },
-    "sec": "S2",
+
+    "body": {"ar":["الوجه الخلفي من أكريليك أبيض بسماكة 3 مم وعمق 6 سم على الجوانب."],"en":["The back face is made of white acrylic 3 mm thick, and 6 cm depth on the sides."]},
     "src": [
       "12"
     ],
@@ -636,7 +647,8 @@ window.RHYTHM_SPEC_LIB = {
       "ar": "لافتة مطعم خارجية",
       "en": "Outdoor Restaurant Sign"
     },
-    "sec": "S2",
+
+    "body": {"ar":["الوجه الخلفي من أكريليك أبيض بسماكة 3 مم وعمق 6 سم على الجوانب."],"en":["The back face is made of white acrylic 3 mm thick, and 6 cm depth on the sides."]},
     "src": [
       "13"
     ],
@@ -675,7 +687,8 @@ window.RHYTHM_SPEC_LIB = {
       "ar": "لافتة مطعم داخلية",
       "en": "Indoor Restaurant Sign"
     },
-    "sec": "S2",
+
+    "body": {"ar":["الوجه الخلفي من أكريليك شفاف صلب بسماكة 8 مم."],"en":["The back face is made of solid clear acrylic 8 mm thick."]},
     "src": [
       "14",
       "15"
@@ -709,7 +722,8 @@ window.RHYTHM_SPEC_LIB = {
       "ar": "لافتة مطعم",
       "en": "Restaurant Sign"
     },
-    "sec": "S2",
+
+    "body": {"ar":["خلفية اللافتة من أكريليك أبيض بسماكة 6 مم وعمق 10 سم على الجوانب.","الوجه الخلفي من خشب (MDF) بسماكة 15 مم.","إضاءة خلفية (LED أبيض سامسونج 12V)."],"en":["The sign background is made of white acrylic, 6 mm thick, and 10 cm depth on the sides.","The back face is made of wood (MDF) 15 mm thick."]},
     "src": [
       "16"
     ],
@@ -750,7 +764,8 @@ window.RHYTHM_SPEC_LIB = {
       "ar": "لافتة مطعم",
       "en": "Restaurant Sign"
     },
-    "sec": "S2",
+
+    "body": {"ar":["الوجه الخلفي لكلمة (اسم المطعم) من أكريليك أبيض بسماكة 3 مم وعمق 6 سم على الجوانب.","الوجه الخلفي من أكريليك شفاف صلب بسماكة 6 مم."],"en":["The back face of (Restaurant name) is made of white acrylic 3 mm thick, and 6 cm depth on the sides.","The back face is made of clear solid acrylic 6 mm thick."]},
     "src": [
       "17"
     ],
@@ -844,7 +859,8 @@ window.RHYTHM_SPEC_LIB = {
       "ar": "لافتة مطعم",
       "en": "Restaurant Sign"
     },
-    "sec": "S2",
+
+    "body": {"ar":["الوجه الخلفي من خشب (MDF) بسماكة 15 مم."],"en":["The back face is made of wood (MDF) 15 mm thick."]},
     "src": [
       "19"
     ],
@@ -879,7 +895,8 @@ window.RHYTHM_SPEC_LIB = {
       "ar": "ستاند مطعم",
       "en": "Illuminated Restaurant Stand"
     },
-    "sec": "S2",
+
+    "body": {"ar":["الهيكل المعدني من علب حديد ومكسو بألواح ألومنيوم كومبوزيت مبثوقة (تكسية) للخلفية.","خلفية اللوجو من أكريليك أبيض بسماكة 6 مم وعمق 10 سم على الجوانب.","خلفية اللوجو محفورة بالليزر مع تركيب أكريليك بسماكة 3 مم بألوان الأزرق الغامق والأزرق السماوي والأزرق الجليدي.","الوجه الخلفي من خلفية معدنية بسماكة 1.25 مم وعمق 3 سم على الجوانب.","الوجه الخلفي للافتة من حروف معدنية مجوّفة بسماكة 1.25 مم وعمق 2 سم على الجوانب."],"en":["The metal structure is made of iron cans and covered with extruded aluminum composite panel (cladding) for background.","The sign background of logo is made of white acrylic, 6 mm thick, and 10 cm depth on the sides.","The logo background is laser engraved and 3mm thick acrylic is installed in the dark blue, sky blue and ice blue colors.","The back face is made of metal background, 1.25 mm thick, and 3 cm depth on the sides.","The back face of the sign is made of metal channel letters 1.25 mm thick, and 2 cm depth on the sides."]},
     "src": [
       "20"
     ],
@@ -931,7 +948,8 @@ window.RHYTHM_SPEC_LIB = {
       "ar": "لافتة صالة كبار الزوار الخارجية",
       "en": "Executive Lounge Outdoor Sign"
     },
-    "sec": "S3",
+
+    "body": {"ar":["خلفية اللافتة من أكريليك شفاف بسماكة 8 مم.","الوجه الخلفي من خشب (MDF) بسماكة 15 مم."],"en":["The sign background is made of transparent acrylic, 8 mm thick.","The back face is made of wood (MDF) 15 mm thick."]},
     "src": [
       "21",
       "22"
@@ -953,8 +971,8 @@ window.RHYTHM_SPEC_LIB = {
       ]
     },
     "attrs": {
-      "mat": "أكريليك",
-      "thk": "8 مم",
+      "mat": "ستانلس ستيل 304 (ذهبي)",
+      "thk": "1 مم",
       "fin": "شفاف",
       "lit": "بدون إضاءة",
       "ins": "غير محدد"
@@ -1385,7 +1403,8 @@ window.RHYTHM_SPEC_LIB = {
       "ar": "لافتة رقم مبنى",
       "en": "Building Number Sign"
     },
-    "sec": "S6",
+
+    "body": {"ar":["الوجه الخلفي من أكريليك أبيض بسماكة 3 مم وعمق 6 سم على الجوانب."],"en":["The back face is made of white acrylic 3 mm thick, and 6 cm depth on the sides."]},
     "src": [
       "49"
     ],
@@ -1456,7 +1475,8 @@ window.RHYTHM_SPEC_LIB = {
       "ar": "لافتة رقم دور",
       "en": "Floor Number Sign"
     },
-    "sec": "S6",
+
+    "body": {"ar":["الوجه الخلفي من خشب أبيض (MDF) بسماكة 15 مم."],"en":["The back face is made of white wood (MDF) 15 mm."]},
     "src": [
       "53"
     ],
@@ -1527,9 +1547,21 @@ window.RHYTHM_SPEC_LIB = {
   if (!LIB || !LIB.items || !LIB.items.length) return;
   var lang = 'ar';
   var curId = '';
-  var autoBlock = null;
-  var sel = { mat: '', thk: '', fin: '', lit: '', ins: '', color: '', size: '' };
+  var autoBlock = '';
+  var sel = freshSel();
   var openField = '';
+  /* كل لافتة ليها حالتها لوحدها: المفتاح هو رقم اللافتة، واللافتة الجديدة بتبدأ من الأول */
+  var signKey = '';
+  var signStore = {};
+  var newSeq = 0;
+  function freshSel() {
+    return { mat: '', thk: '', fin: '', lit: '', ins: '', color: '', size: '',
+      _mat: '', _thk: '', _fin: '', _lit: '', _ins: '' };
+  }
+  function saveState() {
+    if (!signKey) return;
+    signStore[signKey] = { curId: curId, sel: sel, autoBlock: autoBlock };
+  }
   var secById = {};
   (LIB.sections || []).forEach(function (s) { secById[s.id] = s; });
   var FIELDS = [['mat', 'الخامة'], ['thk', 'التخانة'], ['fin', 'نوع الدهان'], ['lit', 'الإضاءة'], ['ins', 'التركيب']];
@@ -1712,6 +1744,12 @@ window.RHYTHM_SPEC_LIB = {
         if (!v) return;
         if (f[0] === 'fin' && sel.color) v += ' — ' + sel.color;
         lines.push(f[1] + ': ' + v);
+        /* الخلفية/الجسم بنص المكتبة بالحرف، وبتظهر بس لما الخامة المختارة هي خامة البند نفسه
+           (لو المستخدم غيّر الخامة منبقاش نأكد حاجة المكتبة قالته على بند تاني) */
+        if (f[0] === 'mat' && it && it.body && it.attrs && v === (it.attrs.mat || '')) {
+          var bl = it.body[lang === 'en' ? 'en' : 'ar'] || it.body.ar || [];
+          if (bl.length) lines.push((lang === 'en' ? 'الخلفية/الجسم (Body): ' : 'الخلفية/الجسم: ') + bl.join(' '));
+        }
       });
       if (sel.color && !valueOf('fin')) lines.push('الدهان: ' + sel.color);
       if (sel.size) lines.push('المقاس: ' + sel.size);
@@ -1739,8 +1777,9 @@ window.RHYTHM_SPEC_LIB = {
         sel[f[0]] = (v && v !== 'غير محدد') ? v : '';
         sel['_' + f[0]] = '';
       });
-      /* اللون بيفضل زي ما المستخدم كتبه (دهان الفندق واحد لكل اللافتات) */
+      /* اللون والمقاس بيتحفظوا للافتة دي بس، مش بيتوارثوا من لافتة تانية */
       sel.color = (colourInp.value || '').trim();
+      sel.size = (sizeInp.value || '').trim();
       paintChips();
       compose();
     }
@@ -1752,34 +1791,26 @@ window.RHYTHM_SPEC_LIB = {
         if (lh) lh.style.display = 'none';
       }
     }
-    /* بنلاقي بلوك التوصيف اللي اتكتب من المكتبة جوه الملاحظات (ولو المستخدم عدّله بإيده)
-       عشان نحدّثه مكانه، مش نضيف نسخة تانية ولا نمسح كلام المستخدم */
-    function findBlock(cur) {
-      if (!cur) return null;
-      if (autoBlock && cur.indexOf(autoBlock) >= 0) return autoBlock;
-      var blocks = cur.split(/\n{2,}/);
-      for (var i = blocks.length - 1; i >= 0; i--) {
-        var b = blocks[i];
-        if (/(^|\n)(الخامة|التخانة|نوع الدهان|الإضاءة|التركيب|الدهان|المقاس): /.test(b)) return b;
-      }
-      return null;
-    }
+    /* ملكية النص: إحنا بنستبدل بس النص اللي إحنا كتبناه بالحرف للافتة دي.
+       أي كلام تاني في الملاحظات (حتى لو شبه التوصيف) مش بتاعنا ومش بنلمسه. */
     function syncNotes() {
       var text = (out.value || '').trim();
       if (!text) return;
       var cur = notes.value || '';
-      var found = findBlock(cur);
-      if (found) {
-        if (found === text) { autoBlock = text; return; }
-        notes.value = cur.replace(found, text);
+      if (autoBlock && cur.indexOf(autoBlock) >= 0) {
+        if (autoBlock === text) return;
+        notes.value = cur.replace(autoBlock, text);
         autoBlock = text;
+        saveState();
         state.textContent = 'اتحدث في الملاحظات ✓';
       } else if (!cur.trim()) {
         notes.value = text;
         autoBlock = text;
+        saveState();
         state.textContent = 'اتضاف للملاحظات ✓';
       } else {
-        autoBlock = null;
+        autoBlock = '';
+        saveState();
         state.textContent = 'الملاحظات فيها كلامك — اضغط «أضف للملاحظات»';
         return;
       }
@@ -1791,17 +1822,18 @@ window.RHYTHM_SPEC_LIB = {
       if (!text) return;
       var raw = notes.value || '';
       var cur = raw.trim();
-      if (cur.indexOf(text) >= 0) { state.textContent = 'النص ده موجود في الملاحظات بالفعل'; return; }
-      var found = findBlock(raw);
-      if (found) {
-        notes.value = raw.replace(found, text);
+      if (autoBlock && raw.indexOf(autoBlock) >= 0) {
+        if (autoBlock === text) { state.textContent = 'النص ده موجود في الملاحظات بالفعل'; return; }
+        notes.value = raw.replace(autoBlock, text);
         autoBlock = text;
         state.textContent = 'اتحدث مكانه في الملاحظات ✓';
       } else {
+        if (cur.indexOf(text) >= 0) { state.textContent = 'النص ده موجود في الملاحظات بالفعل'; return; }
         notes.value = cur ? (cur + '\n\n' + text) : text;
         autoBlock = text;
         state.textContent = 'اتضاف ✓';
       }
+      saveState();
       notes.dispatchEvent(new Event('input', { bubbles: true }));
       clearLegacy();
       try { notes.scrollIntoView({ block: 'center', behavior: 'smooth' }); } catch (e) {}
@@ -1848,6 +1880,7 @@ window.RHYTHM_SPEC_LIB = {
       state.textContent = '';
       seed();
       syncNotes();
+      saveState();
     });
     chipWrap.addEventListener('click', function (e) {
       var opener = e.target.closest('button[data-open]');
@@ -1867,6 +1900,7 @@ window.RHYTHM_SPEC_LIB = {
         compose();
         var inp = chipWrap.querySelector('[data-free="' + f + '"]');
         if (inp) inp.focus();
+        saveState();
         return;
       }
       sel[f] = (sel[f] === v) ? '' : v;
@@ -1874,6 +1908,7 @@ window.RHYTHM_SPEC_LIB = {
       paintChips();
       compose();
       syncNotes();
+      saveState();
     });
     chipWrap.addEventListener('input', function (e) {
       var f = e.target.getAttribute('data-free');
@@ -1881,17 +1916,19 @@ window.RHYTHM_SPEC_LIB = {
       sel['_' + f] = e.target.value;
       compose();
       syncNotes();
+      saveState();
     });
     out.addEventListener('input', function () {
       state.textContent = 'النص اتعدّل بإيدك — أي تغيير في الاختيارات هيعيد تكوينه';
     });
-    colourInp.addEventListener('input', function () { sel.color = colourInp.value.trim(); compose(); syncNotes(); });
-    sizeInp.addEventListener('input', function () { sel.size = sizeInp.value.trim(); compose(); syncNotes(); });
+    colourInp.addEventListener('input', function () { sel.color = colourInp.value.trim(); compose(); syncNotes(); saveState(); });
+    sizeInp.addEventListener('input', function () { sel.size = sizeInp.value.trim(); compose(); syncNotes(); saveState(); });
     langBox.addEventListener('click', function (e) {
       var b = e.target.closest('button[data-l]');
       if (!b) return;
       lang = b.getAttribute('data-l');
       paintLang(); paintTypes(); compose();
+      saveState();
     });
     addBtn.addEventListener('click', add);
     origBtn.addEventListener('click', toggleOriginal);
@@ -1905,12 +1942,37 @@ window.RHYTHM_SPEC_LIB = {
     var modal = document.getElementById('signModal');
     if (modal) new MutationObserver(function () {
       if (!modal.classList.contains('open')) return;
-      autoBlock = findBlock(notes.value || '');
+      signKey = (form.elements.id && form.elements.id.value) || ('new-' + (++newSeq));
+      var st = signStore[signKey];
+      if (!st) {
+        /* لافتة اتسجلت قبل كده: بنربط حالتها بنص التوصيف اللي إحنا كتبناه في ملاحظاتها */
+        var nv0 = notes.value || '';
+        var ks = Object.keys(signStore);
+        for (var ki = 0; ki < ks.length; ki++) {
+          var cand = signStore[ks[ki]];
+          if (cand && cand.autoBlock && nv0.indexOf(cand.autoBlock) >= 0) { st = cand; signStore[signKey] = cand; break; }
+        }
+      }
+      if (st) {
+        if (st.curId) curId = st.curId;
+        sel = st.sel;
+        autoBlock = st.autoBlock || '';
+      } else {
+        /* لافتة جديدة أو لافتة ملهاش حالة محفوظة: نبدأ من أول نوع في المكتبة */
+        sel = freshSel();
+        autoBlock = '';
+        curId = LIB.items[0].id;
+      }
+      openField = '';
+      colourInp.value = sel.color || '';
+      sizeInp.value = sel.size || '';
       state.textContent = '';
       paintTypes();
-      /* لو فيه توصيف متسجل في الملاحظات، منعيدش ضبط الاختيارات على قيم المكتبة
-         (عشان اختيارات المستخدم متضيعش لما يفتح النموذج تاني) */
-      if (autoBlock) { paintChips(); compose(); } else { seed(); }
+      /* لو النص اللي إحنا كتبناه للافتة دي لسه موجود زي ما هو، بنكمّل عليه؛
+         غير كده بنبدأ من قيم المكتبة من غير ما نلمس الملاحظات */
+      if (autoBlock && (notes.value || '').indexOf(autoBlock) >= 0) { paintChips(); compose(); }
+      else { autoBlock = ''; seed(); }
+      saveState();
     }).observe(modal, { attributes: true, attributeFilter: ['class'] });
 
     form.dataset.libReady = '1';
