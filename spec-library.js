@@ -1,7 +1,8 @@
 /* RHYTHM ready-made specification library — 36 unique descriptions (from a 55-item hotel signage BOQ).
-   Each item: Arabic + English text, no sizes (the surveyor enters the size). Client/project names are removed. */
+   Each item: Arabic + English text, no sizes (the surveyor enters the size). Client/project names are removed.
+   The list shows the specification text itself, not the item name. */
 window.RHYTHM_SPEC_LIB = {
-  version: '1.0.0',
+  version: '1.1.0',
   sections: [
   {
     "id": "S1",
@@ -782,6 +783,10 @@ window.RHYTHM_SPEC_LIB = {
       "ar": [
         "تثبيت اللافتة بلاصق مناسب على الباب."
       ]
+    },
+    "tag": {
+      "ar": "داخلي — رجال",
+      "en": "Indoor — Men"
     }
   },
   {
@@ -803,6 +808,10 @@ window.RHYTHM_SPEC_LIB = {
         "الوجه الخلفي من معدن بسماكة 1 مم وعمق 2 سم على الجوانب.",
         "إضاءة خلفية (LED أبيض دافئ عالي القدرة 12V)."
       ]
+    },
+    "tag": {
+      "ar": "خارجي — رجال وسيدات",
+      "en": "Outdoor — Men & Women"
     }
   },
   {
@@ -824,6 +833,10 @@ window.RHYTHM_SPEC_LIB = {
         "الوجه الخلفي من معدن بسماكة 1 مم وعمق 2 سم على الجوانب.",
         "إضاءة خلفية (LED أبيض دافئ عالي القدرة 12V)."
       ]
+    },
+    "tag": {
+      "ar": "خارجي — رجال",
+      "en": "Outdoor — Men"
     }
   },
   {
@@ -845,6 +858,10 @@ window.RHYTHM_SPEC_LIB = {
         "الوجه الخلفي من معدن بسماكة 1 مم وعمق 2 سم على الجوانب.",
         "إضاءة خلفية (LED أبيض دافئ عالي القدرة 12V)."
       ]
+    },
+    "tag": {
+      "ar": "خارجي — سيدات",
+      "en": "Outdoor — Women"
     }
   },
   {
@@ -866,6 +883,10 @@ window.RHYTHM_SPEC_LIB = {
         "الوجه الخلفي من معدن بسماكة 1 مم وعمق 2 سم على الجوانب.",
         "إضاءة خلفية (LED أبيض دافئ عالي القدرة 12V)."
       ]
+    },
+    "tag": {
+      "ar": "خارجي — ذوي الاحتياجات الخاصة",
+      "en": "Outdoor — Accessible"
     }
   },
   {
@@ -961,6 +982,10 @@ window.RHYTHM_SPEC_LIB = {
       "ar": [
         "تثبيت اللافتة بلاصق مناسب على الباب."
       ]
+    },
+    "tag": {
+      "ar": "صحة وسلامة",
+      "en": "Health & Safety"
     }
   },
   {
@@ -1009,7 +1034,8 @@ window.RHYTHM_SPEC_LIB = {
 };
 
 /* واجهة المكتبة: بتتحقن في نموذج تسجيل اللافتة قبل خانة الملاحظات.
-   تختار توصيف ← بتشوفه ← بتضيفه في الملاحظات. مفيش مقاسات. */
+   القايمة بتعرض نص التوصيف نفسه (الخامة والسماكة والمواصفة) مش اسم البند،
+   وتحتها النص الكامل. مفيش مقاسات. */
 (function () {
   var LIB = window.RHYTHM_SPEC_LIB;
   if (!LIB || !LIB.items || !LIB.items.length) return;
@@ -1029,16 +1055,26 @@ window.RHYTHM_SPEC_LIB = {
     return n;
   }
 
-  function nameOf(it) { return it.name[lang === 'en' ? 'en' : 'ar']; }
+  function langKey() { return lang === 'en' ? 'en' : 'ar'; }
   function linesOf(it) {
     if (lang === 'en') return it.spec.en.slice();
     if (lang === 'both') return it.spec.ar.concat(['— English —'], it.spec.en);
     return it.spec.ar.slice();
   }
-  function headOf(it) {
-    if (lang === 'en') return 'Spec: ' + it.name.en;
-    if (lang === 'both') return 'التوصيف: ' + it.name.ar + ' / ' + it.name.en;
-    return 'التوصيف: ' + it.name.ar;
+
+  /* نص التوصيف المختصر: بنجمع سطور التوصيف لحد ~١٢٠ حرف (من غير اسم البند) */
+  function summaryOf(it) {
+    var lines = it.spec[langKey()] || [];
+    var out = [], len = 0;
+    for (var i = 0; i < lines.length; i++) {
+      out.push(lines[i]);
+      len += lines[i].length;
+      if (len >= 120) break;
+    }
+    var s = out.join(' · ');
+    if (out.length < lines.length) s = s.replace(/[\s.،]+$/, '') + '…';
+    if (it.tag) s += ' (' + (it.tag[langKey()] || '') + ')';
+    return s;
   }
 
   function ready() {
@@ -1061,16 +1097,16 @@ window.RHYTHM_SPEC_LIB = {
     });
     head.appendChild(langBox);
     box.appendChild(head);
-    box.appendChild(el('small', { text: 'من عرض لافتات فندق سابق: ٣٦ توصيف، عربي وإنجليزي، من غير مقاسات. اختار التوصيف واضغط «أضف للملاحظات» — والمقاس بتكتبه بنفسك.',
+    box.appendChild(el('small', { text: 'القايمة بتعرض التوصيف نفسه (الخامة والسماكة والمواصفة). اختار التوصيف واضغط «أضف للملاحظات» — والمقاس بتكتبه بنفسك.',
       style: 'display:block;color:#6b7d6e;font-size:11px;margin:4px 0 6px;line-height:1.6' }));
-    var filter = el('input', { id: 'libFilter', placeholder: 'فلتر بالاسم…', style:
+    var filter = el('input', { id: 'libFilter', placeholder: 'فلتر بالخامة أو الكلمة…', style:
       'width:100%;margin-bottom:6px;padding:8px;border:1px solid #d8e0d8;border-radius:8px;font-family:inherit;font-size:12px;box-sizing:border-box' });
     box.appendChild(filter);
     var sel = el('select', { id: 'libSel', style:
       'width:100%;max-width:none;padding:9px;font-size:12px;border:1px solid #d8e0d8;border-radius:8px;font-family:inherit;box-sizing:border-box' });
     box.appendChild(sel);
     var prev = el('div', { id: 'libPrev', style:
-      'white-space:pre-wrap;font-size:11px;line-height:1.65;color:#33463a;background:#fff;border:1px solid #e5ebe7;border-radius:8px;padding:8px;margin-top:6px;max-height:160px;overflow:auto' });
+      'white-space:pre-wrap;font-size:11px;line-height:1.65;color:#33463a;background:#fff;border:1px solid #e5ebe7;border-radius:8px;padding:8px;margin-top:6px;max-height:170px;overflow:auto' });
     box.appendChild(prev);
     var row = el('div', { style: 'display:flex;gap:8px;align-items:center;margin-top:8px;flex-wrap:wrap' });
     var addBtn = el('button', { type: 'button', id: 'libAdd', text: 'أضف للملاحظات', style:
@@ -1107,8 +1143,7 @@ window.RHYTHM_SPEC_LIB = {
       var keep = sel.value;
       sel.textContent = '';
       var list = visibleItems();
-      var groups = {};
-      var order = [];
+      var groups = {}, order = [];
       list.forEach(function (it) {
         if (!groups[it.sec]) { groups[it.sec] = []; order.push(it.sec); }
         groups[it.sec].push(it);
@@ -1116,13 +1151,12 @@ window.RHYTHM_SPEC_LIB = {
       order.forEach(function (sid) {
         var g = el('optgroup', { label: (secById[sid] ? (lang === 'en' ? secById[sid].name.en : secById[sid].name.ar) : sid) });
         groups[sid].forEach(function (it) {
-          var o = el('option', { value: it.id, text: nameOf(it) });
-          g.appendChild(o);
+          g.appendChild(el('option', { value: it.id, text: summaryOf(it) }));
         });
         sel.appendChild(g);
       });
       if (!sel.options.length) {
-        sel.appendChild(el('option', { value: '', text: 'مفيش توصيف بالاسم ده' }));
+        sel.appendChild(el('option', { value: '', text: 'مفيش توصيف بالكلمة دي' }));
         prev.textContent = '';
         return;
       }
@@ -1141,7 +1175,7 @@ window.RHYTHM_SPEC_LIB = {
       var it = current();
       if (!it) { prev.textContent = ''; return; }
       prev.dir = lang === 'en' ? 'ltr' : 'rtl';
-      prev.textContent = headOf(it) + '\n' + linesOf(it).map(function (l) { return '• ' + l; }).join('\n');
+      prev.textContent = linesOf(it).map(function (l) { return '• ' + l; }).join('\n');
       state.textContent = '';
     }
 
@@ -1151,7 +1185,8 @@ window.RHYTHM_SPEC_LIB = {
       var first = it.spec.ar[0] || '';
       var cur = (notes.value || '').trim();
       if (first && cur.indexOf(first) >= 0) { state.textContent = 'التوصيف ده موجود في الملاحظات بالفعل'; return; }
-      var block = headOf(it) + '\n' + linesOf(it).map(function (l) { return '• ' + l; }).join('\n');
+      var block = linesOf(it).map(function (l) { return '• ' + l; }).join('\n');
+      if (it.tag) block = (it.tag[langKey()] || '') + ':\n' + block;
       notes.value = cur ? (cur + '\n\n' + block) : block;
       state.textContent = 'اتضاف ✓';
       notes.dispatchEvent(new Event('input', { bubbles: true }));
