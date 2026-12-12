@@ -1,4 +1,4 @@
-const C='rhythm-hotels-v5';
+const C='rhythm-hotels-v6';
 /* الأصول الأساسية: بتتكاش أول مرة عشان المكتبة تشتغل أوفلاين */
 const CORE=['./','./index.html','./manifest.json','./spec-library.js','./vendor/leaflet/leaflet.js','./vendor/leaflet/leaflet.css'];
 self.addEventListener('install',e=>{e.waitUntil(caches.open(C).then(c=>Promise.allSettled(CORE.map(u=>c.add(u).catch(()=>null)))).then(()=>self.skipWaiting()))});

@@ -1,8 +1,9 @@
-/* RHYTHM ready-made specification library — 36 unique descriptions (from a 55-item hotel signage BOQ).
-   Each item: Arabic + English text, no sizes (the surveyor enters the size). Client/project names are removed.
-   The list shows the specification text itself, not the item name. */
+/* RHYTHM specification library — 36 ready-made specs from a 55-item hotel signage BOQ.
+   Each item: sign type name, full Arabic/English spec text, and spec attributes
+   (material / thickness / finish / lighting / fixing) used by the spec builder.
+   No sizes; the surveyor enters the size. Client/project names are removed. */
 window.RHYTHM_SPEC_LIB = {
-  version: '1.1.0',
+  version: '2.0.0',
   sections: [
   {
     "id": "S1",
@@ -47,6 +48,52 @@ window.RHYTHM_SPEC_LIB = {
     }
   }
 ],
+  values: {
+  "mat": [
+    "معدن مبثوق",
+    "حروف معدنية",
+    "ستانلس ستيل 304",
+    "ألومنيوم",
+    "ستانلس ستيل 304 (ذهبي)",
+    "أكريليك",
+    "هيكل حديد",
+    "ستانلس ستيل 304 (مصنفر)",
+    "غير محدد"
+  ],
+  "thk": [
+    "1.25 مم",
+    "1 مم",
+    "2 مم",
+    "6 مم",
+    "8 مم",
+    "غير محدد"
+  ],
+  "fin": [
+    "دوكو RAL 7008",
+    "دوكو RAL 2965",
+    "بوليستر إلكتروستاتيك أبيض",
+    "شفاف",
+    "بوليستر إلكتروستاتيك أزرق",
+    "مصنفر",
+    "غير محدد"
+  ],
+  "lit": [
+    "LED داخلي 12V",
+    "بدون إضاءة",
+    "LED 12V",
+    "LED جانبي 12V",
+    "LED للوجه 12V",
+    "LED خلفي 12V"
+  ],
+  "ins": [
+    "لاصق على الحائط",
+    "مسامير تثبيت",
+    "برواز بوستر ألومنيوم",
+    "لاصق على الباب",
+    "إطار RHS على قواعد",
+    "غير محدد"
+  ]
+},
   items: [
   {
     "id": "S01",
@@ -77,6 +124,13 @@ window.RHYTHM_SPEC_LIB = {
         "إضاءة داخلية (LED أبيض دافئ عالي القدرة 12V).",
         "مصدر طاقة رفيع مقاوم للماء 12V."
       ]
+    },
+    "attrs": {
+      "mat": "معدن مبثوق",
+      "thk": "1.25 مم",
+      "fin": "دوكو RAL 7008",
+      "lit": "LED داخلي 12V",
+      "ins": "غير محدد"
     }
   },
   {
@@ -98,6 +152,13 @@ window.RHYTHM_SPEC_LIB = {
         "طباعة ديجيتال عالية الجودة وفق إرشادات اللافتات العالمية.",
         "تثبيت اللافتة بلاصق مناسب على الحائط."
       ]
+    },
+    "attrs": {
+      "mat": "غير محدد",
+      "thk": "غير محدد",
+      "fin": "غير محدد",
+      "lit": "بدون إضاءة",
+      "ins": "لاصق على الحائط"
     }
   },
   {
@@ -129,6 +190,13 @@ window.RHYTHM_SPEC_LIB = {
         "جميع التوصيلات الكهربائية من (السويدي إلكتريك) وجميع الأعمال منفّذة وفق الأصول الصناعية.",
         "جميع مصادر الطاقة مقاومة للماء ومثبتة داخل لوحات كهربائية (IP67)، وجميع الكابلات داخل كابل فليكس حراري."
       ]
+    },
+    "attrs": {
+      "mat": "حروف معدنية",
+      "thk": "1.25 مم",
+      "fin": "دوكو RAL 2965",
+      "lit": "LED 12V",
+      "ins": "غير محدد"
     }
   },
   {
@@ -150,6 +218,13 @@ window.RHYTHM_SPEC_LIB = {
         "الوجه الأمامي من استانلس ستيل (304) بسماكة 1 مم وعمق 3 سم على الجوانب.",
         "الوجه الخلفي من خشب (MDF) بسماكة 15 مم."
       ]
+    },
+    "attrs": {
+      "mat": "ستانلس ستيل 304",
+      "thk": "1 مم",
+      "fin": "غير محدد",
+      "lit": "بدون إضاءة",
+      "ins": "غير محدد"
     }
   },
   {
@@ -179,6 +254,13 @@ window.RHYTHM_SPEC_LIB = {
         "مصدر الطاقة مقاوم للماء (IP67) 12V.",
         "جميع التوصيلات الكهربائية من (السويدي إلكتريك) وجميع الأعمال منفّذة وفق الأصول الصناعية."
       ]
+    },
+    "attrs": {
+      "mat": "ألومنيوم",
+      "thk": "2 مم",
+      "fin": "بوليستر إلكتروستاتيك أبيض",
+      "lit": "LED 12V",
+      "ins": "غير محدد"
     }
   },
   {
@@ -210,6 +292,13 @@ window.RHYTHM_SPEC_LIB = {
         "جميع التوصيلات الكهربائية من (السويدي إلكتريك) وجميع الأعمال منفّذة وفق الأصول الصناعية.",
         "مصدر الطاقة مقاوم للماء (IP67) 12V."
       ]
+    },
+    "attrs": {
+      "mat": "ألومنيوم",
+      "thk": "2 مم",
+      "fin": "بوليستر إلكتروستاتيك أبيض",
+      "lit": "LED جانبي 12V",
+      "ins": "غير محدد"
     }
   },
   {
@@ -243,6 +332,13 @@ window.RHYTHM_SPEC_LIB = {
         "مصدر الطاقة مقاوم للماء (IP67) 12V.",
         "إضاءة للوجه والجوانب (LED أبيض عالي القدرة 12V)."
       ]
+    },
+    "attrs": {
+      "mat": "ألومنيوم",
+      "thk": "2 مم",
+      "fin": "بوليستر إلكتروستاتيك أبيض",
+      "lit": "LED للوجه 12V",
+      "ins": "غير محدد"
     }
   },
   {
@@ -276,6 +372,13 @@ window.RHYTHM_SPEC_LIB = {
         "جميع التوصيلات الكهربائية من (السويدي إلكتريك) وجميع الأعمال منفّذة وفق الأصول الصناعية.",
         "مصدر الطاقة مقاوم للماء (IP67) 12V."
       ]
+    },
+    "attrs": {
+      "mat": "ألومنيوم",
+      "thk": "2 مم",
+      "fin": "بوليستر إلكتروستاتيك أبيض",
+      "lit": "LED للوجه 12V",
+      "ins": "غير محدد"
     }
   },
   {
@@ -307,6 +410,13 @@ window.RHYTHM_SPEC_LIB = {
         "جميع التوصيلات الكهربائية من (السويدي إلكتريك) وجميع الأعمال منفّذة وفق الأصول الصناعية.",
         "مصدر الطاقة مقاوم للماء (IP67) 12V."
       ]
+    },
+    "attrs": {
+      "mat": "حروف معدنية",
+      "thk": "1.25 مم",
+      "fin": "بوليستر إلكتروستاتيك أبيض",
+      "lit": "LED 12V",
+      "ins": "غير محدد"
     }
   },
   {
@@ -344,6 +454,13 @@ window.RHYTHM_SPEC_LIB = {
         "مصدر الطاقة مقاوم للماء (IP67) 12V.",
         "جميع التوصيلات الكهربائية من (السويدي إلكتريك) وجميع الأعمال منفّذة وفق الأصول الصناعية."
       ]
+    },
+    "attrs": {
+      "mat": "ألومنيوم",
+      "thk": "2 مم",
+      "fin": "بوليستر إلكتروستاتيك أبيض",
+      "lit": "LED جانبي 12V",
+      "ins": "غير محدد"
     }
   },
   {
@@ -375,6 +492,13 @@ window.RHYTHM_SPEC_LIB = {
         "مصدر الطاقة مقاوم للماء (IP67) 12V.",
         "جميع التوصيلات الكهربائية من (السويدي إلكتريك) وجميع الأعمال منفّذة وفق الأصول الصناعية."
       ]
+    },
+    "attrs": {
+      "mat": "حروف معدنية",
+      "thk": "1.25 مم",
+      "fin": "بوليستر إلكتروستاتيك أبيض",
+      "lit": "LED جانبي 12V",
+      "ins": "غير محدد"
     }
   },
   {
@@ -406,6 +530,13 @@ window.RHYTHM_SPEC_LIB = {
         "جميع التوصيلات الكهربائية من (السويدي إلكتريك) وجميع الأعمال منفّذة وفق الأصول الصناعية.",
         "جميع مصادر الطاقة مقاومة للماء ومثبتة داخل لوحات كهربائية (IP67)، وجميع الكابلات داخل كابل فليكس حراري."
       ]
+    },
+    "attrs": {
+      "mat": "ألومنيوم",
+      "thk": "2 مم",
+      "fin": "بوليستر إلكتروستاتيك أبيض",
+      "lit": "LED جانبي 12V",
+      "ins": "غير محدد"
     }
   },
   {
@@ -433,6 +564,13 @@ window.RHYTHM_SPEC_LIB = {
         "مصدر الطاقة مقاوم للماء (IP67) 12V.",
         "جميع التوصيلات الكهربائية من (السويدي إلكتريك) وجميع الأعمال منفّذة وفق الأصول الصناعية."
       ]
+    },
+    "attrs": {
+      "mat": "ستانلس ستيل 304 (ذهبي)",
+      "thk": "1.25 مم",
+      "fin": "غير محدد",
+      "lit": "LED 12V",
+      "ins": "غير محدد"
     }
   },
   {
@@ -455,6 +593,13 @@ window.RHYTHM_SPEC_LIB = {
         "الوجه الأمامي من حروف استانلس ستيل ذهبي (304) مجوّفة بسماكة 1 مم وعمق 2 سم على الجوانب.",
         "الوجه الخلفي من أكريليك شفاف صلب بسماكة 8 مم."
       ]
+    },
+    "attrs": {
+      "mat": "ستانلس ستيل 304 (ذهبي)",
+      "thk": "1 مم",
+      "fin": "شفاف",
+      "lit": "بدون إضاءة",
+      "ins": "غير محدد"
     }
   },
   {
@@ -484,6 +629,13 @@ window.RHYTHM_SPEC_LIB = {
         "مصدر الطاقة مقاوم للماء (IP67) 12V.",
         "جميع التوصيلات الكهربائية من (السويدي إلكتريك) وجميع الأعمال منفّذة وفق الأصول الصناعية."
       ]
+    },
+    "attrs": {
+      "mat": "أكريليك",
+      "thk": "6 مم",
+      "fin": "غير محدد",
+      "lit": "LED خلفي 12V",
+      "ins": "غير محدد"
     }
   },
   {
@@ -517,6 +669,13 @@ window.RHYTHM_SPEC_LIB = {
         "مصدر الطاقة مقاوم للماء (IP67) 12V.",
         "جميع التوصيلات الكهربائية من (السويدي إلكتريك) وجميع الأعمال منفّذة وفق الأصول الصناعية."
       ]
+    },
+    "attrs": {
+      "mat": "حروف معدنية",
+      "thk": "1.25 مم",
+      "fin": "شفاف",
+      "lit": "LED جانبي 12V",
+      "ins": "غير محدد"
     }
   },
   {
@@ -554,6 +713,13 @@ window.RHYTHM_SPEC_LIB = {
         "مصدر الطاقة مقاوم للماء (IP67) 12V.",
         "جميع التوصيلات الكهربائية من (السويدي إلكتريك) وجميع الأعمال منفّذة وفق الأصول الصناعية."
       ]
+    },
+    "attrs": {
+      "mat": "أكريليك",
+      "thk": "6 مم",
+      "fin": "بوليستر إلكتروستاتيك أبيض",
+      "lit": "LED 12V",
+      "ins": "غير محدد"
     }
   },
   {
@@ -577,6 +743,13 @@ window.RHYTHM_SPEC_LIB = {
         "الوجه الخلفي من خشب (MDF) بسماكة 15 مم.",
         "دهان بوليستر إلكتروستاتيك عالي الجودة باللون الأزرق من الخارج."
       ]
+    },
+    "attrs": {
+      "mat": "حروف معدنية",
+      "thk": "1 مم",
+      "fin": "بوليستر إلكتروستاتيك أزرق",
+      "lit": "بدون إضاءة",
+      "ins": "غير محدد"
     }
   },
   {
@@ -617,6 +790,13 @@ window.RHYTHM_SPEC_LIB = {
         "إضاءة (LED أبيض سامسونج عالي القدرة 12V).",
         "مصدر الطاقة مقاوم للماء (IP67) 12V."
       ]
+    },
+    "attrs": {
+      "mat": "هيكل حديد",
+      "thk": "6 مم",
+      "fin": "بوليستر إلكتروستاتيك أبيض",
+      "lit": "LED 12V",
+      "ins": "غير محدد"
     }
   },
   {
@@ -641,6 +821,13 @@ window.RHYTHM_SPEC_LIB = {
         "الوجه الأمامي من حروف استانلس ستيل ذهبي (304) مجوّفة بسماكة 1 مم وعمق 2.5 سم على الجوانب.",
         "الوجه الخلفي من خشب (MDF) بسماكة 15 مم."
       ]
+    },
+    "attrs": {
+      "mat": "أكريليك",
+      "thk": "8 مم",
+      "fin": "شفاف",
+      "lit": "بدون إضاءة",
+      "ins": "غير محدد"
     }
   },
   {
@@ -660,6 +847,13 @@ window.RHYTHM_SPEC_LIB = {
       "ar": [
         "أكريليك طبقتين بسماكة 6 مم مع 4 مسامير ذهبية."
       ]
+    },
+    "attrs": {
+      "mat": "أكريليك",
+      "thk": "6 مم",
+      "fin": "غير محدد",
+      "lit": "بدون إضاءة",
+      "ins": "مسامير تثبيت"
     }
   },
   {
@@ -689,6 +883,13 @@ window.RHYTHM_SPEC_LIB = {
         "ستاند تحذيري على الوجهين.",
         "دهان بوليستر إلكتروستاتيك عالي الجودة باللون الأبيض."
       ]
+    },
+    "attrs": {
+      "mat": "غير محدد",
+      "thk": "غير محدد",
+      "fin": "بوليستر إلكتروستاتيك أبيض",
+      "lit": "بدون إضاءة",
+      "ins": "غير محدد"
     }
   },
   {
@@ -711,6 +912,13 @@ window.RHYTHM_SPEC_LIB = {
         "لوحة المعلومات من برواز بوستر ألومنيوم 4 سم (فتح سهل) مثبت على طبقتين أكريليك بسماكة 6 مم (شفاف وأبيض) على الوجهين.",
         "طباعة فينيل خارجية عالية الجودة مثبتة خلف طبقة الأكريليك الشفافة."
       ]
+    },
+    "attrs": {
+      "mat": "ألومنيوم",
+      "thk": "6 مم",
+      "fin": "شفاف",
+      "lit": "بدون إضاءة",
+      "ins": "برواز بوستر ألومنيوم"
     }
   },
   {
@@ -738,6 +946,13 @@ window.RHYTHM_SPEC_LIB = {
         "دهان بوليستر إلكتروستاتيك عالي الجودة باللون الأبيض.",
         "تثبيت الستاند على قاعدتين خرسانيتين."
       ]
+    },
+    "attrs": {
+      "mat": "ألومنيوم",
+      "thk": "6 مم",
+      "fin": "بوليستر إلكتروستاتيك أبيض",
+      "lit": "بدون إضاءة",
+      "ins": "برواز بوستر ألومنيوم"
     }
   },
   {
@@ -759,6 +974,13 @@ window.RHYTHM_SPEC_LIB = {
         "لوحة نقطة التجمع من برواز بوستر ألومنيوم 4 سم (فتح سهل) مثبت على طبقتين أكريليك بسماكة 6 مم (شفاف وأبيض) على الوجهين.",
         "طباعة فينيل خارجية عالية الجودة مثبتة خلف طبقة الأكريليك الشفافة."
       ]
+    },
+    "attrs": {
+      "mat": "ألومنيوم",
+      "thk": "6 مم",
+      "fin": "شفاف",
+      "lit": "بدون إضاءة",
+      "ins": "برواز بوستر ألومنيوم"
     }
   },
   {
@@ -784,9 +1006,12 @@ window.RHYTHM_SPEC_LIB = {
         "تثبيت اللافتة بلاصق مناسب على الباب."
       ]
     },
-    "tag": {
-      "ar": "داخلي — رجال",
-      "en": "Indoor — Men"
+    "attrs": {
+      "mat": "غير محدد",
+      "thk": "غير محدد",
+      "fin": "غير محدد",
+      "lit": "بدون إضاءة",
+      "ins": "لاصق على الباب"
     }
   },
   {
@@ -809,9 +1034,12 @@ window.RHYTHM_SPEC_LIB = {
         "إضاءة خلفية (LED أبيض دافئ عالي القدرة 12V)."
       ]
     },
-    "tag": {
-      "ar": "خارجي — رجال وسيدات",
-      "en": "Outdoor — Men & Women"
+    "attrs": {
+      "mat": "غير محدد",
+      "thk": "1 مم",
+      "fin": "غير محدد",
+      "lit": "LED خلفي 12V",
+      "ins": "غير محدد"
     }
   },
   {
@@ -834,9 +1062,12 @@ window.RHYTHM_SPEC_LIB = {
         "إضاءة خلفية (LED أبيض دافئ عالي القدرة 12V)."
       ]
     },
-    "tag": {
-      "ar": "خارجي — رجال",
-      "en": "Outdoor — Men"
+    "attrs": {
+      "mat": "غير محدد",
+      "thk": "1 مم",
+      "fin": "غير محدد",
+      "lit": "LED خلفي 12V",
+      "ins": "غير محدد"
     }
   },
   {
@@ -859,9 +1090,12 @@ window.RHYTHM_SPEC_LIB = {
         "إضاءة خلفية (LED أبيض دافئ عالي القدرة 12V)."
       ]
     },
-    "tag": {
-      "ar": "خارجي — سيدات",
-      "en": "Outdoor — Women"
+    "attrs": {
+      "mat": "غير محدد",
+      "thk": "1 مم",
+      "fin": "غير محدد",
+      "lit": "LED خلفي 12V",
+      "ins": "غير محدد"
     }
   },
   {
@@ -884,9 +1118,12 @@ window.RHYTHM_SPEC_LIB = {
         "إضاءة خلفية (LED أبيض دافئ عالي القدرة 12V)."
       ]
     },
-    "tag": {
-      "ar": "خارجي — ذوي الاحتياجات الخاصة",
-      "en": "Outdoor — Accessible"
+    "attrs": {
+      "mat": "غير محدد",
+      "thk": "1 مم",
+      "fin": "غير محدد",
+      "lit": "LED خلفي 12V",
+      "ins": "غير محدد"
     }
   },
   {
@@ -906,6 +1143,13 @@ window.RHYTHM_SPEC_LIB = {
       "ar": [
         "تثبيت اللافتة بلاصق مناسب على الحائط."
       ]
+    },
+    "attrs": {
+      "mat": "غير محدد",
+      "thk": "غير محدد",
+      "fin": "غير محدد",
+      "lit": "بدون إضاءة",
+      "ins": "لاصق على الحائط"
     }
   },
   {
@@ -935,6 +1179,13 @@ window.RHYTHM_SPEC_LIB = {
         "النصوص والرسومات مقصوصة استنسل ومُدعّمة بأكريليك أبيض بسماكة 5 مم.",
         "لوح ألومنيوم للقاعدة مثبت على إطار RHS مع قاعدة بسماكة 10 مم، وإضاءة LED أبيض دافئ عالي القدرة من الداخل خلف رسومات مقصوصة بدقة مع ظهر أكريليك أبيض شبه شفاف."
       ]
+    },
+    "attrs": {
+      "mat": "ألومنيوم",
+      "thk": "2 مم",
+      "fin": "شفاف",
+      "lit": "LED 12V",
+      "ins": "إطار RHS على قواعد"
     }
   },
   {
@@ -962,6 +1213,13 @@ window.RHYTHM_SPEC_LIB = {
         "مصدر الطاقة مقاوم للماء (IP67) 12V.",
         "جميع التوصيلات الكهربائية من (السويدي إلكتريك) وجميع الأعمال منفّذة وفق الأصول الصناعية."
       ]
+    },
+    "attrs": {
+      "mat": "ستانلس ستيل 304 (ذهبي)",
+      "thk": "1.25 مم",
+      "fin": "غير محدد",
+      "lit": "LED 12V",
+      "ins": "غير محدد"
     }
   },
   {
@@ -983,9 +1241,12 @@ window.RHYTHM_SPEC_LIB = {
         "تثبيت اللافتة بلاصق مناسب على الباب."
       ]
     },
-    "tag": {
-      "ar": "صحة وسلامة",
-      "en": "Health & Safety"
+    "attrs": {
+      "mat": "غير محدد",
+      "thk": "غير محدد",
+      "fin": "غير محدد",
+      "lit": "بدون إضاءة",
+      "ins": "لاصق على الباب"
     }
   },
   {
@@ -1007,6 +1268,13 @@ window.RHYTHM_SPEC_LIB = {
         "الوجه الأمامي من حروف استانلس ستيل (304) مصنفر مجوّفة بسماكة 1 مم وعمق 2 سم على الجوانب.",
         "الوجه الخلفي من خشب أبيض (MDF) بسماكة 15 مم."
       ]
+    },
+    "attrs": {
+      "mat": "ستانلس ستيل 304 (مصنفر)",
+      "thk": "1 مم",
+      "fin": "مصنفر",
+      "lit": "بدون إضاءة",
+      "ins": "غير محدد"
     }
   },
   {
@@ -1028,20 +1296,33 @@ window.RHYTHM_SPEC_LIB = {
         "طباعة عالية الجودة.",
         "شريط لاصق على الوجهين يتم لصقه على ظهر اللافتة."
       ]
+    },
+    "attrs": {
+      "mat": "غير محدد",
+      "thk": "غير محدد",
+      "fin": "غير محدد",
+      "lit": "بدون إضاءة",
+      "ins": "غير محدد"
     }
   }
 ]
 };
 
-/* واجهة المكتبة: بتتحقن في نموذج تسجيل اللافتة قبل خانة الملاحظات.
-   القايمة بتعرض نص التوصيف نفسه (الخامة والسماكة والمواصفة) مش اسم البند،
-   وتحتها النص الكامل. مفيش مقاسات. */
+/* واجهة المكتبة: باني مواصفة — يختار نوع اللافتة، وبعدين الخامة والتخانة والتشطيب
+   والإضاءة والتركيب، والنص النهائي بيتجمّع ويتكتب في الملاحظات. والتوصيفات الـ٣٦
+   موجودة كمقترحات جاهزة يقدر يبدأ منها. مفيش مقاسات. */
 (function () {
   var LIB = window.RHYTHM_SPEC_LIB;
   if (!LIB || !LIB.items || !LIB.items.length) return;
-  var lang = 'ar';                       // ar | en | both
+  var lang = 'ar';                      // لغة النص الأصلي لما يطلبه
+  var curId = '';
+  var autoBlock = null;
   var secById = {};
   (LIB.sections || []).forEach(function (s) { secById[s.id] = s; });
+  var FIELDS = [
+    ['mat', 'الخامة'], ['thk', 'التخانة'], ['fin', 'التشطيب'],
+    ['lit', 'الإضاءة'], ['ins', 'التركيب']
+  ];
 
   function el(tag, attrs, kids) {
     var n = document.createElement(tag);
@@ -1054,27 +1335,10 @@ window.RHYTHM_SPEC_LIB = {
     (kids || []).forEach(function (c) { n.appendChild(c); });
     return n;
   }
-
-  function langKey() { return lang === 'en' ? 'en' : 'ar'; }
-  function linesOf(it) {
-    if (lang === 'en') return it.spec.en.slice();
-    if (lang === 'both') return it.spec.ar.concat(['— English —'], it.spec.en);
-    return it.spec.ar.slice();
-  }
-
-  /* نص التوصيف المختصر: بنجمع سطور التوصيف لحد ~١٢٠ حرف (من غير اسم البند) */
-  function summaryOf(it) {
-    var lines = it.spec[langKey()] || [];
-    var out = [], len = 0;
-    for (var i = 0; i < lines.length; i++) {
-      out.push(lines[i]);
-      len += lines[i].length;
-      if (len >= 120) break;
-    }
-    var s = out.join(' · ');
-    if (out.length < lines.length) s = s.replace(/[\s.،]+$/, '') + '…';
-    if (it.tag) s += ' (' + (it.tag[langKey()] || '') + ')';
-    return s;
+  function nameOf(it) { return it.name[lang === 'en' ? 'en' : 'ar'] || it.name.ar; }
+  function originalText(it) {
+    var lines = lang === 'en' ? it.spec.en : it.spec.ar;
+    return lines.map(function (l) { return '• ' + l; }).join('\n');
   }
 
   function ready() {
@@ -1086,37 +1350,74 @@ window.RHYTHM_SPEC_LIB = {
 
     var box = el('div', { cls: 'wide', id: 'specLibBox', style:
       'margin:2px 0 6px;padding:10px 12px;border:1px dashed #cfd8d0;border-radius:10px;background:#f7faf7' });
-
     var head = el('div', { style: 'display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap' });
     head.appendChild(el('b', { text: 'مكتبة توصيفات اللافتات (٣٦)', style: 'font-size:12px;color:#3f5a3a' }));
     var langBox = el('div', { id: 'libLang', style: 'display:flex;gap:4px' });
-    [['ar', 'عربي'], ['en', 'English'], ['both', 'عربي + English']].forEach(function (p) {
-      var b = el('button', { type: 'button', 'data-l': p[0], text: p[1], style:
-        'padding:4px 9px;font-size:11px;border:1px solid #cfd8d0;border-radius:7px;background:#fff;color:#3f5a3a;cursor:pointer;font-family:inherit' });
-      langBox.appendChild(b);
+    [['ar', 'عربي'], ['en', 'English']].forEach(function (p) {
+      langBox.appendChild(el('button', { type: 'button', 'data-l': p[0], text: p[1], style:
+        'padding:4px 9px;font-size:11px;border:1px solid #cfd8d0;border-radius:7px;background:#fff;color:#3f5a3a;cursor:pointer;font-family:inherit' }));
     });
     head.appendChild(langBox);
     box.appendChild(head);
-    box.appendChild(el('small', { text: 'القايمة بتعرض التوصيف نفسه (الخامة والسماكة والمواصفة). اختار التوصيف واضغط «أضف للملاحظات» — والمقاس بتكتبه بنفسك.',
+    box.appendChild(el('small', { text: 'اختار نوع اللافتة، وبعدين ظبّط المواصفات اللي الفندق طالبها — النص بيتجمّع ويتكتب في الملاحظات.',
       style: 'display:block;color:#6b7d6e;font-size:11px;margin:4px 0 6px;line-height:1.6' }));
-    var filter = el('input', { id: 'libFilter', placeholder: 'فلتر بالخامة أو الكلمة…', style:
-      'width:100%;margin-bottom:6px;padding:8px;border:1px solid #d8e0d8;border-radius:8px;font-family:inherit;font-size:12px;box-sizing:border-box' });
-    box.appendChild(filter);
-    var sel = el('select', { id: 'libSel', style:
-      'width:100%;max-width:none;padding:9px;font-size:12px;border:1px solid #d8e0d8;border-radius:8px;font-family:inherit;box-sizing:border-box' });
-    box.appendChild(sel);
-    var prev = el('div', { id: 'libPrev', style:
-      'white-space:pre-wrap;font-size:11px;line-height:1.65;color:#33463a;background:#fff;border:1px solid #e5ebe7;border-radius:8px;padding:8px;margin-top:6px;max-height:170px;overflow:auto' });
-    box.appendChild(prev);
+
+    var selStyle = 'width:100%;padding:8px;border:1px solid #d8e0d8;border-radius:8px;font-family:inherit;font-size:12px;box-sizing:border-box;background:#fff';
+    var labStyle = 'display:block;font-size:10.5px;font-weight:700;color:#5e6b62;margin-bottom:2px';
+
+    var typeWrap = el('div', { style: 'margin-bottom:8px' });
+    typeWrap.appendChild(el('label', { text: '١) نوع اللافتة', style: labStyle }));
+    var typeSel = el('select', { id: 'libType', style: selStyle });
+    typeWrap.appendChild(typeSel);
+    box.appendChild(typeWrap);
+
+    var attrGrid = el('div', { id: 'libAttrs', style: 'display:grid;grid-template-columns:1fr 1fr;gap:6px 8px;margin-bottom:8px' });
+    var attrSel = {};
+    var HINTS = {
+      mat: 'مثال: ألومنيوم، ستانلس 304، أكريليك',
+      thk: 'مثال: 1.25 مم',
+      fin: 'نوع الدهان + لون/RAL اللي الفندق طلبه',
+      lit: 'مثال: LED داخلي 12V أو «بدون إضاءة»',
+      ins: 'مثال: لاصق على الحائط، مسامير، قواعد'
+    };
+    FIELDS.forEach(function (f) {
+      var w = el('div');
+      w.appendChild(el('label', { text: f[1] + ' (تقدر تكتب أي قيمة)', style: labStyle }));
+      var listId = 'libDL-' + f[0];
+      var dl = el('datalist', { id: listId });
+      (LIB.values[f[0]] || []).forEach(function (v) {
+        if (v === 'غير محدد') return;
+        dl.appendChild(el('option', { value: v }));
+      });
+      var inp = el('input', { 'data-f': f[0], id: 'libAttr-' + f[0], list: listId, placeholder: HINTS[f[0]], style: selStyle });
+      w.appendChild(inp);
+      w.appendChild(dl);
+      attrGrid.appendChild(w);
+      attrSel[f[0]] = inp;
+    });
+    /* المقاس: اختياري، بيتاخد من خانات المقاس في النموذج لو موجودة */
+    var sizeWrap = el('div', { style: 'margin-bottom:8px' });
+    sizeWrap.appendChild(el('label', { text: 'المقاس (اختياري)', style: labStyle }));
+    var sizeInp = el('input', { id: 'libSize', placeholder: 'مثال: 15.5 × 28 سم', style: selStyle });
+    sizeWrap.appendChild(sizeInp);
+    box.appendChild(attrGrid);
+    box.appendChild(sizeWrap);
+
+    box.appendChild(el('label', { text: 'التوصيف النهائي (تقدر تعدّله بإيدك)', style: labStyle }));
+    var out = el('textarea', { id: 'libOut', rows: '6', style:
+      'width:100%;padding:8px;border:1px solid #d8e0d8;border-radius:8px;font-family:inherit;font-size:11.5px;line-height:1.7;box-sizing:border-box;background:#fff;color:#33463a' });
+    box.appendChild(out);
+
     var row = el('div', { style: 'display:flex;gap:8px;align-items:center;margin-top:8px;flex-wrap:wrap' });
     var addBtn = el('button', { type: 'button', id: 'libAdd', text: 'أضف للملاحظات', style:
       'padding:8px 14px;font-size:12px;border:1px solid #548d12;border-radius:8px;background:#76bc21;color:#fff;cursor:pointer;font-family:inherit;font-weight:700' });
-    row.appendChild(addBtn);
+    var origBtn = el('button', { type: 'button', id: 'libOrig', text: 'التوصيف الأصلي كامل', style:
+      'padding:8px 12px;font-size:11.5px;border:1px solid #cfd8d0;border-radius:8px;background:#fff;color:#3f5a3a;cursor:pointer;font-family:inherit' });
+    row.appendChild(addBtn); row.appendChild(origBtn);
     var state = el('span', { id: 'libState', style: 'font-size:11px;color:#5b7a3a' });
     row.appendChild(state);
     box.appendChild(row);
 
-    /* تتحط فوق مكتبة «التوصيف الجاهز» القديمة لو موجودة، وإلا قبل الملاحظات */
     var anchor = document.getElementById('specLab') || notesLab;
     anchor.parentNode.insertBefore(box, anchor);
 
@@ -1129,96 +1430,161 @@ window.RHYTHM_SPEC_LIB = {
         b.style.fontWeight = on ? '700' : '400';
       });
     }
-
-    function visibleItems() {
-      var q = (filter.value || '').trim().toLowerCase();
-      if (!q) return LIB.items;
-      return LIB.items.filter(function (it) {
-        return (it.name.ar + ' ' + it.name.en + ' ' + it.spec.ar.join(' ') + ' ' + it.spec.en.join(' '))
-          .toLowerCase().indexOf(q) >= 0;
-      });
-    }
-
-    function refresh() {
-      var keep = sel.value;
-      sel.textContent = '';
-      var list = visibleItems();
-      var groups = {}, order = [];
-      list.forEach(function (it) {
-        if (!groups[it.sec]) { groups[it.sec] = []; order.push(it.sec); }
-        groups[it.sec].push(it);
-      });
-      order.forEach(function (sid) {
-        var g = el('optgroup', { label: (secById[sid] ? (lang === 'en' ? secById[sid].name.en : secById[sid].name.ar) : sid) });
-        groups[sid].forEach(function (it) {
-          g.appendChild(el('option', { value: it.id, text: summaryOf(it) }));
-        });
-        sel.appendChild(g);
-      });
-      if (!sel.options.length) {
-        sel.appendChild(el('option', { value: '', text: 'مفيش توصيف بالكلمة دي' }));
-        prev.textContent = '';
-        return;
-      }
-      var found = Array.prototype.some.call(sel.options, function (o) { return o.value === keep; });
-      if (found) sel.value = keep;
-      preview();
-    }
-
     function current() {
-      var id = sel.value;
-      for (var i = 0; i < LIB.items.length; i++) if (LIB.items[i].id === id) return LIB.items[i];
+      for (var i = 0; i < LIB.items.length; i++) if (LIB.items[i].id === curId) return LIB.items[i];
       return null;
     }
-
-    function preview() {
-      var it = current();
-      if (!it) { prev.textContent = ''; return; }
-      prev.dir = lang === 'en' ? 'ltr' : 'rtl';
-      prev.textContent = linesOf(it).map(function (l) { return '• ' + l; }).join('\n');
-      state.textContent = '';
+    function paintTypes() {
+      typeSel.textContent = '';
+      var lastSec = '';
+      LIB.items.forEach(function (it) {
+        if (it.sec !== lastSec) {
+          lastSec = it.sec;
+          var s = secById[it.sec];
+          typeSel.appendChild(el('optgroup', { label: s ? (lang === 'en' ? s.name.en : s.name.ar) : it.sec }));
+        }
+        typeSel.appendChild(el('option', { value: it.id, text: nameOf(it) }));
+      });
+      if (curId) typeSel.value = curId;
     }
-
-    function add() {
+    function compose() {
+      var it = current();
+      var lines = [];
+      if (it) lines.push(nameOf(it));
+      FIELDS.forEach(function (f) {
+        var v = (attrSel[f[0]].value || '').trim();
+        if (v) lines.push(f[1] + ': ' + v);
+      });
+      var sz = (sizeInp.value || '').trim();
+      if (sz) lines.push('المقاس: ' + sz);
+      out.value = lines.join('\n');
+    }
+    function paintTypeOnly(v) {
+      /* اللون/RAL بيتكتب بإيد المستخدم — بنقترح نوع الدهان بس */
+      if (!v || v === 'غير محدد') return '';
+      if (/RAL|PMS/i.test(v)) {
+        if (v.indexOf('دوكو') >= 0) return 'دوكو';
+        if (v.indexOf('بوليستر') >= 0) return 'بوليستر إلكتروستاتيك';
+        return '';
+      }
+      return v;
+    }
+    function seedFromType() {
       var it = current();
       if (!it) return;
-      var first = it.spec.ar[0] || '';
-      var cur = (notes.value || '').trim();
-      if (first && cur.indexOf(first) >= 0) { state.textContent = 'التوصيف ده موجود في الملاحظات بالفعل'; return; }
-      var block = linesOf(it).map(function (l) { return '• ' + l; }).join('\n');
-      if (it.tag) block = (it.tag[langKey()] || '') + ':\n' + block;
-      notes.value = cur ? (cur + '\n\n' + block) : block;
-      state.textContent = 'اتضاف ✓';
-      notes.dispatchEvent(new Event('input', { bubbles: true }));
-      /* مكتبة «التوصيف الجاهز» القديمة بتضيف نصها لوحدها وقت الحفظ — نفضّيها بعد تحديث القوايم
-         عشان مايتكررش التوصيف ولا يرجع مقاس جاهز على لافتة اتكتب توصيفها من المكتبة */
+      FIELDS.forEach(function (f) {
+        var v = it.attrs ? it.attrs[f[0]] : '';
+        if (f[0] === 'fin') v = paintTypeOnly(v);
+        attrSel[f[0]].value = (v && v !== 'غير محدد') ? v : '';
+      });
+      compose();
+    }
+    function clearLegacy() {
       var legacy = document.getElementById('specSel');
       if (legacy) {
         legacy.value = '';
         var lh = document.getElementById('specHint');
         if (lh) lh.style.display = 'none';
       }
+    }
+    function autoInsert() {
+      var text = (out.value || '').trim();
+      if (!text) return;
+      var cur = notes.value || '';
+      if (autoBlock && cur.indexOf(autoBlock) >= 0) {
+        if (autoBlock === text) return;
+        notes.value = cur.replace(autoBlock, text);
+        autoBlock = text;
+        state.textContent = 'اتحدث في الملاحظات ✓';
+      } else if (!cur.trim()) {
+        notes.value = text;
+        autoBlock = text;
+        state.textContent = 'اتضاف للملاحظات ✓';
+      } else {
+        autoBlock = null;
+        state.textContent = 'اضغط «أضف للملاحظات»';
+        return;
+      }
+      notes.dispatchEvent(new Event('input', { bubbles: true }));
+      clearLegacy();
+    }
+    function add() {
+      var text = (out.value || '').trim();
+      if (!text) return;
+      var cur = (notes.value || '').trim();
+      if (cur.indexOf(text) >= 0) { state.textContent = 'النص ده موجود في الملاحظات بالفعل'; return; }
+      notes.value = cur ? (cur + '\n\n' + text) : text;
+      autoBlock = text;
+      state.textContent = 'اتضاف ✓';
+      notes.dispatchEvent(new Event('input', { bubbles: true }));
+      clearLegacy();
       try { notes.scrollIntoView({ block: 'center', behavior: 'smooth' }); } catch (e) {}
     }
+    function addOriginal() {
+      var it = current();
+      if (!it) return;
+      var text = originalText(it);
+      var cur = (notes.value || '').trim();
+      if (cur.indexOf(text) >= 0) { state.textContent = 'التوصيف الأصلي موجود بالفعل'; return; }
+      notes.value = cur ? (cur + '\n\n' + text) : text;
+      autoBlock = null;
+      state.textContent = 'التوصيف الأصلي اتضاف ✓';
+      notes.dispatchEvent(new Event('input', { bubbles: true }));
+      clearLegacy();
+    }
 
+    typeSel.addEventListener('change', function () {
+      curId = typeSel.value;
+      state.textContent = '';
+      seedFromType();
+      autoInsert();
+    });
+    FIELDS.forEach(function (f) {
+      attrSel[f[0]].addEventListener('input', function () {
+        compose();
+        if (!autoBlock) return;          // بنحدّث بس لو الملاحظات فيها نصنا
+        var cur = notes.value || '';
+        var prev = autoBlock;
+        if (cur.indexOf(prev) >= 0) {
+          notes.value = cur.replace(prev, out.value.trim());
+          autoBlock = out.value.trim();
+          state.textContent = 'اتحدث في الملاحظات ✓';
+          notes.dispatchEvent(new Event('input', { bubbles: true }));
+        }
+      });
+    });
     langBox.addEventListener('click', function (e) {
       var b = e.target.closest('button[data-l]');
       if (!b) return;
       lang = b.getAttribute('data-l');
-      paintLang(); refresh();
+      paintLang(); paintTypes(); compose();
     });
-    filter.addEventListener('input', refresh);
-    sel.addEventListener('change', preview);
+    sizeInp.addEventListener('input', function () {
+      compose();
+      if (!autoBlock) return;
+      var cur = notes.value || '';
+      if (cur.indexOf(autoBlock) >= 0) {
+        notes.value = cur.replace(autoBlock, out.value.trim());
+        autoBlock = out.value.trim();
+        notes.dispatchEvent(new Event('input', { bubbles: true }));
+      }
+    });
     addBtn.addEventListener('click', add);
+    origBtn.addEventListener('click', addOriginal);
 
     paintLang();
-    refresh();
+    paintTypes();
+    curId = LIB.items[0].id;
+    typeSel.value = curId;
+    seedFromType();
 
     var modal = document.getElementById('signModal');
     if (modal) new MutationObserver(function () {
       if (!modal.classList.contains('open')) return;
+      autoBlock = null;
       state.textContent = '';
-      refresh();
+      paintTypes();
+      seedFromType();
     }).observe(modal, { attributes: true, attributeFilter: ['class'] });
 
     form.dataset.libReady = '1';
