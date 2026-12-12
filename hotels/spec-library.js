@@ -1558,9 +1558,12 @@ window.RHYTHM_SPEC_LIB = {
     return { mat: '', thk: '', fin: '', lit: '', ins: '', color: '', size: '',
       _mat: '', _thk: '', _fin: '', _lit: '', _ins: '' };
   }
+  /* مصدر كل خانة: seed = اتاخدت من التوصيف الأصلي، user = المستخدم اختارها أو كتبها */
+  function freshSrc() { return { mat: '', thk: '', fin: '', lit: '', ins: '' }; }
+  var srcOf = freshSrc();
   function saveState() {
     if (!signKey) return;
-    signStore[signKey] = { curId: curId, sel: sel, autoBlock: autoBlock };
+    signStore[signKey] = { curId: curId, sel: sel, autoBlock: autoBlock, srcOf: srcOf };
   }
   var secById = {};
   (LIB.sections || []).forEach(function (s) { secById[s.id] = s; });
@@ -1723,6 +1726,13 @@ window.RHYTHM_SPEC_LIB = {
             style: 'display:block;width:100%;text-align:start;padding:9px 10px;border:0;background:#fff;font-family:inherit;font-size:12px;color:#548d12;font-weight:700;cursor:pointer' }));
           w.appendChild(panel);
         }
+        if (f[0] === 'thk' && !valueOf('thk') && sel.mat) {
+          var sug = matThicknesses(sel.mat);
+          w.appendChild(el('div', { text: sug.length
+              ? 'المكتبة بتستخدم مع ' + sel.mat + ': ' + sug.join('، ') + ' — أو اكتب التخانة اللي الفندق طلبها'
+              : 'مفيش بنود في المكتبة بالخامة دي — اكتب التخانة اللي الفندق طلبها',
+            style: 'font-size:10.5px;color:#6b7d6e;margin-top:4px;line-height:1.6' }));
+        }
         if (sel[f[0]] === '__free') {
           w.appendChild(el('input', { 'data-free': f[0], value: sel['_' + f[0]] || '', placeholder: 'اكتب القيمة', style:
             'width:100%;margin-top:4px;padding:8px;border:1px solid #d8e0d8;border-radius:8px;font-family:inherit;font-size:12px;box-sizing:border-box' }));
@@ -1733,6 +1743,45 @@ window.RHYTHM_SPEC_LIB = {
     function valueOf(f) {
       if (sel[f] === '__free') return (sel['_' + f] || '').trim();
       return sel[f] || '';
+    }
+    /* التخانات اللي المكتبة نفسها بتستخدمها مع الخامة دي (من غير أي حكم على غيرها) */
+    function matThicknesses(mat) {
+      var outv = [];
+      if (!mat) return outv;
+      LIB.items.forEach(function (o) {
+        if (!o.attrs || o.attrs.mat !== mat) return;
+        var v = o.attrs.thk || '';
+        if (v && v !== 'غير محدد' && outv.indexOf(v) < 0) outv.push(v);
+      });
+      return outv;
+    }
+    /* تغيير الخامة: القيم الموروثة من التوصيف الأصلي مش مؤكدة للخامة الجديدة،
+       فبتتشال لحد ما المستخدم يختارها بنفسه. اللي المستخدم اختاره أو كتبه مبيتلمسش. */
+    function applyMaterialChange() {
+      var it = current();
+      if (!it || !it.attrs) return;
+      var own = it.attrs.mat || '';
+      if (sel.mat && sel.mat === own) {
+        ['thk', 'fin'].forEach(function (k) {
+          if (srcOf[k] === 'user') return;
+          var v = it.attrs[k] || '';
+          if (k === 'fin') v = paintOnly(v);
+          sel[k] = (v && v !== 'غير محدد') ? v : '';
+          sel['_' + k] = '';
+          srcOf[k] = sel[k] ? 'seed' : '';
+        });
+        return;
+      }
+      var cleared = [];
+      ['thk', 'fin'].forEach(function (k) {
+        if (srcOf[k] === 'seed' && sel[k]) {
+          sel[k] = '';
+          sel['_' + k] = '';
+          srcOf[k] = '';
+          cleared.push(k === 'thk' ? 'التخانة' : 'نوع الدهان');
+        }
+      });
+      return cleared.length ? (cleared.join(' و ') + ' اللي كانوا متأخدين من التوصيف الأصلي اتشالوا — اختارهم للخامة الجديدة') : '';
     }
     function compose() {
       var it = current();
@@ -1776,6 +1825,7 @@ window.RHYTHM_SPEC_LIB = {
         if (f[0] === 'fin') v = paintOnly(v);
         sel[f[0]] = (v && v !== 'غير محدد') ? v : '';
         sel['_' + f[0]] = '';
+        srcOf[f[0]] = sel[f[0]] ? 'seed' : '';
       });
       /* اللون والمقاس بيتحفظوا للافتة دي بس، مش بيتوارثوا من لافتة تانية */
       sel.color = (colourInp.value || '').trim();
@@ -1904,16 +1954,20 @@ window.RHYTHM_SPEC_LIB = {
         return;
       }
       sel[f] = (sel[f] === v) ? '' : v;
+      srcOf[f] = sel[f] ? 'user' : '';
       openField = '';
+      var matMsg = (f === 'mat') ? applyMaterialChange() : '';
       paintChips();
       compose();
       syncNotes();
       saveState();
+      if (matMsg) state.textContent = matMsg;
     });
     chipWrap.addEventListener('input', function (e) {
       var f = e.target.getAttribute('data-free');
       if (!f) return;
       sel['_' + f] = e.target.value;
+      srcOf[f] = 'user';
       compose();
       syncNotes();
       saveState();
@@ -1956,10 +2010,12 @@ window.RHYTHM_SPEC_LIB = {
       if (st) {
         if (st.curId) curId = st.curId;
         sel = st.sel;
+        srcOf = st.srcOf || freshSrc();
         autoBlock = st.autoBlock || '';
       } else {
         /* لافتة جديدة أو لافتة ملهاش حالة محفوظة: نبدأ من أول نوع في المكتبة */
         sel = freshSel();
+        srcOf = freshSrc();
         autoBlock = '';
         curId = LIB.items[0].id;
       }
