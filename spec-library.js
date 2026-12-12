@@ -1308,21 +1308,21 @@ window.RHYTHM_SPEC_LIB = {
 ]
 };
 
-/* واجهة المكتبة: باني مواصفة — يختار نوع اللافتة، وبعدين الخامة والتخانة والتشطيب
-   والإضاءة والتركيب، والنص النهائي بيتجمّع ويتكتب في الملاحظات. والتوصيفات الـ٣٦
-   موجودة كمقترحات جاهزة يقدر يبدأ منها. مفيش مقاسات. */
+/* واجهة المكتبة: باني مواصفة من اختيارات جاهزة.
+   يختار نوع اللافتة ← بتظهر اختيارات الخامة/التخانة/التشطيب/الإضاءة/التركيب
+   (كلها قيم موجودة فعلاً في الـ٣٦ توصيف) + كتابة حرة لأي قيمة، ولون الدهان بيكتبه هو.
+   النص النهائي بيتجمّع ويتكتب في الملاحظات. مفيش مقاسات إجبارية. */
 (function () {
   var LIB = window.RHYTHM_SPEC_LIB;
   if (!LIB || !LIB.items || !LIB.items.length) return;
-  var lang = 'ar';                      // لغة النص الأصلي لما يطلبه
+  var lang = 'ar';
   var curId = '';
   var autoBlock = null;
+  var sel = { mat: '', thk: '', fin: '', lit: '', ins: '', color: '', size: '' };
   var secById = {};
   (LIB.sections || []).forEach(function (s) { secById[s.id] = s; });
-  var FIELDS = [
-    ['mat', 'الخامة'], ['thk', 'التخانة'], ['fin', 'التشطيب'],
-    ['lit', 'الإضاءة'], ['ins', 'التركيب']
-  ];
+  var FIELDS = [['mat', 'الخامة'], ['thk', 'التخانة'], ['fin', 'نوع الدهان'], ['lit', 'الإضاءة'], ['ins', 'التركيب']];
+  var PAINTS = ['دوكو', 'بوليستر إلكتروستاتيك', 'بودرة', 'مطفي', 'مصنفر', 'شفاف'];
 
   function el(tag, attrs, kids) {
     var n = document.createElement(tag);
@@ -1336,9 +1336,20 @@ window.RHYTHM_SPEC_LIB = {
     return n;
   }
   function nameOf(it) { return it.name[lang === 'en' ? 'en' : 'ar'] || it.name.ar; }
-  function originalText(it) {
-    var lines = lang === 'en' ? it.spec.en : it.spec.ar;
-    return lines.map(function (l) { return '• ' + l; }).join('\n');
+  function optionsFor(f) {
+    if (f === 'fin') return PAINTS;
+    var v = (LIB.values[f] || []).filter(function (x) { return x && x !== 'غير محدد'; });
+    return v;
+  }
+  function paintOnly(v) {
+    if (!v || v === 'غير محدد') return '';
+    var t = v;
+    if (/RAL|PMS/i.test(t)) {
+      t = (t.indexOf('دوكو') >= 0) ? 'دوكو' : (t.indexOf('بوليستر') >= 0 ? 'بوليستر إلكتروستاتيك' : '');
+    }
+    /* اللون بيتكتب لوحده في خانة اللون — بنشيله من نوع الدهان */
+    t = t.replace(/\s*(أبيض|أسود|أحمر|أزرق|أخضر|رمادي|مطفي|مطفيًا|ذهبي|فضي)\s*$/,'').trim();
+    return t;
   }
 
   function ready() {
@@ -1359,11 +1370,11 @@ window.RHYTHM_SPEC_LIB = {
     });
     head.appendChild(langBox);
     box.appendChild(head);
-    box.appendChild(el('small', { text: 'اختار نوع اللافتة، وبعدين ظبّط المواصفات اللي الفندق طالبها — النص بيتجمّع ويتكتب في الملاحظات.',
+    box.appendChild(el('small', { text: 'اختار نوع اللافتة، وبعدين اختار من الاقتراحات (كلها من التوصيفات اللي عندك). اللي مش موجود اكتبه بنفسك.',
       style: 'display:block;color:#6b7d6e;font-size:11px;margin:4px 0 6px;line-height:1.6' }));
 
+    var labStyle = 'display:block;font-size:10.5px;font-weight:700;color:#5e6b62;margin-bottom:3px';
     var selStyle = 'width:100%;padding:8px;border:1px solid #d8e0d8;border-radius:8px;font-family:inherit;font-size:12px;box-sizing:border-box;background:#fff';
-    var labStyle = 'display:block;font-size:10.5px;font-weight:700;color:#5e6b62;margin-bottom:2px';
 
     var typeWrap = el('div', { style: 'margin-bottom:8px' });
     typeWrap.appendChild(el('label', { text: '١) نوع اللافتة', style: labStyle }));
@@ -1371,36 +1382,19 @@ window.RHYTHM_SPEC_LIB = {
     typeWrap.appendChild(typeSel);
     box.appendChild(typeWrap);
 
-    var attrGrid = el('div', { id: 'libAttrs', style: 'display:grid;grid-template-columns:1fr 1fr;gap:6px 8px;margin-bottom:8px' });
-    var attrSel = {};
-    var HINTS = {
-      mat: 'مثال: ألومنيوم، ستانلس 304، أكريليك',
-      thk: 'مثال: 1.25 مم',
-      fin: 'نوع الدهان + لون/RAL اللي الفندق طلبه',
-      lit: 'مثال: LED داخلي 12V أو «بدون إضاءة»',
-      ins: 'مثال: لاصق على الحائط، مسامير، قواعد'
-    };
-    FIELDS.forEach(function (f) {
-      var w = el('div');
-      w.appendChild(el('label', { text: f[1] + ' (تقدر تكتب أي قيمة)', style: labStyle }));
-      var listId = 'libDL-' + f[0];
-      var dl = el('datalist', { id: listId });
-      (LIB.values[f[0]] || []).forEach(function (v) {
-        if (v === 'غير محدد') return;
-        dl.appendChild(el('option', { value: v }));
-      });
-      var inp = el('input', { 'data-f': f[0], id: 'libAttr-' + f[0], list: listId, placeholder: HINTS[f[0]], style: selStyle });
-      w.appendChild(inp);
-      w.appendChild(dl);
-      attrGrid.appendChild(w);
-      attrSel[f[0]] = inp;
-    });
-    /* المقاس: اختياري، بيتاخد من خانات المقاس في النموذج لو موجودة */
+    var chipWrap = el('div', { id: 'libChips' });
+    box.appendChild(chipWrap);
+
+    var colourWrap = el('div', { style: 'margin:6px 0 8px' });
+    colourWrap.appendChild(el('label', { text: 'لون الدهان / كود RAL اللي الفندق طلبه (اختياري)', style: labStyle }));
+    var colourInp = el('input', { id: 'libColor', placeholder: 'مثال: RAL 7016 رمادي داكن', style: selStyle });
+    colourWrap.appendChild(colourInp);
+    box.appendChild(colourWrap);
+
     var sizeWrap = el('div', { style: 'margin-bottom:8px' });
     sizeWrap.appendChild(el('label', { text: 'المقاس (اختياري)', style: labStyle }));
     var sizeInp = el('input', { id: 'libSize', placeholder: 'مثال: 15.5 × 28 سم', style: selStyle });
     sizeWrap.appendChild(sizeInp);
-    box.appendChild(attrGrid);
     box.appendChild(sizeWrap);
 
     box.appendChild(el('label', { text: 'التوصيف النهائي (تقدر تعدّله بإيدك)', style: labStyle }));
@@ -1434,6 +1428,53 @@ window.RHYTHM_SPEC_LIB = {
       for (var i = 0; i < LIB.items.length; i++) if (LIB.items[i].id === curId) return LIB.items[i];
       return null;
     }
+    function chipStyle(on) {
+      return 'padding:6px 10px;font-size:11.5px;border:1px solid ' + (on ? '#548d12' : '#d8e0d8') +
+        ';border-radius:999px;background:' + (on ? '#76bc21' : '#fff') + ';color:' + (on ? '#fff' : '#33463a') +
+        ';cursor:pointer;font-family:inherit;margin:0 0 4px 4px';
+    }
+    function paintChips() {
+      chipWrap.textContent = '';
+      FIELDS.forEach(function (f) {
+        var w = el('div', { style: 'margin-bottom:6px' });
+        w.appendChild(el('label', { text: f[1], style: labStyle }));
+        var line = el('div', { style: 'display:flex;flex-wrap:wrap;gap:0' });
+        optionsFor(f[0]).forEach(function (v) {
+          var b = el('button', { type: 'button', 'data-f': f[0], 'data-v': v, text: v, style: chipStyle(sel[f[0]] === v) });
+          line.appendChild(b);
+        });
+        /* قيمة حرة */
+        var custom = el('button', { type: 'button', 'data-f': f[0], 'data-v': '__free', text: '+ تاني', style: chipStyle(sel[f[0]] === '__free') });
+        line.appendChild(custom);
+        if (sel[f[0]] === '__free') {
+          var inp = el('input', { 'data-free': f[0], placeholder: 'اكتب القيمة', value: sel['_' + f[0]] || '', style:
+            'width:100%;margin-top:4px;padding:7px;border:1px solid #d8e0d8;border-radius:8px;font-family:inherit;font-size:11.5px;box-sizing:border-box' });
+          w.appendChild(line);
+          w.appendChild(inp);
+        } else {
+          w.appendChild(line);
+        }
+        chipWrap.appendChild(w);
+      });
+    }
+    function valueOf(f) {
+      if (sel[f] === '__free') return (sel['_' + f] || '').trim();
+      return sel[f] || '';
+    }
+    function compose() {
+      var it = current();
+      var lines = [];
+      if (it) lines.push(nameOf(it));
+      FIELDS.forEach(function (f) {
+        var v = valueOf(f[0]);
+        if (!v) return;
+        if (f[0] === 'fin' && sel.color) v += ' — ' + sel.color;
+        lines.push(f[1] + ': ' + v);
+      });
+      if (sel.color && !valueOf('fin')) lines.push('الدهان: ' + sel.color);
+      if (sel.size) lines.push('المقاس: ' + sel.size);
+      out.value = lines.join('\n');
+    }
     function paintTypes() {
       typeSel.textContent = '';
       var lastSec = '';
@@ -1447,36 +1488,17 @@ window.RHYTHM_SPEC_LIB = {
       });
       if (curId) typeSel.value = curId;
     }
-    function compose() {
+    function seed() {
       var it = current();
-      var lines = [];
-      if (it) lines.push(nameOf(it));
+      if (!it || !it.attrs) return;
       FIELDS.forEach(function (f) {
-        var v = (attrSel[f[0]].value || '').trim();
-        if (v) lines.push(f[1] + ': ' + v);
+        var v = it.attrs[f[0]] || '';
+        if (f[0] === 'fin') v = paintOnly(v);
+        sel[f[0]] = (v && v !== 'غير محدد') ? v : '';
+        sel['_' + f[0]] = '';
       });
-      var sz = (sizeInp.value || '').trim();
-      if (sz) lines.push('المقاس: ' + sz);
-      out.value = lines.join('\n');
-    }
-    function paintTypeOnly(v) {
-      /* اللون/RAL بيتكتب بإيد المستخدم — بنقترح نوع الدهان بس */
-      if (!v || v === 'غير محدد') return '';
-      if (/RAL|PMS/i.test(v)) {
-        if (v.indexOf('دوكو') >= 0) return 'دوكو';
-        if (v.indexOf('بوليستر') >= 0) return 'بوليستر إلكتروستاتيك';
-        return '';
-      }
-      return v;
-    }
-    function seedFromType() {
-      var it = current();
-      if (!it) return;
-      FIELDS.forEach(function (f) {
-        var v = it.attrs ? it.attrs[f[0]] : '';
-        if (f[0] === 'fin') v = paintTypeOnly(v);
-        attrSel[f[0]].value = (v && v !== 'غير محدد') ? v : '';
-      });
+      sel.color = '';
+      paintChips();
       compose();
     }
     function clearLegacy() {
@@ -1487,7 +1509,7 @@ window.RHYTHM_SPEC_LIB = {
         if (lh) lh.style.display = 'none';
       }
     }
-    function autoInsert() {
+    function syncNotes() {
       var text = (out.value || '').trim();
       if (!text) return;
       var cur = notes.value || '';
@@ -1523,7 +1545,8 @@ window.RHYTHM_SPEC_LIB = {
     function addOriginal() {
       var it = current();
       if (!it) return;
-      var text = originalText(it);
+      var lines = lang === 'en' ? it.spec.en : it.spec.ar;
+      var text = lines.map(function (l) { return '• ' + l; }).join('\n');
       var cur = (notes.value || '').trim();
       if (cur.indexOf(text) >= 0) { state.textContent = 'التوصيف الأصلي موجود بالفعل'; return; }
       notes.value = cur ? (cur + '\n\n' + text) : text;
@@ -1536,38 +1559,40 @@ window.RHYTHM_SPEC_LIB = {
     typeSel.addEventListener('change', function () {
       curId = typeSel.value;
       state.textContent = '';
-      seedFromType();
-      autoInsert();
+      seed();
+      syncNotes();
     });
-    FIELDS.forEach(function (f) {
-      attrSel[f[0]].addEventListener('input', function () {
+    chipWrap.addEventListener('click', function (e) {
+      var b = e.target.closest('button[data-f]');
+      if (!b) return;
+      var f = b.getAttribute('data-f'), v = b.getAttribute('data-v');
+      if (v === '__free') {
+        sel[f] = '__free';
+        paintChips();
         compose();
-        if (!autoBlock) return;          // بنحدّث بس لو الملاحظات فيها نصنا
-        var cur = notes.value || '';
-        var prev = autoBlock;
-        if (cur.indexOf(prev) >= 0) {
-          notes.value = cur.replace(prev, out.value.trim());
-          autoBlock = out.value.trim();
-          state.textContent = 'اتحدث في الملاحظات ✓';
-          notes.dispatchEvent(new Event('input', { bubbles: true }));
-        }
-      });
+        var inp = chipWrap.querySelector('[data-free="' + f + '"]');
+        if (inp) inp.focus();
+        return;
+      }
+      sel[f] = (sel[f] === v) ? '' : v;
+      paintChips();
+      compose();
+      syncNotes();
     });
+    chipWrap.addEventListener('input', function (e) {
+      var f = e.target.getAttribute('data-free');
+      if (!f) return;
+      sel['_' + f] = e.target.value;
+      compose();
+      syncNotes();
+    });
+    colourInp.addEventListener('input', function () { sel.color = colourInp.value.trim(); compose(); syncNotes(); });
+    sizeInp.addEventListener('input', function () { sel.size = sizeInp.value.trim(); compose(); syncNotes(); });
     langBox.addEventListener('click', function (e) {
       var b = e.target.closest('button[data-l]');
       if (!b) return;
       lang = b.getAttribute('data-l');
       paintLang(); paintTypes(); compose();
-    });
-    sizeInp.addEventListener('input', function () {
-      compose();
-      if (!autoBlock) return;
-      var cur = notes.value || '';
-      if (cur.indexOf(autoBlock) >= 0) {
-        notes.value = cur.replace(autoBlock, out.value.trim());
-        autoBlock = out.value.trim();
-        notes.dispatchEvent(new Event('input', { bubbles: true }));
-      }
     });
     addBtn.addEventListener('click', add);
     origBtn.addEventListener('click', addOriginal);
@@ -1576,7 +1601,7 @@ window.RHYTHM_SPEC_LIB = {
     paintTypes();
     curId = LIB.items[0].id;
     typeSel.value = curId;
-    seedFromType();
+    seed();
 
     var modal = document.getElementById('signModal');
     if (modal) new MutationObserver(function () {
@@ -1584,7 +1609,7 @@ window.RHYTHM_SPEC_LIB = {
       autoBlock = null;
       state.textContent = '';
       paintTypes();
-      seedFromType();
+      seed();
     }).observe(modal, { attributes: true, attributeFilter: ['class'] });
 
     form.dataset.libReady = '1';
