@@ -31,9 +31,9 @@ def main():
     assert "subscriptionIsActive(db,invitationHotel.organization_id)" in source
 
     # All operational lists expose bounded page size and total-count metadata.
-    for key in ("assets", "tasks", "requests", "warranties", "records", "invitations"):
+    for key in ("assets", "tasks", "requests", "warranties", "records", "invitations", "members"):
         assert f"{key}:rows.results||[]" in source or f"{key}:rows.results || []" in source
-    assert source.count("pagination:{page,pageSize,total,totalPages:Math.ceil(total/pageSize)}") >= 6
+    assert source.count("pagination:{page,pageSize,total,totalPages:Math.ceil(total/pageSize)}") >= 7
 
     # CORS no longer reflects arbitrary origins; only configured exact origins pass.
     assert "env.CORS_ORIGINS" in source
