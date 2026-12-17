@@ -46,6 +46,7 @@ def main():
     assert "env.SAAS_BILLING_ADMIN_TOKEN" in source
     assert "x-rhythm-billing-token" in source
     assert "billing_provider_required" in source
+    assert "current.plan_id === target.id" in source
     # Pending invitation seats are included in downgrade usage without double-counting existing org users.
     assert "COUNT(DISTINCT lower(i.email))" in source
     assert "pendingUsage" in source
