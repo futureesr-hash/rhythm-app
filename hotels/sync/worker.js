@@ -31,6 +31,43 @@ const bad = (error, status = 400, extra = {}) => json({ ok: false, error, ...ext
 const enc = new TextEncoder();
 const hex = (buf) => [...new Uint8Array(buf)].map((b) => b.toString(16).padStart(2, '0')).join('');
 const randHex = (n) => hex(crypto.getRandomValues(new Uint8Array(n)));
+const SAAS_PASSWORD_ITER = 210000;
+const SAAS_SESSION_DAYS = 14;
+const sha256Hex = async (value) => hex(await crypto.subtle.digest('SHA-256', enc.encode(String(value))));
+async function passwordHash(password, saltHex) {
+  const salt = new Uint8Array(saltHex.match(/.{2}/g).map((h) => parseInt(h, 16)));
+  const key = await crypto.subtle.importKey('raw', enc.encode(password), 'PBKDF2', false, ['deriveBits']);
+  const bits = await crypto.subtle.deriveBits({ name: 'PBKDF2', hash: 'SHA-256', salt, iterations: SAAS_PASSWORD_ITER }, key, 256);
+  return hex(bits);
+}
+function safeEqual(a, b) {
+  if (typeof a !== 'string' || typeof b !== 'string' || a.length !== b.length) return false;
+  let diff = 0;
+  for (let i = 0; i < a.length; i++) diff |= a.charCodeAt(i) ^ b.charCodeAt(i);
+  return diff === 0;
+}
+function cleanEmail(value) {
+  const email = String(value || '').trim().toLowerCase();
+  return email.length <= 190 && /^[^\\s@]+@[^\\s@]+\\.[^\\s@]+$/.test(email) ? email : null;
+}
+function cleanText(value, max = 100) {
+  return String(value || '').trim().replace(/[<>]/g, '').slice(0, max);
+}
+async function saasAuth(req, db) {
+  const h = req.headers.get('authorization') || '';
+  const token = h.startsWith('Bearer ') ? h.slice(7).trim() : '';
+  if (!token || token.length > 200) return { err: bad('unauthorized', 401) };
+  const hash = await sha256Hex(token);
+  const row = await db.prepare(
+    'SELECT s.id AS session_id,s.user_id,u.email,u.display_name,u.status AS user_status ' +
+    'FROM saas_sessions s JOIN saas_users u ON u.id=s.user_id ' +
+    'WHERE s.token_hash=? AND s.revoked_at IS NULL AND s.expires_at>?'
+  ).bind(hash, Date.now()).first();
+  if (!row || row.user_status !== 'active') return { err: bad('unauthorized', 401) };
+  await db.prepare('UPDATE saas_sessions SET last_seen_at=? WHERE id=?').bind(Date.now(), row.session_id).run();
+  return { user: row };
+}
+
 
 async function pinHash(pin, saltHex) {
   const salt = new Uint8Array(saltHex.match(/.{2}/g).map((h) => parseInt(h, 16)));
@@ -75,6 +112,102 @@ export default {
     const db = env.DB;
     try {
       if (path === '/' || path === '/api/health') return json({ ok: true, service: 'rhythm-sync', time: Date.now() });
+
+
+      /* ---------- SaaS: التسجيل ---------- */
+      if (path === '/api/saas/register' && req.method === 'POST') {
+        const b = await req.json().catch(() => null);
+        if (!b) return bad('bad_body');
+        const email = cleanEmail(b.email);
+        const password = String(b.password || '');
+        const displayName = cleanText(b.displayName, 100);
+        const organizationName = cleanText(b.organizationName, 120);
+        const hotelName = cleanText(b.hotelName || organizationName, 120);
+        if (!email || !displayName || !organizationName || !hotelName) return bad('required_fields_missing');
+        if (password.length < 10 || password.length > 200) return bad('password_10_to_200_chars');
+        const exists = await db.prepare('SELECT id FROM saas_users WHERE email=?').bind(email).first();
+        if (exists) return bad('email_already_registered', 409);
+        const now = Date.now();
+        const userId = crypto.randomUUID();
+        const orgId = crypto.randomUUID();
+        const hotelId = crypto.randomUUID();
+        const membershipId = crypto.randomUUID();
+        const subscriptionId = crypto.randomUUID();
+        const salt = randHex(16);
+        const hash = await passwordHash(password, salt);
+        const slugBase = organizationName.toLowerCase().normalize('NFKD').replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '').slice(0, 36) || 'organization';
+        const slug = slugBase + '-' + randHex(4);
+        const periodEnd = now + 14 * 86400000;
+        const statements = [
+          db.prepare('INSERT INTO saas_users(id,email,display_name,password_salt,password_hash,status,created_at,updated_at) VALUES(?,?,?,?,?,?,?,?)')
+            .bind(userId,email,displayName,salt,hash,'active',now,now),
+          db.prepare('INSERT INTO saas_organizations(id,name,slug,status,created_at,updated_at) VALUES(?,?,?,?,?,?)')
+            .bind(orgId,organizationName,slug,'active',now,now),
+          db.prepare('INSERT INTO saas_hotels(id,organization_id,name,status,created_at,updated_at) VALUES(?,?,?,?,?,?)')
+            .bind(hotelId,orgId,hotelName,'active',now,now),
+          db.prepare('INSERT INTO saas_memberships(id,user_id,hotel_id,role,status,created_at) VALUES(?,?,?,?,?,?)')
+            .bind(membershipId,userId,hotelId,'hotel_admin','active',now),
+          db.prepare('INSERT INTO saas_subscriptions(id,organization_id,plan_id,status,starts_at,current_period_start,current_period_end,created_at,updated_at) VALUES(?,?,?,?,?,?,?,?,?)')
+            .bind(subscriptionId,orgId,'plan_starter','trialing',now,now,periodEnd,now,now)
+        ];
+        await db.batch(statements);
+        const token = randHex(32);
+        await db.prepare('INSERT INTO saas_sessions(id,user_id,token_hash,expires_at,created_at,last_seen_at) VALUES(?,?,?,?,?,?)')
+          .bind(crypto.randomUUID(),userId,await sha256Hex(token),now+SAAS_SESSION_DAYS*86400000,now,now).run();
+        return json({ok:true,token,expiresAt:now+SAAS_SESSION_DAYS*86400000,user:{id:userId,email,displayName},organization:{id:orgId,name:organizationName},hotel:{id:hotelId,name:hotelName,role:'hotel_admin'},subscription:{plan:'starter',status:'trialing',trialEndsAt:periodEnd}});
+      }
+
+      /* ---------- SaaS: تسجيل الدخول ---------- */
+      if (path === '/api/saas/login' && req.method === 'POST') {
+        const b = await req.json().catch(() => null);
+        const email = cleanEmail(b?.email);
+        const password = String(b?.password || '');
+        if (!email || !password || password.length > 200) return bad('invalid_credentials', 401);
+        const now = Date.now();
+        const attempts = await db.prepare('SELECT COUNT(*) AS n FROM saas_auth_attempts WHERE email=? AND attempted_at>?')
+          .bind(email,now-15*60000).first();
+        if (Number(attempts?.n || 0) >= 8) return bad('too_many_attempts',429);
+        const user = await db.prepare('SELECT * FROM saas_users WHERE email=?').bind(email).first();
+        if (!user || user.status !== 'active') {
+          await db.prepare('INSERT INTO saas_auth_attempts(email,attempted_at) VALUES(?,?)').bind(email,now).run();
+          return bad('invalid_credentials',401);
+        }
+        const candidate = await passwordHash(password,user.password_salt);
+        if (!safeEqual(candidate,user.password_hash)) {
+          await db.prepare('INSERT INTO saas_auth_attempts(email,attempted_at) VALUES(?,?)').bind(email,now).run();
+          return bad('invalid_credentials',401);
+        }
+        await db.prepare('DELETE FROM saas_auth_attempts WHERE email=?').bind(email).run();
+        const token = randHex(32);
+        const expiresAt = now+SAAS_SESSION_DAYS*86400000;
+        await db.batch([
+          db.prepare('INSERT INTO saas_sessions(id,user_id,token_hash,expires_at,created_at,last_seen_at) VALUES(?,?,?,?,?,?)')
+            .bind(crypto.randomUUID(),user.id,await sha256Hex(token),expiresAt,now,now),
+          db.prepare('UPDATE saas_users SET last_login_at=?,updated_at=? WHERE id=?').bind(now,now,user.id)
+        ]);
+        return json({ok:true,token,expiresAt,user:{id:user.id,email:user.email,displayName:user.display_name}});
+      }
+
+      /* ---------- SaaS: بيانات المستخدم والفنادق المصرح بها ---------- */
+      if (path === '/api/saas/me' && req.method === 'GET') {
+        const a = await saasAuth(req,db);
+        if (a.err) return a.err;
+        const memberships = await db.prepare(
+          'SELECT h.id AS hotel_id,h.name AS hotel_name,h.organization_id,o.name AS organization_name,m.role ' +
+          'FROM saas_memberships m JOIN saas_hotels h ON h.id=m.hotel_id ' +
+          'JOIN saas_organizations o ON o.id=h.organization_id ' +
+          'WHERE m.user_id=? AND m.status=? AND h.status=? AND o.status=? ORDER BY h.name'
+        ).bind(a.user.user_id,'active','active','active').all();
+        return json({ok:true,user:{id:a.user.user_id,email:a.user.email,displayName:a.user.display_name},hotels:memberships.results||[]});
+      }
+
+      /* ---------- SaaS: إنهاء الجلسة ---------- */
+      if (path === '/api/saas/logout' && req.method === 'POST') {
+        const a = await saasAuth(req,db);
+        if (a.err) return a.err;
+        await db.prepare('UPDATE saas_sessions SET revoked_at=? WHERE id=?').bind(Date.now(),a.user.session_id).run();
+        return json({ok:true});
+      }
 
       /* ---------- إنشاء غرفة ---------- */
       if (path === '/api/room' && req.method === 'POST') {
