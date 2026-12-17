@@ -44,13 +44,14 @@ def main():
     assert "user_limit_grace_expired" in source
 
     # Server-side search is applied to both page rows and total counts.
-    search_routes = {
-        "assets": ("saas_assets WHERE "+"' WHERE '+where"),
-    }
     for route in ("assets", "tasks", "purchase-requests", "warranties", "maintenance", "members", "invitations"):
-        assert "url.searchParams.get('q')" in source[source.find("/api/saas/" + route):], route
-    assert source.count("const offset=(page-1)*pageSize, q=cleanText(url.searchParams.get('q'),100)") >= 7
-    assert source.count("WHERE '+where") >= 14
+        start = source.find("if (path === '/api/saas/" + route + "'")
+        assert start >= 0, route
+        next_section = source.find("/* ---------- SaaS:", start + 1)
+        block = source[start:next_section if next_section >= 0 else len(source)]
+        assert "url.searchParams.get('q')" in block, route
+        assert "SELECT COUNT(*) AS n" in block, route
+        assert block.count("WHERE '+where") >= 2, route
 
     # CORS no longer reflects arbitrary origins; only configured exact origins pass.
     assert "env.CORS_ORIGINS" in source
