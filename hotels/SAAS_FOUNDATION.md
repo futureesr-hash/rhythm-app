@@ -49,3 +49,30 @@ The repository's existing account and operations tables (including users, hotel 
 6. Platform admin, billing integration, audit review and end-to-end tests.
 
 No production database migration or deployment is performed by this source change.
+
+## Implemented API foundation in this branch
+
+The Worker now contains the following first-pass routes:
+
+- `POST /api/saas/register`: creates an organization, its first hotel, a hotel-admin membership, a 14-day trial subscription and a session.
+- `POST /api/saas/login`: verifies credentials and issues an opaque bearer session.
+- `GET /api/saas/me`: returns the signed-in user and only hotels reached through active memberships.
+- `POST /api/saas/logout`: revokes the current session.
+- `GET/POST /api/saas/tasks`: lists and creates tasks after checking hotel membership and role.
+- `GET/POST /api/saas/purchase-requests`: lists and creates purchase requests and their line items for an authorized hotel.
+- `GET/POST /api/saas/maintenance`: lists and creates maintenance records for an authorized hotel.
+
+A first mobile-friendly Arabic customer portal is available at `hotels/saas/`. It currently supports registration/login and basic task, purchase-request and maintenance entry. It asks the operator to configure the deployed Worker URL.
+
+## Security and release status
+
+This is an implementation foundation, not a production-ready authentication or billing release. Before public customer onboarding:
+- add email verification, password reset and account recovery;
+- add subscription entitlement checks to hotel/user/asset creation and every paid feature;
+- add server-side workflows for invitations, role changes, task status/assignment, purchasing approvals and maintenance closure;
+- add audit coverage for all mutations, stronger abuse controls and security headers;
+- review CORS origins and deploy the portal and Worker on the intended production origins;
+- test tenant isolation, invalid/expired/revoked sessions, concurrent requests and D1 migrations in staging;
+- verify the migration against a backup and a staging copy of the actual D1 database.
+
+The initial plan prices are placeholders (zero) and no payment gateway is connected. The 14-day trial is a technical default only; commercial pricing and payment collection are not active.
