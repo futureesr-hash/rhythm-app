@@ -15,18 +15,21 @@ const JOIN_FAIL_WINDOW = 3600e3;
 const JOIN_FAIL_MAX = 25;
 
 const CORS = {
-  'access-control-allow-origin': '*',
-  'access-control-allow-methods': 'GET,POST,OPTIONS',
+  'access-control-allow-methods': 'GET,POST,OPTIONS,DELETE',
   'access-control-allow-headers': 'content-type,authorization',
   'access-control-max-age': '86400',
 };
-
-const json = (body, status = 200) =>
+function corsHeaders(req, env) {
+  const origin = req.headers.get('Origin');
+  const allowed = String(env.CORS_ORIGINS || '').split(',').map(x => x.trim()).filter(Boolean);
+  if (origin && allowed.includes(origin)) return { ...CORS, 'access-control-allow-origin': origin, 'vary': 'Origin' };
+  return { 'vary': 'Origin' };
+}
+const jsonResponse = (body, status = 200, headers = {}) =>
   new Response(JSON.stringify(body), {
     status,
-    headers: { 'content-type': 'application/json; charset=utf-8', 'cache-control': 'no-store', ...CORS },
+    headers: { 'content-type': 'application/json; charset=utf-8', 'cache-control': 'no-store', ...headers },
   });
-const bad = (error, status = 400, extra = {}) => json({ ok: false, error, ...extra }, status);
 
 const enc = new TextEncoder();
 const hex = (buf) => [...new Uint8Array(buf)].map((b) => b.toString(16).padStart(2, '0')).join('');
@@ -125,7 +128,10 @@ export default {
   async fetch(req, env) {
     const url = new URL(req.url);
     const path = url.pathname.replace(/\/+$/, '') || '/';
-    if (req.method === 'OPTIONS') return new Response(null, { status: 204, headers: CORS });
+    const responseHeaders = corsHeaders(req, env);
+    const json = (body, status = 200) => jsonResponse(body, status, responseHeaders);
+    const bad = (error, status = 400, extra = {}) => json({ ok: false, error, ...extra }, status);
+    if (req.method === 'OPTIONS') return new Response(null, { status: 204, headers: responseHeaders });
     const db = env.DB;
     try {
       if (path === '/' || path === '/api/health') return json({ ok: true, service: 'rhythm-sync', time: Date.now() });
@@ -630,7 +636,7 @@ export default {
           db.prepare('DELETE FROM saas_invitations WHERE id=? AND hotel_id=? AND accepted_at IS NULL').bind(invitationId,hotelId),
           db.prepare(
             'INSERT INTO saas_audit_events(id,organization_id,hotel_id,actor_user_id,action,entity_type,entity_id,metadata_json,created_at) VALUES(?,?,?,?,?,?,?,?,?)'
-          ).bind(crypto.randomUUID(),access.organization_id,hotelId,a.user.user_id,'invitation.cancelled','invitation',invitationId,JSON.stringify({email:invitation.email}),now)
+          ).bind(crypto.randomUUID(),access.organization_id,hotelId,a.user.user_id,'invitation.cancelled','invitation',invitationId,JSON.stringify({}),now)
         ]);
         return json({ok:true,cancelled:true});
       }
@@ -830,7 +836,7 @@ export default {
 
       return bad('not_found', 404);
     } catch (e) {
-      return json({ ok: false, error: 'server_error', detail: String(e && e.message || e).slice(0, 200) }, 500);
+      return json({ ok: false, error: 'server_error' }, 500);
     }
   },
 };
