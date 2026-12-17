@@ -335,6 +335,7 @@ export default {
           'JOIN saas_subscription_plans p ON p.id=s.plan_id WHERE s.organization_id=? ORDER BY s.created_at DESC LIMIT 1'
         ).bind(organizationId).first();
         if (!current) return bad('subscription_not_found',404);
+        if (current.plan_id === target.id) return json({ok:true,planCode,unchanged:true});
         const now = Date.now(), graceEnd = now + 30*86400000;
         const hotelUsage = await db.prepare('SELECT COUNT(*) AS n FROM saas_hotels WHERE organization_id=? AND status=?').bind(organizationId,'active').first();
         const userUsage = await db.prepare(
