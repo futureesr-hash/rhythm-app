@@ -211,6 +211,57 @@ export default {
         return json({ok:true,token,expiresAt,user:{id:user.id,email:user.email,displayName:user.display_name}});
       }
 
+      /* ---------- SaaS: إنشاء وإدارة فنادق المؤسسة ---------- */
+      if (path === '/api/saas/hotels' && (req.method === 'GET' || req.method === 'POST')) {
+        const a = await saasAuth(req,db);
+        if (a.err) return a.err;
+        if (req.method === 'GET') {
+          const rows = await db.prepare(
+            'SELECT h.id AS hotel_id,h.name AS hotel_name,h.organization_id,o.name AS organization_name,m.role ' +
+            'FROM saas_memberships m JOIN saas_hotels h ON h.id=m.hotel_id ' +
+            'JOIN saas_organizations o ON o.id=h.organization_id ' +
+            'WHERE m.user_id=? AND m.status=? AND h.status=? AND o.status=? ORDER BY h.name'
+          ).bind(a.user.user_id,'active','active','active').all();
+          return json({ok:true,hotels:rows.results||[]});
+        }
+        const b = await req.json().catch(() => null);
+        const name = cleanText(b?.name,120);
+        const organizationId = String(b?.organizationId || '');
+        if (!name || !organizationId) return bad('hotel_name_and_organization_required');
+        const owner = await db.prepare(
+          'SELECT m.role,h.organization_id FROM saas_memberships m JOIN saas_hotels h ON h.id=m.hotel_id ' +
+          'WHERE m.user_id=? AND h.organization_id=? AND m.status=? AND h.status=?'
+        ).bind(a.user.user_id,organizationId,'active','active').first();
+        if (!owner || owner.role !== 'hotel_admin') return bad('organization_admin_required',403);
+        const sub = await db.prepare(
+          'SELECT p.hotel_limit,s.status,s.current_period_end FROM saas_subscriptions s ' +
+          'JOIN saas_subscription_plans p ON p.id=s.plan_id WHERE s.organization_id=? ' +
+          'ORDER BY s.created_at DESC LIMIT 1'
+        ).bind(organizationId).first();
+        if (!sub || !['trialing','active'].includes(sub.status) || Number(sub.current_period_end) <= Date.now()) {
+          return bad('subscription_inactive',402);
+        }
+        const hotelId = crypto.randomUUID(), membershipId = crypto.randomUUID(), now = Date.now();
+        const results = await db.batch([
+          db.prepare(
+            'INSERT INTO saas_hotels(id,organization_id,name,status,created_at,updated_at) ' +
+            'SELECT ?,?,?,?, ?, ? WHERE ' +
+            '(SELECT COUNT(*) FROM saas_hotels WHERE organization_id=? AND status=?) < ?'
+          ).bind(hotelId,organizationId,name,'active',now,now,organizationId,'active',Number(sub.hotel_limit)),
+          db.prepare(
+            'INSERT INTO saas_memberships(id,user_id,hotel_id,role,status,created_at) ' +
+            'SELECT ?,?,?,?, ?, ? WHERE EXISTS (SELECT 1 FROM saas_hotels WHERE id=? AND organization_id=?)'
+          ).bind(membershipId,a.user.user_id,hotelId,'hotel_admin','active',now,hotelId,organizationId)
+        ]);
+        const created = Number(results?.[0]?.meta?.changes || 0) > 0;
+        if (!created) return bad('plan_hotel_limit_reached',403,{hotelLimit:Number(sub.hotel_limit)});
+        await db.prepare(
+          'INSERT INTO saas_audit_events(id,organization_id,hotel_id,actor_user_id,action,entity_type,entity_id,metadata_json,created_at) ' +
+          'VALUES(?,?,?,?,?,?,?,?,?)'
+        ).bind(crypto.randomUUID(),organizationId,hotelId,a.user.user_id,'hotel.created','hotel',hotelId,JSON.stringify({name}),now).run();
+        return json({ok:true,hotel:{id:hotelId,name,organizationId,role:'hotel_admin'},hotelLimit:Number(sub.hotel_limit)},201);
+      }
+
       /* ---------- SaaS: بيانات المستخدم والفنادق المصرح بها ---------- */
       if (path === '/api/saas/me' && req.method === 'GET') {
         const a = await saasAuth(req,db);
