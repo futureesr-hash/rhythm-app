@@ -109,3 +109,10 @@ CREATE TABLE IF NOT EXISTS saas_maintenance (
   updated_at INTEGER NOT NULL
 );
 CREATE INDEX IF NOT EXISTS saas_maintenance_hotel_status ON saas_maintenance(hotel_id,status);
+
+INSERT OR IGNORE INTO saas_subscription_plans
+(id,code,name,description,billing_period,price_minor,currency,hotel_limit,user_limit,asset_limit,features_json,is_active,created_at,updated_at)
+VALUES
+('plan_starter','starter','Starter','باقة بداية لفندق واحد','monthly',0,'EGP',1,5,500,'{"inventory":true,"tasks":true,"maintenance":true,"warranties":true,"reports":true}',1,0,0),
+('plan_pro','pro','Professional','باقة تشغيل احترافية للفنادق','monthly',0,'EGP',3,25,5000,'{"inventory":true,"tasks":true,"maintenance":true,"warranties":true,"reports":true,"purchasing":true,"advanced_reports":true}',1,0,0),
+('plan_enterprise','enterprise','Enterprise','باقة مجموعات الفنادق','yearly',0,'EGP',50,500,100000,'{"inventory":true,"tasks":true,"maintenance":true,"warranties":true,"reports":true,"purchasing":true,"advanced_reports":true,"multi_property":true,"priority_support":true}',1,0,0);
