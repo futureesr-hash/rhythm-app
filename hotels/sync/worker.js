@@ -524,12 +524,17 @@ export default {
         if (!access) return bad('hotel_access_denied',403);
         if (req.method !== 'GET' && !(await subscriptionIsActive(db,access.organization_id))) return bad('subscription_inactive',402);
         if (req.method === 'GET') {
+          const page=Math.max(1,Number.parseInt(url.searchParams.get('page')||'1',10)||1);
+          const pageSize=Math.min(100,Math.max(1,Number.parseInt(url.searchParams.get('pageSize')||'50',10)||50));
+          const offset=(page-1)*pageSize;
+          const totalRow=await db.prepare('SELECT COUNT(*) AS n FROM saas_memberships WHERE hotel_id=?').bind(hotelId).first();
           const rows = await db.prepare(
             'SELECT m.id AS membership_id,m.user_id,m.role,m.status,m.created_at,u.email,u.display_name ' +
             'FROM saas_memberships m JOIN saas_users u ON u.id=m.user_id ' +
-            'WHERE m.hotel_id=? ORDER BY CASE m.role WHEN \'hotel_admin\' THEN 0 WHEN \'manager\' THEN 1 ELSE 2 END,u.display_name'
-          ).bind(hotelId).all();
-          return json({ok:true,members:rows.results||[]});
+            'WHERE m.hotel_id=? ORDER BY CASE m.role WHEN \'hotel_admin\' THEN 0 WHEN \'manager\' THEN 1 ELSE 2 END,u.display_name LIMIT ? OFFSET ?'
+          ).bind(hotelId,pageSize,offset).all();
+          const total=Number(totalRow?.n||0);
+          return json({ok:true,members:rows.results||[],pagination:{page,pageSize,total,totalPages:Math.ceil(total/pageSize)}});
         }
         if (access.role !== 'hotel_admin') return bad('role_forbidden',403);
         const membershipId = String(b?.membershipId || '');
