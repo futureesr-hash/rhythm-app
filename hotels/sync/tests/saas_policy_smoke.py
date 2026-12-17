@@ -35,7 +35,24 @@ def main():
         assert f"{key}:rows.results||[]" in source or f"{key}:rows.results || []" in source
     assert source.count("pagination:{page,pageSize,total,totalPages:Math.ceil(total/pageSize)}") >= 7
 
-    # Downgrade grace is recorded and enforced for excess hotels and users.\n    assert "CREATE TABLE IF NOT EXISTS saas_limit_graces" in (WORKER.parent / "migrations" / "0004_plan_downgrade_grace.sql").read_text(encoding="utf-8")\n    assert "organizationWriteEntitlement" in source\n    assert "30*86400000" in source\n    assert "subscription/change-plan" in source\n    assert "hotel_limit_grace_expired" in source\n    assert "user_limit_grace_expired" in source\n\n    # CORS no longer reflects arbitrary origins; only configured exact origins pass.
+    # Downgrade grace is recorded and enforced for excess hotels and users.
+    assert "CREATE TABLE IF NOT EXISTS saas_limit_graces" in (WORKER.parent / "migrations" / "0004_plan_downgrade_grace.sql").read_text(encoding="utf-8")
+    assert "organizationWriteEntitlement" in source
+    assert "30*86400000" in source
+    assert "subscription/change-plan" in source
+    assert "hotel_limit_grace_expired" in source
+    assert "user_limit_grace_expired" in source
+
+    # Server-side search is applied to both page rows and total counts.
+    search_routes = {
+        "assets": ("saas_assets WHERE "+"' WHERE '+where"),
+    }
+    for route in ("assets", "tasks", "purchase-requests", "warranties", "maintenance", "members", "invitations"):
+        assert "url.searchParams.get('q')" in source[source.find("/api/saas/" + route):], route
+    assert source.count("const offset=(page-1)*pageSize, q=cleanText(url.searchParams.get('q'),100)") >= 7
+    assert source.count("WHERE '+where") >= 14
+
+    # CORS no longer reflects arbitrary origins; only configured exact origins pass.
     assert "env.CORS_ORIGINS" in source
     assert "'access-control-allow-origin': origin" in source
     assert "'access-control-allow-origin': '*'" not in source
