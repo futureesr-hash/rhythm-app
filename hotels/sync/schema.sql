@@ -118,6 +118,22 @@ CREATE TABLE IF NOT EXISTS saas_audit_events (
 CREATE INDEX IF NOT EXISTS saas_audit_org_created
   ON saas_audit_events(organization_id, created_at);
 
+CREATE TABLE IF NOT EXISTS saas_assets (
+  id TEXT PRIMARY KEY,
+  hotel_id TEXT NOT NULL,
+  asset_code TEXT NOT NULL,
+  name TEXT NOT NULL,
+  category TEXT,
+  location TEXT,
+  status TEXT NOT NULL DEFAULT 'active' CHECK (status IN ('active','damaged','under_maintenance','retired')),
+  notes TEXT,
+  created_by TEXT NOT NULL,
+  created_at INTEGER NOT NULL,
+  updated_at INTEGER NOT NULL,
+  UNIQUE(hotel_id, asset_code)
+);
+CREATE INDEX IF NOT EXISTS saas_assets_hotel_status ON saas_assets(hotel_id,status);
+
 -- Identity and tenant boundary for the SaaS API.
 CREATE TABLE IF NOT EXISTS saas_users (
   id TEXT PRIMARY KEY,
