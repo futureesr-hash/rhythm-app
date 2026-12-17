@@ -1,0 +1,104 @@
+# RHYTHM Hotels SaaS — Staging deployment runbook
+
+This runbook is for a **new, isolated Cloudflare D1 database only**. It must never be pointed at the existing `rhythm-hotels-sync` production database.
+
+## Current deployment boundary
+
+- Existing production D1 database name: `rhythm-hotels-sync`.
+- Existing production database ID is already stored in `wrangler.toml`.
+- Do not edit `wrangler.toml`, run migrations against it, or deploy the production Worker as part of staging setup.
+- The SaaS API has not been verified against a live D1 database. A passing migration smoke test is not an API or production-readiness test.
+- The current Worker CORS policy is permissive (`Access-Control-Allow-Origin: *`). Use synthetic test data only. Do not invite real hotel users or place real customer information in staging until an origin allowlist is implemented and verified.
+
+## 1. Create the isolated database
+
+In Cloudflare Dashboard, open **Workers & Pages → D1 SQL Database → Create database** and create:
+
+```text
+rhythm-hotels-staging
+```
+
+Copy its **Database ID**. Confirm the database name and ID belong to the newly created staging database, not the existing production database.
+
+## 2. Add a staging-only Wrangler configuration
+
+Create `hotels/sync/wrangler.staging.toml` locally (do not replace `wrangler.toml`) with:
+
+```toml
+name = "rhythm-hotels-sync-staging"
+main = "worker.js"
+compatibility_date = "2025-01-01"
+
+[[d1_databases]]
+binding = "DB"
+database_name = "rhythm-hotels-staging"
+database_id = "REPLACE_WITH_THE_NEW_STAGING_DATABASE_ID"
+```
+
+Replace the placeholder with the ID copied from the staging database. Never commit a real production database ID into this file. Keep local environment-specific configuration out of source control unless the team explicitly decides otherwise.
+
+## 3. Back up and verify the target before migrations
+
+From `hotels/sync`, inspect the staging configuration and database identity before executing any write command.
+
+Example commands:
+
+```bash
+npx wrangler d1 info rhythm-hotels-staging --config wrangler.staging.toml
+npx wrangler d1 export rhythm-hotels-staging --remote --output=staging-before-migrations.sql --config wrangler.staging.toml
+```
+
+Stop if the reported database name or ID is not the newly created staging database. Keep the export in a secure location and do not commit it.
+
+## 4. Apply migrations to staging only
+
+```bash
+npx wrangler d1 migrations apply rhythm-hotels-staging --remote --config wrangler.staging.toml
+```
+
+Then inspect the tables and plan seed records:
+
+```bash
+npx wrangler d1 execute rhythm-hotels-staging --remote --config wrangler.staging.toml --command "SELECT name FROM sqlite_master WHERE type='table' AND name LIKE 'saas_%' ORDER BY name;"
+npx wrangler d1 execute rhythm-hotels-staging --remote --config wrangler.staging.toml --command "SELECT code, hotel_limit, user_limit, asset_limit FROM saas_subscription_plans ORDER BY code;"
+```
+
+Expected plan codes: `starter`, `pro`, and `enterprise`. Do not proceed if a migration fails or unexpected pre-existing data appears.
+
+## 5. Deploy a staging Worker
+
+Only after verifying the staging database identity and successful migrations:
+
+```bash
+npx wrangler deploy --config wrangler.staging.toml
+```
+
+The deployed Worker name must be `rhythm-hotels-sync-staging`. Do not use `wrangler.toml` for this command.
+
+## 6. Staging smoke tests
+
+Use synthetic records and a dedicated test email address. Verify:
+
+1. `GET /api/health` responds.
+2. Registration creates one organization, one hotel, one hotel-admin membership, a trial subscription and a session.
+3. Login works; invalid credentials are rejected; logout revokes the session.
+4. A user cannot read or mutate another hotel's assets, tasks, purchase requests, maintenance, warranties or members by changing `hotelId`.
+5. Invitations are single-use, expire, and can only be accepted by a matching signed-in email.
+6. A user from another hotel cannot be assigned to a task or maintenance record.
+7. Purchase approval transitions follow the allowed state sequence.
+8. Expired subscriptions and plan asset limits are enforced.
+9. The three migrations can be applied to an empty staging database and the smoke test workflow remains green.
+
+Do not treat the GitHub migration smoke test as a substitute for these live API tests.
+
+## 7. Release blockers before real customer data
+
+- Replace wildcard CORS with an explicit allowlist for the intended portal origins.
+- Add email verification and password recovery.
+- Complete plan enforcement for hotel/user limits and feature entitlements.
+- Add comprehensive audit-event writes for every sensitive mutation.
+- Run browser/mobile end-to-end tests and tenant-isolation tests.
+- Confirm backup and recovery procedures.
+- Review the Worker and D1 security configuration before production approval.
+
+Production deployment, production migrations, and PR merge require a separate explicit approval.
