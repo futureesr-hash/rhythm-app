@@ -225,11 +225,12 @@ bindSearch('warrantySearch','warranties',loadAssets);
 function bindAssetLookup(inputId,listId,hiddenId){
  const input=$(inputId),list=$(listId),hidden=$(hiddenId),matches=new Map();let request=0;
  input.addEventListener('input',async()=>{
-  hidden.value='';const q=input.value.trim(),ticket=++request;matches.clear();list.innerHTML='';
-  if(q.length<2)return;
+  hidden.value='';const q=input.value.trim(),ticket=++request;
+  if(q.length<2){matches.clear();list.innerHTML='';return}
   try{
    const d=await call('/api/saas/assets?hotelId='+encodeURIComponent(hotelId)+'&page=1&pageSize=100&q='+encodeURIComponent(q));
    if(ticket!==request)return;
+   matches.clear();list.innerHTML='';
    (d.assets||[]).forEach(a=>{const label=a.asset_code+' — '+a.name+(a.location?' · '+a.location:'');matches.set(label,a.id);const option=document.createElement('option');option.value=label;list.appendChild(option)});
   }catch(err){message('globalMsg',err.message,true)}
  });
