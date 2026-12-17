@@ -25,20 +25,19 @@ Platform administration is separate from hotel membership and must be enforced s
 ## Database foundation
 
 The additive migration `sync/migrations/0001_saas_foundation.sql` introduces:
-- organizations, hotel accounts, users and hotel memberships;
-- plan catalog, subscriptions and invitations;
-- hotel tasks, purchase requests and request items;
-- asset maintenance, warranties and audit events.
+- namespaced organization, plan, subscription and invitation records;
+- asset warranty records and an audit-event log.
 
-The existing `rooms`, `devices`, `items` and `seqs` tables are retained for compatibility with the current device-sync workflow.
+The repository's existing account and operations tables (including users, hotel accounts, memberships, subscriptions, tasks, purchase requests and maintenance) are not redefined here. Their live D1 schemas must be inspected and reconciled before adding indexes, constraints or API logic. The existing `rooms`, `devices`, `items` and `seqs` sync tables are retained.
 
 ## Deployment safety
 
 1. Back up the current D1 database before applying any migration.
-2. Apply the migration to a non-production D1 database first.
-3. Verify table creation and foreign-key relationships.
-4. Do not expose registration, login, invitations, subscription changes or hotel data APIs until server-side authentication, authorization, tenant scoping, validation and rate limiting are implemented and tested.
-5. Existing survey data must be migrated into a hotel tenant through an explicit, reviewed import; do not silently attach room data to a customer account.
+2. Inspect the current D1 schema first; this repository already has account and operations tables in use.
+3. Apply the namespaced migration to a non-production D1 database first.
+4. Verify table creation and confirm no existing customer data or tables were changed.
+5. Do not expose registration, login, invitations, subscription changes or hotel data APIs until server-side authentication, authorization, tenant scoping, validation and rate limiting are implemented and tested.
+6. Existing survey data must be mapped to the correct hotel through an explicit, reviewed import; do not silently attach room data to a customer account.
 
 ## Implementation sequence
 
