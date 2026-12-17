@@ -31,7 +31,7 @@ const bad = (error, status = 400, extra = {}) => json({ ok: false, error, ...ext
 const enc = new TextEncoder();
 const hex = (buf) => [...new Uint8Array(buf)].map((b) => b.toString(16).padStart(2, '0')).join('');
 const randHex = (n) => hex(crypto.getRandomValues(new Uint8Array(n)));
-const SAAS_PASSWORD_ITER = 210000;
+const SAAS_PASSWORD_ITER = 100000;
 const SAAS_SESSION_DAYS = 14;
 const sha256Hex = async (value) => hex(await crypto.subtle.digest('SHA-256', enc.encode(String(value))));
 async function passwordHash(password, saltHex) {
