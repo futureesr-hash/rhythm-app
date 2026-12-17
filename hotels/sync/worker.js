@@ -128,6 +128,13 @@ export default {
       if (path === '/api/saas/register' && req.method === 'POST') {
         const b = await req.json().catch(() => null);
         if (!b) return bad('bad_body');
+        const ip = req.headers.get('cf-connecting-ip') || 'unknown';
+        const ipHash = await sha256Hex(ip);
+        const now = Date.now();
+        const registrationAttempts = await db.prepare('SELECT COUNT(*) AS n FROM saas_registration_attempts WHERE ip_hash=? AND attempted_at>?')
+          .bind(ipHash,now-3600000).first();
+        if (Number(registrationAttempts?.n || 0) >= 5) return bad('registration_rate_limited',429);
+        await db.prepare('INSERT INTO saas_registration_attempts(ip_hash,attempted_at) VALUES(?,?)').bind(ipHash,now).run();
         const email = cleanEmail(b.email);
         const password = String(b.password || '');
         const displayName = cleanText(b.displayName, 100);
@@ -137,7 +144,6 @@ export default {
         if (password.length < 10 || password.length > 200) return bad('password_10_to_200_chars');
         const exists = await db.prepare('SELECT id FROM saas_users WHERE email=?').bind(email).first();
         if (exists) return bad('email_already_registered', 409);
-        const now = Date.now();
         const userId = crypto.randomUUID();
         const orgId = crypto.randomUUID();
         const hotelId = crypto.randomUUID();
