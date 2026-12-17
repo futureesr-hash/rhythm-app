@@ -86,9 +86,9 @@ Use synthetic records and a dedicated test email address. Verify:
 5. Invitations are single-use, expire, and can only be accepted by a matching signed-in email.
 6. A user from another hotel cannot be assigned to a task or maintenance record.
 7. Purchase approval transitions follow the allowed state sequence.
-8. Expired subscriptions allow reads/exports but block operational writes, membership changes, invitation creation and invitation acceptance; pending invitations can still be cancelled.
+8. Expired subscriptions keep read endpoints available but block operational writes, membership changes, invitation creation and invitation acceptance; pending invitations can still be cancelled. Export endpoints still require implementation and verification.
 9. Asset limits are enforced across the entire organization, not separately per hotel.
-10. Assets, tasks, purchase requests, warranties, maintenance and invitations return pagination metadata (`page`, `pageSize`, `total`, `totalPages`).
+10. Assets, tasks, purchase requests, warranties, maintenance, members and invitations return pagination metadata (`page`, `pageSize`, `total`, `totalPages`).
 11. The three migrations can be applied to an empty staging database and the smoke test workflow remains green.
 
 Do not treat the GitHub migration smoke test as a substitute for these live API tests.
