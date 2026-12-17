@@ -35,7 +35,7 @@ def main():
         assert f"{key}:rows.results||[]" in source or f"{key}:rows.results || []" in source
     assert source.count("pagination:{page,pageSize,total,totalPages:Math.ceil(total/pageSize)}") >= 7
 
-    # CORS no longer reflects arbitrary origins; only configured exact origins pass.
+    # Downgrade grace is recorded and enforced for excess hotels and users.\n    assert "CREATE TABLE IF NOT EXISTS saas_limit_graces" in (WORKER.parent / "migrations" / "0004_plan_downgrade_grace.sql").read_text(encoding="utf-8")\n    assert "organizationWriteEntitlement" in source\n    assert "30*86400000" in source\n    assert "subscription/change-plan" in source\n    assert "hotel_limit_grace_expired" in source\n    assert "user_limit_grace_expired" in source\n\n    # CORS no longer reflects arbitrary origins; only configured exact origins pass.
     assert "env.CORS_ORIGINS" in source
     assert "'access-control-allow-origin': origin" in source
     assert "'access-control-allow-origin': '*'" not in source
