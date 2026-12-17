@@ -29,3 +29,5 @@ jobs:
         run: node --check hotels/sync/worker.js
       - name: Check D1 migration SQL
         run: python hotels/sync/tests/migration_smoke.py
+      - name: Check subscription hotel limits
+        run: python hotels/sync/tests/hotel_limit_smoke.py
