@@ -45,6 +45,7 @@ jobs:
         run: python hotels/sync/tests/migration_smoke.py
       - name: Check subscription hotel limits
         run: python hotels/sync/tests/hotel_limit_smoke.py
-      # Includes downgrade grace and per-endpoint server-side search smoke assertions.
+      # Includes downgrade grace, invitation seat accounting, billing authorization, and per-endpoint search smoke assertions.
+      # Portal syntax is checked after the paginated lookup and invitation-management UI changes.
       - name: Check SaaS security and pagination policies
         run: python hotels/sync/tests/saas_policy_smoke.py
