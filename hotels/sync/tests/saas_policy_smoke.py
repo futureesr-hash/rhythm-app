@@ -38,8 +38,17 @@ def main():
     # Downgrade grace is recorded and enforced for excess hotels and users.
     assert "CREATE TABLE IF NOT EXISTS saas_limit_graces" in (WORKER.parent / "migrations" / "0004_plan_downgrade_grace.sql").read_text(encoding="utf-8")
     assert "organizationWriteEntitlement" in source
+    assert "userRows.length >= Number(sub.user_limit)" in source
+    assert "organizationWriteEntitlement(db,invitationHotel.organization_id,a.user.user_id,invitation.hotel_id)" in source
     assert "30*86400000" in source
     assert "subscription/change-plan" in source
+    # Customer hotel admins cannot change their own plan without a server-side billing credential.
+    assert "env.SAAS_BILLING_ADMIN_TOKEN" in source
+    assert "x-rhythm-billing-token" in source
+    assert "billing_provider_required" in source
+    # Pending invitation seats are included in downgrade usage without double-counting existing org users.
+    assert "COUNT(DISTINCT lower(i.email))" in source
+    assert "pendingUsage" in source
     assert "hotel_limit_grace_expired" in source
     assert "user_limit_grace_expired" in source
 
