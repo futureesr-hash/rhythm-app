@@ -33,7 +33,7 @@ The repository's existing account and operations tables (including users, hotel 
 
 ## Implemented API foundation in this branch
 
-The Worker contains first-pass routes for registration, login, session lookup/logout, assets, tasks, purchase requests, maintenance, warranties, hotel members and invitations. All hotel operations must resolve an active membership server-side and scope records to that hotel. The customer portal is available at `hotels/saas/` and provides an Arabic, mobile-friendly first pass for these workflows.
+The Worker contains first-pass routes for registration, login, session lookup/logout, assets, tasks, purchase requests, maintenance, warranties, hotel members and invitations. All hotel operations resolve an active membership server-side and scope records to that hotel. Asset entitlements are counted across the full paying organization, not per property. After subscription expiry, operational records remain readable while create/update operations are blocked; membership mutations and invitation acceptance are also blocked. Pending invitations can be cancelled, invalidating their token and freeing the reserved seat. Operational lists support bounded page sizes and return total-count/page metadata. The customer portal is available at `hotels/saas/` and provides an Arabic, mobile-friendly first pass for these workflows.
 
 ## CI validation
 
@@ -48,7 +48,7 @@ No production database migration, Worker deployment, PR merge or production data
 ## Security and release status
 
 This is an implementation foundation, not a production-ready authentication or billing release. Before real customer onboarding:
-- replace the current wildcard CORS policy with an explicit portal-origin allowlist;
+- configure `CORS_ORIGINS` as a comma-separated exact-origin allowlist for the intended portal and legacy client origins; unlisted browser origins receive no CORS permission;
 - add email verification, password reset and account recovery;
 - complete subscription entitlement enforcement for hotel/user limits and paid features;
 - complete hotel creation/switching and expose all operational update endpoints in the portal UI;
