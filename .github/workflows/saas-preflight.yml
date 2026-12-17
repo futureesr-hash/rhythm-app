@@ -1,4 +1,5 @@
 name: RHYTHM SaaS preflight
+# Hardening branch runs the same preflight suite as the foundation branch.
 
 on:
   pull_request:
