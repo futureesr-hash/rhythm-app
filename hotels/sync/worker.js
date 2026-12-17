@@ -226,6 +226,40 @@ export default {
       }
 
 
+      /* ---------- SaaS: سجل أصول الفندق ---------- */
+      if (path === '/api/saas/assets' && (req.method === 'GET' || req.method === 'POST')) {
+        const a = await saasAuth(req,db);
+        if (a.err) return a.err;
+        const b = req.method === 'POST' ? await req.json().catch(() => null) : null;
+        const hotelId = String(req.method === 'GET' ? url.searchParams.get('hotelId') || '' : b?.hotelId || '');
+        const access = await hotelAccess(db,a.user.user_id,hotelId);
+        if (!access) return bad('hotel_access_denied',403);
+        if (req.method === 'GET') {
+          const rows = await db.prepare(
+            'SELECT id,asset_code,name,category,location,status,notes,created_at,updated_at FROM saas_assets WHERE hotel_id=? ORDER BY asset_code LIMIT 2000'
+          ).bind(hotelId).all();
+          return json({ok:true,assets:rows.results||[]});
+        }
+        if (!['hotel_admin','manager','engineer','technician'].includes(access.role)) return bad('role_forbidden',403);
+        const assetCode=cleanText(b?.assetCode,80),name=cleanText(b?.name,160);
+        if(!assetCode||!name) return bad('asset_code_and_name_required');
+        const count=await db.prepare('SELECT COUNT(*) AS n FROM saas_assets WHERE hotel_id=?').bind(hotelId).first();
+        const sub=await db.prepare(
+          'SELECT p.asset_limit,s.status,s.current_period_end FROM saas_subscriptions s JOIN saas_subscription_plans p ON p.id=s.plan_id WHERE s.organization_id=? ORDER BY s.created_at DESC LIMIT 1'
+        ).bind(access.organization_id).first();
+        if(!sub||!['trialing','active'].includes(sub.status)||Number(sub.current_period_end)<=Date.now()) return bad('subscription_inactive',402);
+        if(Number(count?.n||0)>=Number(sub.asset_limit||0)) return bad('plan_asset_limit_reached',403);
+        const id=crypto.randomUUID(),now=Date.now();
+        try {
+          await db.prepare('INSERT INTO saas_assets(id,hotel_id,asset_code,name,category,location,status,notes,created_by,created_at,updated_at) VALUES(?,?,?,?,?,?,?,?,?,?,?)')
+            .bind(id,hotelId,assetCode,name,cleanText(b?.category,80),cleanText(b?.location,160),'active',cleanText(b?.notes,1000),a.user.user_id,now,now).run();
+        } catch(e) {
+          if(String(e?.message||'').toLowerCase().includes('unique')) return bad('asset_code_already_exists',409);
+          throw e;
+        }
+        return json({ok:true,asset:{id,hotelId,assetCode,name,status:'active'}});
+      }
+
       /* ---------- SaaS: مهام الفندق ---------- */
       if (path === '/api/saas/tasks' && (req.method === 'GET' || req.method === 'POST')) {
         const a = await saasAuth(req,db);
@@ -287,6 +321,32 @@ export default {
         return json({ok:true,request:{id,hotelId,requestNumber,status:'submitted',items:valid}});
       }
 
+      /* ---------- SaaS: ضمان الأصول ---------- */
+      if (path === '/api/saas/warranties' && (req.method === 'GET' || req.method === 'POST')) {
+        const a=await saasAuth(req,db);
+        if(a.err) return a.err;
+        const b=req.method==='POST'?await req.json().catch(()=>null):null;
+        const hotelId=String(req.method==='GET'?url.searchParams.get('hotelId')||'':b?.hotelId||'');
+        const access=await hotelAccess(db,a.user.user_id,hotelId);
+        if(!access) return bad('hotel_access_denied',403);
+        if(req.method==='GET'){
+          const rows=await db.prepare(
+            'SELECT w.id,w.asset_id,a.asset_code,a.name AS asset_name,w.supplier,w.reference_number,w.starts_at,w.expires_at,w.notes FROM saas_asset_warranties w JOIN saas_assets a ON a.id=w.asset_id AND a.hotel_id=w.hotel_id WHERE w.hotel_id=? ORDER BY w.expires_at LIMIT 1000'
+          ).bind(hotelId).all();
+          return json({ok:true,warranties:rows.results||[]});
+        }
+        if(!['hotel_admin','manager','engineer'].includes(access.role)) return bad('role_forbidden',403);
+        const assetId=String(b?.assetId||'');
+        const asset=await db.prepare('SELECT id FROM saas_assets WHERE id=? AND hotel_id=?').bind(assetId,hotelId).first();
+        if(!asset) return bad('asset_not_found_for_hotel',404);
+        const startsAt=b?.startsAt?Number(b.startsAt):null,expiresAt=b?.expiresAt?Number(b.expiresAt):null;
+        if((startsAt!==null&&!Number.isFinite(startsAt))||(expiresAt!==null&&!Number.isFinite(expiresAt))||(startsAt!==null&&expiresAt!==null&&expiresAt<startsAt)) return bad('invalid_warranty_dates');
+        const id=crypto.randomUUID(),now=Date.now();
+        await db.prepare('INSERT INTO saas_asset_warranties(id,hotel_id,asset_id,supplier,reference_number,starts_at,expires_at,notes,created_at,updated_at) VALUES(?,?,?,?,?,?,?,?,?,?)')
+          .bind(id,hotelId,assetId,cleanText(b?.supplier,160),cleanText(b?.referenceNumber,120),startsAt,expiresAt,cleanText(b?.notes,1000),now,now).run();
+        return json({ok:true,warranty:{id,hotelId,assetId,startsAt,expiresAt}});
+      }
+
       /* ---------- SaaS: الصيانة ---------- */
       if (path === '/api/saas/maintenance' && (req.method === 'GET' || req.method === 'POST')) {
         const a = await saasAuth(req,db);
@@ -301,6 +361,8 @@ export default {
         }
         const assetId=cleanText(b?.assetId,100);
         const issue=cleanText(b?.issueDescription,2000);
+        const asset = assetId ? await db.prepare('SELECT id FROM saas_assets WHERE id=? AND hotel_id=?').bind(assetId,hotelId).first() : null;
+        if (!asset) return bad('asset_not_found_for_hotel',404);
         const type=['preventive','corrective','inspection'].includes(b?.maintenanceType)?b.maintenanceType:'corrective';
         if (!assetId || !issue) return bad('asset_and_issue_required');
         const id=crypto.randomUUID(),now=Date.now();
