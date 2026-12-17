@@ -294,10 +294,15 @@ export default {
         if (!access) return bad('hotel_access_denied',403);
         if (req.method !== 'GET' && !(await subscriptionIsActive(db,access.organization_id))) return bad('subscription_inactive',402);
         if (req.method === 'GET') {
+          const page=Math.max(1,Number.parseInt(url.searchParams.get('page')||'1',10)||1);
+          const pageSize=Math.min(100,Math.max(1,Number.parseInt(url.searchParams.get('pageSize')||'50',10)||50));
+          const offset=(page-1)*pageSize;
+          const totalRow=await db.prepare('SELECT COUNT(*) AS n FROM saas_assets WHERE hotel_id=?').bind(hotelId).first();
           const rows = await db.prepare(
-            'SELECT id,asset_code,name,category,location,status,notes,created_at,updated_at FROM saas_assets WHERE hotel_id=? ORDER BY asset_code LIMIT 2000'
-          ).bind(hotelId).all();
-          return json({ok:true,assets:rows.results||[]});
+            'SELECT id,asset_code,name,category,location,status,notes,created_at,updated_at FROM saas_assets WHERE hotel_id=? ORDER BY asset_code LIMIT ? OFFSET ?'
+          ).bind(hotelId,pageSize,offset).all();
+          const total=Number(totalRow?.n||0);
+          return json({ok:true,assets:rows.results||[],pagination:{page,pageSize,total,totalPages:Math.ceil(total/pageSize)}});
         }
         if (!['hotel_admin','manager','engineer','technician'].includes(access.role)) return bad('role_forbidden',403);
         const assetCode=cleanText(b?.assetCode,80),name=cleanText(b?.name,160);
@@ -341,11 +346,16 @@ export default {
           return json({ok:true});
         }
         if (req.method === 'GET') {
+          const page=Math.max(1,Number.parseInt(url.searchParams.get('page')||'1',10)||1);
+          const pageSize=Math.min(100,Math.max(1,Number.parseInt(url.searchParams.get('pageSize')||'50',10)||50));
+          const offset=(page-1)*pageSize;
+          const totalRow=await db.prepare('SELECT COUNT(*) AS n FROM saas_tasks WHERE hotel_id=?').bind(hotelId).first();
           const rows = await db.prepare(
             'SELECT id,title,description,priority,status,assigned_user_id,due_at,related_asset_id,created_by,created_at,updated_at ' +
-            'FROM saas_tasks WHERE hotel_id=? ORDER BY CASE priority WHEN \'urgent\' THEN 0 WHEN \'high\' THEN 1 WHEN \'normal\' THEN 2 ELSE 3 END, due_at'
-          ).bind(hotelId).all();
-          return json({ok:true,tasks:rows.results||[]});
+            'FROM saas_tasks WHERE hotel_id=? ORDER BY CASE priority WHEN \'urgent\' THEN 0 WHEN \'high\' THEN 1 WHEN \'normal\' THEN 2 ELSE 3 END, due_at LIMIT ? OFFSET ?'
+          ).bind(hotelId,pageSize,offset).all();
+          const total=Number(totalRow?.n||0);
+          return json({ok:true,tasks:rows.results||[],pagination:{page,pageSize,total,totalPages:Math.ceil(total/pageSize)}});
         }
         if (!['hotel_admin','manager','engineer'].includes(access.role)) return bad('role_forbidden',403);
         const title = cleanText(b?.title,160);
@@ -391,8 +401,13 @@ export default {
           return json({ok:true,status:next});
         }
         if (req.method === 'GET') {
-          const rows = await db.prepare('SELECT * FROM saas_purchase_requests WHERE hotel_id=? ORDER BY created_at DESC LIMIT 200').bind(hotelId).all();
-          return json({ok:true,requests:rows.results||[]});
+          const page=Math.max(1,Number.parseInt(url.searchParams.get('page')||'1',10)||1);
+          const pageSize=Math.min(100,Math.max(1,Number.parseInt(url.searchParams.get('pageSize')||'50',10)||50));
+          const offset=(page-1)*pageSize;
+          const totalRow=await db.prepare('SELECT COUNT(*) AS n FROM saas_purchase_requests WHERE hotel_id=?').bind(hotelId).first();
+          const rows = await db.prepare('SELECT * FROM saas_purchase_requests WHERE hotel_id=? ORDER BY created_at DESC LIMIT ? OFFSET ?').bind(hotelId,pageSize,offset).all();
+          const total=Number(totalRow?.n||0);
+          return json({ok:true,requests:rows.results||[],pagination:{page,pageSize,total,totalPages:Math.ceil(total/pageSize)}});
         }
         if (!['hotel_admin','manager','engineer'].includes(access.role)) return bad('role_forbidden',403);
         const items = Array.isArray(b?.items) ? b.items.slice(0,100) : [];
@@ -426,10 +441,15 @@ export default {
         if(!access) return bad('hotel_access_denied',403);
         if (req.method !== 'GET' && !(await subscriptionIsActive(db,access.organization_id))) return bad('subscription_inactive',402);
         if(req.method==='GET'){
+          const page=Math.max(1,Number.parseInt(url.searchParams.get('page')||'1',10)||1);
+          const pageSize=Math.min(100,Math.max(1,Number.parseInt(url.searchParams.get('pageSize')||'50',10)||50));
+          const offset=(page-1)*pageSize;
+          const totalRow=await db.prepare('SELECT COUNT(*) AS n FROM saas_asset_warranties WHERE hotel_id=?').bind(hotelId).first();
           const rows=await db.prepare(
-            'SELECT w.id,w.asset_id,a.asset_code,a.name AS asset_name,w.supplier,w.reference_number,w.starts_at,w.expires_at,w.notes FROM saas_asset_warranties w JOIN saas_assets a ON a.id=w.asset_id AND a.hotel_id=w.hotel_id WHERE w.hotel_id=? ORDER BY w.expires_at LIMIT 1000'
-          ).bind(hotelId).all();
-          return json({ok:true,warranties:rows.results||[]});
+            'SELECT w.id,w.asset_id,a.asset_code,a.name AS asset_name,w.supplier,w.reference_number,w.starts_at,w.expires_at,w.notes FROM saas_asset_warranties w JOIN saas_assets a ON a.id=w.asset_id AND a.hotel_id=w.hotel_id WHERE w.hotel_id=? ORDER BY w.expires_at LIMIT ? OFFSET ?'
+          ).bind(hotelId,pageSize,offset).all();
+          const total=Number(totalRow?.n||0);
+          return json({ok:true,warranties:rows.results||[],pagination:{page,pageSize,total,totalPages:Math.ceil(total/pageSize)}});
         }
         if(!['hotel_admin','manager','engineer'].includes(access.role)) return bad('role_forbidden',403);
         const assetId=String(b?.assetId||'');
@@ -466,8 +486,13 @@ export default {
           return json({ok:true,status});
         }
         if (req.method === 'GET') {
-          const rows = await db.prepare('SELECT * FROM saas_maintenance WHERE hotel_id=? ORDER BY created_at DESC LIMIT 300').bind(hotelId).all();
-          return json({ok:true,records:rows.results||[]});
+          const page=Math.max(1,Number.parseInt(url.searchParams.get('page')||'1',10)||1);
+          const pageSize=Math.min(100,Math.max(1,Number.parseInt(url.searchParams.get('pageSize')||'50',10)||50));
+          const offset=(page-1)*pageSize;
+          const totalRow=await db.prepare('SELECT COUNT(*) AS n FROM saas_maintenance WHERE hotel_id=?').bind(hotelId).first();
+          const rows = await db.prepare('SELECT * FROM saas_maintenance WHERE hotel_id=? ORDER BY created_at DESC LIMIT ? OFFSET ?').bind(hotelId,pageSize,offset).all();
+          const total=Number(totalRow?.n||0);
+          return json({ok:true,records:rows.results||[],pagination:{page,pageSize,total,totalPages:Math.ceil(total/pageSize)}});
         }
         if (!['hotel_admin','manager','engineer','technician'].includes(access.role)) return bad('role_forbidden',403);
         const assetId=cleanText(b?.assetId,100);
@@ -545,8 +570,13 @@ export default {
         if (!['hotel_admin','manager'].includes(access.role)) return bad('role_forbidden',403);
         if (req.method === 'GET') {
           if (access.role !== 'hotel_admin') return bad('role_forbidden',403);
-          const rows=await db.prepare('SELECT id,email,role,expires_at,accepted_at,created_at FROM saas_invitations WHERE hotel_id=? ORDER BY created_at DESC LIMIT 100').bind(hotelId).all();
-          return json({ok:true,invitations:rows.results||[]});
+          const page=Math.max(1,Number.parseInt(url.searchParams.get('page')||'1',10)||1);
+          const pageSize=Math.min(100,Math.max(1,Number.parseInt(url.searchParams.get('pageSize')||'50',10)||50));
+          const offset=(page-1)*pageSize;
+          const totalRow=await db.prepare('SELECT COUNT(*) AS n FROM saas_invitations WHERE hotel_id=?').bind(hotelId).first();
+          const rows=await db.prepare('SELECT id,email,role,expires_at,accepted_at,created_at FROM saas_invitations WHERE hotel_id=? ORDER BY created_at DESC LIMIT ? OFFSET ?').bind(hotelId,pageSize,offset).all();
+          const total=Number(totalRow?.n||0);
+          return json({ok:true,invitations:rows.results||[],pagination:{page,pageSize,total,totalPages:Math.ceil(total/pageSize)}});
         }
         if (!(await subscriptionIsActive(db,access.organization_id))) return bad('subscription_inactive',402);
         const email=cleanEmail(b?.email);
