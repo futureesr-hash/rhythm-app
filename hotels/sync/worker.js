@@ -117,14 +117,14 @@ async function subscriptionIsActive(db, organizationId) {
 async function saasAuth(req, db) {
   const h = req.headers.get('authorization') || '';
   const token = h.startsWith('Bearer ') ? h.slice(7).trim() : '';
-  if (!token || token.length > 200) return { err: bad('unauthorized', 401) };
+  if (!token || token.length > 200) return { err: { error: 'unauthorized', status: 401 } };
   const hash = await sha256Hex(token);
   const row = await db.prepare(
     'SELECT s.id AS session_id,s.user_id,u.email,u.display_name,u.status AS user_status ' +
     'FROM saas_sessions s JOIN saas_users u ON u.id=s.user_id ' +
     'WHERE s.token_hash=? AND s.revoked_at IS NULL AND s.expires_at>?'
   ).bind(hash, Date.now()).first();
-  if (!row || row.user_status !== 'active') return { err: bad('unauthorized', 401) };
+  if (!row || row.user_status !== 'active') return { err: { error: 'unauthorized', status: 401 } };
   await db.prepare('UPDATE saas_sessions SET last_seen_at=? WHERE id=?').bind(Date.now(), row.session_id).run();
   return { user: row };
 }
@@ -158,10 +158,10 @@ async function nextSeq(db, code) {
 async function auth(req, db) {
   const h = req.headers.get('authorization') || '';
   const token = h.startsWith('Bearer ') ? h.slice(7).trim() : '';
-  if (!token) return { err: bad('no_token', 401) };
+  if (!token) return { err: { error: 'no_token', status: 401 } };
   const dev = await db.prepare('SELECT * FROM devices WHERE token=?').bind(token).first();
-  if (!dev) return { err: bad('bad_token', 401) };
-  if (Number(dev.revoked)) return { err: bad('revoked', 403) };
+  if (!dev) return { err: { error: 'bad_token', status: 401 } };
+  if (Number(dev.revoked)) return { err: { error: 'revoked', status: 403 } };
   return { dev, token };
 }
 
@@ -261,7 +261,7 @@ export default {
       /* ---------- SaaS: إنشاء وإدارة فنادق المؤسسة ---------- */
       if (path === '/api/saas/hotels' && (req.method === 'GET' || req.method === 'POST')) {
         const a = await saasAuth(req,db);
-        if (a.err) return a.err;
+        if (a.err) return bad(a.err.error, a.err.status);
         if (req.method === 'GET') {
           const rows = await db.prepare(
             'SELECT h.id AS hotel_id,h.name AS hotel_name,h.organization_id,o.name AS organization_name,m.role ' +
@@ -314,7 +314,7 @@ export default {
       /* ---------- SaaS: تغيير باقة المؤسسة وتطبيق مهلة التخفيض ---------- */
       if (path === '/api/saas/subscription/change-plan' && req.method === 'POST') {
         const a = await saasAuth(req,db);
-        if (a.err) return a.err;
+        if (a.err) return bad(a.err.error, a.err.status);
         const b = await req.json().catch(() => null);
         if (!env.SAAS_BILLING_ADMIN_TOKEN || req.headers.get('x-rhythm-billing-token') !== env.SAAS_BILLING_ADMIN_TOKEN) {
           return bad('billing_provider_required',503);
@@ -375,7 +375,7 @@ export default {
       /* ---------- SaaS: بيانات المستخدم والفنادق المصرح بها ---------- */
       if (path === '/api/saas/me' && req.method === 'GET') {
         const a = await saasAuth(req,db);
-        if (a.err) return a.err;
+        if (a.err) return bad(a.err.error, a.err.status);
         const memberships = await db.prepare(
           'SELECT h.id AS hotel_id,h.name AS hotel_name,h.organization_id,o.name AS organization_name,m.role ' +
           'FROM saas_memberships m JOIN saas_hotels h ON h.id=m.hotel_id ' +
@@ -388,7 +388,7 @@ export default {
       /* ---------- SaaS: إنهاء الجلسة ---------- */
       if (path === '/api/saas/logout' && req.method === 'POST') {
         const a = await saasAuth(req,db);
-        if (a.err) return a.err;
+        if (a.err) return bad(a.err.error, a.err.status);
         await db.prepare('UPDATE saas_sessions SET revoked_at=? WHERE id=?').bind(Date.now(),a.user.session_id).run();
         return json({ok:true});
       }
@@ -397,7 +397,7 @@ export default {
       /* ---------- SaaS: سجل أصول الفندق ---------- */
       if (path === '/api/saas/assets' && (req.method === 'GET' || req.method === 'POST')) {
         const a = await saasAuth(req,db);
-        if (a.err) return a.err;
+        if (a.err) return bad(a.err.error, a.err.status);
         const b = req.method === 'POST' ? await req.json().catch(() => null) : null;
         const hotelId = String(req.method === 'GET' ? url.searchParams.get('hotelId') || '' : b?.hotelId || '');
         const access = await hotelAccess(db,a.user.user_id,hotelId);
@@ -440,7 +440,7 @@ export default {
       /* ---------- SaaS: مهام الفندق ---------- */
       if (path === '/api/saas/tasks' && ['GET','POST','PATCH'].includes(req.method)) {
         const a = await saasAuth(req,db);
-        if (a.err) return a.err;
+        if (a.err) return bad(a.err.error, a.err.status);
         const b = req.method === 'GET' ? null : await req.json().catch(() => null);
         const hotelId = String(req.method === 'GET' ? url.searchParams.get('hotelId') || '' : b?.hotelId || '');
         const access = await hotelAccess(db,a.user.user_id,hotelId);
@@ -498,7 +498,7 @@ export default {
       /* ---------- SaaS: طلبات الشراء ---------- */
       if (path === '/api/saas/purchase-requests' && ['GET','POST','PATCH'].includes(req.method)) {
         const a = await saasAuth(req,db);
-        if (a.err) return a.err;
+        if (a.err) return bad(a.err.error, a.err.status);
         const b = req.method === 'GET' ? null : await req.json().catch(() => null);
         const hotelId = String(req.method === 'GET' ? url.searchParams.get('hotelId') || '' : b?.hotelId || '');
         const access = await hotelAccess(db,a.user.user_id,hotelId);
@@ -553,7 +553,7 @@ export default {
       /* ---------- SaaS: ضمان الأصول ---------- */
       if (path === '/api/saas/warranties' && (req.method === 'GET' || req.method === 'POST')) {
         const a=await saasAuth(req,db);
-        if(a.err) return a.err;
+        if (a.err) return bad(a.err.error, a.err.status);
         const b=req.method==='POST'?await req.json().catch(()=>null):null;
         const hotelId=String(req.method==='GET'?url.searchParams.get('hotelId')||'':b?.hotelId||'');
         const access=await hotelAccess(db,a.user.user_id,hotelId);
@@ -588,7 +588,7 @@ export default {
       /* ---------- SaaS: الصيانة ---------- */
       if (path === '/api/saas/maintenance' && ['GET','POST','PATCH'].includes(req.method)) {
         const a = await saasAuth(req,db);
-        if (a.err) return a.err;
+        if (a.err) return bad(a.err.error, a.err.status);
         const b = req.method === 'GET' ? null : await req.json().catch(() => null);
         const hotelId = String(req.method === 'GET' ? url.searchParams.get('hotelId') || '' : b?.hotelId || '');
         const access = await hotelAccess(db,a.user.user_id,hotelId);
@@ -636,7 +636,7 @@ export default {
       /* ---------- SaaS: إدارة أعضاء الفندق ---------- */
       if (path === '/api/saas/members' && (req.method === 'GET' || req.method === 'POST')) {
         const a = await saasAuth(req,db);
-        if (a.err) return a.err;
+        if (a.err) return bad(a.err.error, a.err.status);
         const b = req.method === 'POST' ? await req.json().catch(() => null) : null;
         const hotelId = String(req.method === 'GET' ? url.searchParams.get('hotelId') || '' : b?.hotelId || '');
         const access = await hotelAccess(db,a.user.user_id,hotelId);
@@ -695,7 +695,7 @@ export default {
       /* ---------- SaaS: دعوة موظف للفندق ---------- */
       if (path === '/api/saas/invitations' && (req.method === 'GET' || req.method === 'POST')) {
         const a = await saasAuth(req,db);
-        if (a.err) return a.err;
+        if (a.err) return bad(a.err.error, a.err.status);
         const b = req.method === 'POST' ? await req.json().catch(() => null) : null;
         const hotelId = String(req.method === 'GET' ? url.searchParams.get('hotelId') || '' : b?.hotelId || '');
         const access = await hotelAccess(db,a.user.user_id,hotelId);
@@ -749,7 +749,7 @@ export default {
       /* ---------- SaaS: إلغاء دعوة معلقة ---------- */
       if (path === '/api/saas/invitations' && req.method === 'DELETE') {
         const a = await saasAuth(req,db);
-        if (a.err) return a.err;
+        if (a.err) return bad(a.err.error, a.err.status);
         const b = await req.json().catch(() => null);
         const hotelId = String(b?.hotelId || '');
         const invitationId = String(b?.invitationId || '');
@@ -778,7 +778,7 @@ export default {
       /* ---------- SaaS: قبول دعوة ---------- */
       if (path === '/api/saas/invitations/accept' && req.method === 'POST') {
         const a=await saasAuth(req,db);
-        if(a.err) return a.err;
+        if (a.err) return bad(a.err.error, a.err.status);
         const b=await req.json().catch(()=>null);
         const rawToken=String(b?.token||'');
         if(rawToken.length<32||rawToken.length>128) return bad('invalid_invitation',400);
@@ -864,7 +864,7 @@ export default {
       /* ---------- المزامنة ---------- */
       if (path === '/api/sync' && req.method === 'POST') {
         const a = await auth(req, env.DB);
-        if (a.err) return a.err;
+        if (a.err) return bad(a.err.error, a.err.status);
         const { dev } = a;
         const b = await req.json().catch(() => null);
         if (!b) return bad('bad_body');
@@ -933,7 +933,7 @@ export default {
       /* ---------- تغيير الرقم السري ---------- */
       if (path === '/api/pin' && req.method === 'POST') {
         const a = await auth(req, env.DB);
-        if (a.err) return a.err;
+        if (a.err) return bad(a.err.error, a.err.status);
         const b = await req.json().catch(() => null);
         const oldPin = cleanPin(b?.oldPin);
         const newPin = cleanPin(b?.newPin);
@@ -951,14 +951,14 @@ export default {
       /* ---------- الأجهزة ---------- */
       if (path === '/api/devices' && req.method === 'GET') {
         const a = await auth(req, env.DB);
-        if (a.err) return a.err;
+        if (a.err) return bad(a.err.error, a.err.status);
         const rows = await db.prepare('SELECT id,name,created_at,last_seen,revoked FROM devices WHERE room_code=? ORDER BY created_at ASC')
           .bind(a.dev.room_code).all();
         return json({ ok: true, me: a.dev.id, devices: rows.results || [] });
       }
       if (path === '/api/devices/revoke' && req.method === 'POST') {
         const a = await auth(req, env.DB);
-        if (a.err) return a.err;
+        if (a.err) return bad(a.err.error, a.err.status);
         const b = await req.json().catch(() => null);
         const id = String(b?.deviceId || '');
         if (!id) return bad('device_required');
@@ -967,7 +967,7 @@ export default {
       }
       if (path === '/api/leave' && req.method === 'POST') {
         const a = await auth(req, env.DB);
-        if (a.err) return a.err;
+        if (a.err) return bad(a.err.error, a.err.status);
         await db.prepare('UPDATE devices SET revoked=1 WHERE id=?').bind(a.dev.id).run();
         return json({ ok: true });
       }
