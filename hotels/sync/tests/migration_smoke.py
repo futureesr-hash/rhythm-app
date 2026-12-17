@@ -10,7 +10,7 @@ REQUIRED = {
     "saas_users", "saas_hotels", "saas_memberships", "saas_sessions",
     "saas_tasks", "saas_purchase_requests", "saas_purchase_request_items",
     "saas_maintenance", "saas_assets", "saas_asset_warranties",
-    "saas_invitations", "saas_audit_events",
+    "saas_invitations", "saas_audit_events", "saas_limit_graces",
 }
 
 def main():
