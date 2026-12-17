@@ -24,9 +24,10 @@ Platform administration is separate from hotel membership and must be enforced s
 
 ## Database foundation
 
-The additive migration `sync/migrations/0001_saas_foundation.sql` introduces:
+The additive migrations `sync/migrations/0001_saas_foundation.sql`, `0002_identity_and_hotel_operations.sql`, and `0003_assets_and_warranties.sql` introduce:
 - namespaced organization, plan, subscription and invitation records;
-- asset warranty records and an audit-event log.
+- user identities, password/session records, hotel memberships and operational records;
+- hotel asset inventory, warranty records and an audit-event log.
 
 The repository's existing account and operations tables (including users, hotel accounts, memberships, subscriptions, tasks, purchase requests and maintenance) are not redefined here. Their live D1 schemas must be inspected and reconciled before adding indexes, constraints or API logic. The existing `rooms`, `devices`, `items` and `seqs` sync tables are retained.
 
@@ -58,22 +59,25 @@ The Worker now contains the following first-pass routes:
 - `POST /api/saas/login`: verifies credentials and issues an opaque bearer session.
 - `GET /api/saas/me`: returns the signed-in user and only hotels reached through active memberships.
 - `POST /api/saas/logout`: revokes the current session.
-- `GET/POST /api/saas/tasks`: lists and creates tasks after checking hotel membership and role.
+- `GET/POST /api/saas/assets`: lists and creates hotel-scoped asset records, enforcing the current plan asset limit.
+- `GET/POST /api/saas/tasks`: lists and creates tasks after checking hotel membership, role, subscription and related-asset ownership.
 - `GET/POST /api/saas/purchase-requests`: lists and creates purchase requests and their line items for an authorized hotel.
-- `GET/POST /api/saas/maintenance`: lists and creates maintenance records for an authorized hotel.
+- `GET/POST /api/saas/maintenance`: lists and creates maintenance records for an authorized hotel; new records must reference an asset registered to that same hotel.
+- `GET/POST /api/saas/warranties`: lists and creates warranty records only for assets registered to the same hotel.
+- `GET/POST /api/saas/members`: lists hotel members; hotel admins can change roles or suspend/reactivate members, with protection against removing the final hotel admin.
 
 - `GET/POST /api/saas/invitations`: hotel managers/admins can list invitations and issue time-limited, single-use invitations; the raw token is returned only at creation.
 - `POST /api/saas/invitations/accept`: a signed-in user whose email matches the invitation can join the hotel.
 
 
-A first mobile-friendly Arabic customer portal is available at `hotels/saas/`. It currently supports registration/login and basic task, purchase-request and maintenance entry. It asks the operator to configure the deployed Worker URL.
+A first mobile-friendly Arabic customer portal is available at `hotels/saas/`. It supports registration/login, task and purchase-request entry, maintenance reporting, hotel staff invitations and member controls, asset inventory and warranty entry. It asks the operator to configure the deployed Worker URL. Invitation tokens are displayed once and must be sent to the invited employee through a secure channel.
 
 ## Security and release status
 
 This is an implementation foundation, not a production-ready authentication or billing release. Before public customer onboarding:
 - add email verification, password reset and account recovery;
-- add subscription entitlement checks to hotel/user/asset creation and every paid feature;
-- add server-side workflows for invitations, role changes, task status/assignment, purchasing approvals and maintenance closure;
+- complete subscription entitlement checks for hotel/user creation and all paid features; current checks cover invitation issuance and operational asset/task/purchase/maintenance/warranty access, but plan-limit enforcement is not yet comprehensive;
+- complete server-side workflows for hotel creation/switching, task status/assignment, purchasing approvals and maintenance closure;
 - add audit coverage for all mutations, stronger abuse controls and security headers;
 - review CORS origins and deploy the portal and Worker on the intended production origins;
 - test tenant isolation, invalid/expired/revoked sessions, concurrent requests and D1 migrations in staging;
