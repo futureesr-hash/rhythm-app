@@ -60,9 +60,9 @@ The Worker now contains the following first-pass routes:
 - `GET /api/saas/me`: returns the signed-in user and only hotels reached through active memberships.
 - `POST /api/saas/logout`: revokes the current session.
 - `GET/POST /api/saas/assets`: lists and creates hotel-scoped asset records, enforcing the current plan asset limit.
-- `GET/POST /api/saas/tasks`: lists and creates tasks after checking hotel membership, role, subscription and related-asset ownership.
-- `GET/POST /api/saas/purchase-requests`: lists and creates purchase requests and their line items for an authorized hotel.
-- `GET/POST /api/saas/maintenance`: lists and creates maintenance records for an authorized hotel; new records must reference an asset registered to that same hotel.
+- `GET/POST/PATCH /api/saas/tasks`: lists and creates tasks, and updates task status/assignee after checking hotel membership, role, subscription and same-hotel assignee/asset ownership.
+- `GET/POST/PATCH /api/saas/purchase-requests`: lists and creates purchase requests and their line items; managers/admins can approve or reject submitted requests, then advance approved requests to ordered and received.
+- `GET/POST/PATCH /api/saas/maintenance`: lists and creates maintenance records, and updates status, assignee and action taken; records must reference an asset and assignee registered to that same hotel.
 - `GET/POST /api/saas/warranties`: lists and creates warranty records only for assets registered to the same hotel.
 - `GET/POST /api/saas/members`: lists hotel members; hotel admins can change roles or suspend/reactivate members, with protection against removing the final hotel admin.
 
@@ -70,14 +70,14 @@ The Worker now contains the following first-pass routes:
 - `POST /api/saas/invitations/accept`: a signed-in user whose email matches the invitation can join the hotel.
 
 
-A first mobile-friendly Arabic customer portal is available at `hotels/saas/`. It supports registration/login, task and purchase-request entry, maintenance reporting, hotel staff invitations and member controls, asset inventory and warranty entry. It asks the operator to configure the deployed Worker URL. Invitation tokens are displayed once and must be sent to the invited employee through a secure channel.
+The maintenance form now selects an existing inventory asset and submits its internal ID, matching the Worker API contract. A first mobile-friendly Arabic customer portal is available at `hotels/saas/`. It supports registration/login, task and purchase-request entry, maintenance reporting, hotel staff invitations and member controls, asset inventory and warranty entry. It asks the operator to configure the deployed Worker URL. Invitation tokens are displayed once and must be sent to the invited employee through a secure channel.
 
 ## Security and release status
 
 This is an implementation foundation, not a production-ready authentication or billing release. Before public customer onboarding:
 - add email verification, password reset and account recovery;
 - complete subscription entitlement checks for hotel/user creation and all paid features; current checks cover invitation issuance and operational asset/task/purchase/maintenance/warranty access, but plan-limit enforcement is not yet comprehensive;
-- complete server-side workflows for hotel creation/switching, task status/assignment, purchasing approvals and maintenance closure;
+- complete hotel creation/switching and expose the new task, purchasing and maintenance update endpoints in the portal UI;
 - add audit coverage for all mutations, stronger abuse controls and security headers;
 - review CORS origins and deploy the portal and Worker on the intended production origins;
 - test tenant isolation, invalid/expired/revoked sessions, concurrent requests and D1 migrations in staging;
