@@ -324,6 +324,12 @@ export default {
         if (!items.length) return bad('request_items_required');
         const valid = items.map(x=>({description:cleanText(x?.description,240),quantity:Number(x?.quantity),unit:cleanText(x?.unit,30),price:x?.estimatedUnitPriceMinor==null?null:Number(x.estimatedUnitPriceMinor),asset:cleanText(x?.relatedAssetId,100)}));
         if (valid.some(x=>!x.description || !Number.isFinite(x.quantity) || x.quantity<=0 || (x.price!==null && (!Number.isInteger(x.price)||x.price<0)))) return bad('invalid_request_item');
+        for (const item of valid) {
+          if (item.asset) {
+            const related = await db.prepare('SELECT id FROM saas_assets WHERE id=? AND hotel_id=?').bind(item.asset,hotelId).first();
+            if (!related) return bad('purchase_item_asset_not_found_for_hotel',404);
+          }
+        }
         const count = await db.prepare('SELECT COUNT(*) AS n FROM saas_purchase_requests WHERE hotel_id=?').bind(hotelId).first();
         const requestNumber = 'PR-' + String(Number(count?.n||0)+1).padStart(5,'0');
         const id=crypto.randomUUID(),now=Date.now();
@@ -455,6 +461,7 @@ export default {
         const email=cleanEmail(b?.email);
         const role=['manager','engineer','technician','viewer'].includes(b?.role)?b.role:null;
         if(!email||!role) return bad('valid_email_and_role_required');
+        if (access.role === 'manager' && role === 'manager') return bad('manager_cannot_invite_manager',403);
         const sub=await db.prepare(
           'SELECT p.user_limit,s.status,s.current_period_end FROM saas_subscriptions s JOIN saas_subscription_plans p ON p.id=s.plan_id '+
           'WHERE s.organization_id=? ORDER BY s.created_at DESC LIMIT 1'
