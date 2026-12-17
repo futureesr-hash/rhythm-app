@@ -269,14 +269,26 @@ export default {
       }
 
       /* ---------- SaaS: مهام الفندق ---------- */
-      if (path === '/api/saas/tasks' && (req.method === 'GET' || req.method === 'POST')) {
+      if (path === '/api/saas/tasks' && ['GET','POST','PATCH'].includes(req.method)) {
         const a = await saasAuth(req,db);
         if (a.err) return a.err;
-        const b = req.method === 'POST' ? await req.json().catch(() => null) : null;
+        const b = req.method === 'GET' ? null : await req.json().catch(() => null);
         const hotelId = String(req.method === 'GET' ? url.searchParams.get('hotelId') || '' : b?.hotelId || '');
         const access = await hotelAccess(db,a.user.user_id,hotelId);
         if (!access) return bad('hotel_access_denied',403);
         if (!(await subscriptionIsActive(db,access.organization_id))) return bad('subscription_inactive',402);
+        if (req.method === 'PATCH') {
+          if (!['hotel_admin','manager','engineer'].includes(access.role)) return bad('role_forbidden',403);
+          const taskId=String(b?.taskId||''), status=['open','in_progress','blocked','completed','cancelled'].includes(b?.status)?b.status:null;
+          if(!taskId||!status) return bad('task_id_and_valid_status_required');
+          const task=await db.prepare('SELECT id FROM saas_tasks WHERE id=? AND hotel_id=?').bind(taskId,hotelId).first();
+          if(!task) return bad('task_not_found',404);
+          const assigned=b?.assignedUserId===undefined?undefined:(b.assignedUserId?String(b.assignedUserId):null);
+          if(assigned){const member=await db.prepare('SELECT id FROM saas_memberships WHERE user_id=? AND hotel_id=? AND status=?').bind(assigned,hotelId,'active').first();if(!member)return bad('assignee_not_hotel_member',400);}
+          if(assigned!==undefined) await db.prepare('UPDATE saas_tasks SET status=?,assigned_user_id=?,updated_at=? WHERE id=? AND hotel_id=?').bind(status,assigned,Date.now(),taskId,hotelId).run();
+          else await db.prepare('UPDATE saas_tasks SET status=?,updated_at=? WHERE id=? AND hotel_id=?').bind(status,Date.now(),taskId,hotelId).run();
+          return json({ok:true});
+        }
         if (req.method === 'GET') {
           const rows = await db.prepare(
             'SELECT id,title,description,priority,status,assigned_user_id,due_at,related_asset_id,created_by,created_at,updated_at ' +
@@ -307,14 +319,26 @@ export default {
       }
 
       /* ---------- SaaS: طلبات الشراء ---------- */
-      if (path === '/api/saas/purchase-requests' && (req.method === 'GET' || req.method === 'POST')) {
+      if (path === '/api/saas/purchase-requests' && ['GET','POST','PATCH'].includes(req.method)) {
         const a = await saasAuth(req,db);
         if (a.err) return a.err;
-        const b = req.method === 'POST' ? await req.json().catch(() => null) : null;
+        const b = req.method === 'GET' ? null : await req.json().catch(() => null);
         const hotelId = String(req.method === 'GET' ? url.searchParams.get('hotelId') || '' : b?.hotelId || '');
         const access = await hotelAccess(db,a.user.user_id,hotelId);
         if (!access) return bad('hotel_access_denied',403);
         if (!(await subscriptionIsActive(db,access.organization_id))) return bad('subscription_inactive',402);
+        if (req.method === 'PATCH') {
+          if (!['hotel_admin','manager'].includes(access.role)) return bad('role_forbidden',403);
+          const requestId=String(b?.requestId||''), next=String(b?.status||'');
+          if(!requestId||!['approved','rejected','ordered','received'].includes(next)) return bad('request_id_and_valid_status_required');
+          const current=await db.prepare('SELECT status FROM saas_purchase_requests WHERE id=? AND hotel_id=?').bind(requestId,hotelId).first();
+          if(!current) return bad('purchase_request_not_found',404);
+          const transitions={submitted:['approved','rejected'],approved:['ordered'],ordered:['received']};
+          if(!(transitions[current.status]||[]).includes(next)) return bad('invalid_purchase_status_transition',409);
+          const now=Date.now();
+          await db.prepare('UPDATE saas_purchase_requests SET status=?,reviewed_by=?,reviewed_at=?,updated_at=? WHERE id=? AND hotel_id=?').bind(next,a.user.user_id,now,now,requestId,hotelId).run();
+          return json({ok:true,status:next});
+        }
         if (req.method === 'GET') {
           const rows = await db.prepare('SELECT * FROM saas_purchase_requests WHERE hotel_id=? ORDER BY created_at DESC LIMIT 200').bind(hotelId).all();
           return json({ok:true,requests:rows.results||[]});
@@ -369,14 +393,27 @@ export default {
       }
 
       /* ---------- SaaS: الصيانة ---------- */
-      if (path === '/api/saas/maintenance' && (req.method === 'GET' || req.method === 'POST')) {
+      if (path === '/api/saas/maintenance' && ['GET','POST','PATCH'].includes(req.method)) {
         const a = await saasAuth(req,db);
         if (a.err) return a.err;
-        const b = req.method === 'POST' ? await req.json().catch(() => null) : null;
+        const b = req.method === 'GET' ? null : await req.json().catch(() => null);
         const hotelId = String(req.method === 'GET' ? url.searchParams.get('hotelId') || '' : b?.hotelId || '');
         const access = await hotelAccess(db,a.user.user_id,hotelId);
         if (!access) return bad('hotel_access_denied',403);
         if (!(await subscriptionIsActive(db,access.organization_id))) return bad('subscription_inactive',402);
+        if (req.method === 'PATCH') {
+          if (!['hotel_admin','manager','engineer','technician'].includes(access.role)) return bad('role_forbidden',403);
+          const recordId=String(b?.recordId||''), status=['open','scheduled','in_progress','completed','cancelled'].includes(b?.status)?b.status:null;
+          if(!recordId||!status) return bad('maintenance_id_and_valid_status_required');
+          const record=await db.prepare('SELECT id FROM saas_maintenance WHERE id=? AND hotel_id=?').bind(recordId,hotelId).first();
+          if(!record) return bad('maintenance_record_not_found',404);
+          const assigned=b?.assignedTo?String(b.assignedTo):null;
+          if(assigned){const member=await db.prepare('SELECT id FROM saas_memberships WHERE user_id=? AND hotel_id=? AND status=?').bind(assigned,hotelId,'active').first();if(!member)return bad('assignee_not_hotel_member',400);}
+          const completedAt=status==='completed'?Date.now():null;
+          await db.prepare('UPDATE saas_maintenance SET status=?,action_taken=COALESCE(?,action_taken),assigned_to=COALESCE(?,assigned_to),completed_at=?,updated_at=? WHERE id=? AND hotel_id=?')
+            .bind(status,b?.actionTaken?cleanText(b.actionTaken,2000):null,assigned,completedAt,Date.now(),recordId,hotelId).run();
+          return json({ok:true,status});
+        }
         if (req.method === 'GET') {
           const rows = await db.prepare('SELECT * FROM saas_maintenance WHERE hotel_id=? ORDER BY created_at DESC LIMIT 300').bind(hotelId).all();
           return json({ok:true,records:rows.results||[]});
