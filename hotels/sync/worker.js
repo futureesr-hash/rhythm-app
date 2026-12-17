@@ -66,6 +66,43 @@ async function hotelAccess(db, userId, hotelId) {
   ).bind(userId,hotelId,'active','active','active').first();
 }
 
+
+async function organizationWriteEntitlement(db, organizationId, userId, hotelId) {
+  const now = Date.now();
+  const sub = await db.prepare(
+    'SELECT s.id AS subscription_id,p.hotel_limit,p.user_limit FROM saas_subscriptions s ' +
+    'JOIN saas_subscription_plans p ON p.id=s.plan_id WHERE s.organization_id=? ' +
+    'ORDER BY s.created_at DESC LIMIT 1'
+  ).bind(organizationId).first();
+  if (!sub) return { allowed: false, reason: 'subscription_missing' };
+
+  const graceRows = await db.prepare(
+    'SELECT dimension,ends_at FROM saas_limit_graces WHERE organization_id=?'
+  ).bind(organizationId).all();
+  const graces = new Map((graceRows.results || []).map(row => [row.dimension, Number(row.ends_at)]));
+
+  if (hotelId) {
+    const hotels = await db.prepare(
+      'SELECT id FROM saas_hotels WHERE organization_id=? AND status=? ORDER BY created_at,id'
+    ).bind(organizationId,'active').all();
+    const index = (hotels.results || []).findIndex(row => row.id === hotelId);
+    if (index >= Number(sub.hotel_limit) && (graces.get('hotels') === undefined || now > graces.get('hotels'))) {
+      return { allowed: false, reason: 'hotel_limit_grace_expired', dimension: 'hotels' };
+    }
+  }
+
+  const users = await db.prepare(
+    'SELECT m.user_id,MIN(m.created_at) AS first_seen FROM saas_memberships m ' +
+    'JOIN saas_hotels h ON h.id=m.hotel_id WHERE h.organization_id=? AND m.status=? ' +
+    'GROUP BY m.user_id ORDER BY first_seen,m.user_id'
+  ).bind(organizationId,'active').all();
+  const userIndex = (users.results || []).findIndex(row => row.user_id === userId);
+  if (userIndex >= Number(sub.user_limit) && (graces.get('users') === undefined || now > graces.get('users'))) {
+    return { allowed: false, reason: 'user_limit_grace_expired', dimension: 'users' };
+  }
+  return { allowed: true };
+}
+
 async function subscriptionIsActive(db, organizationId) {
   const sub = await db.prepare(
     'SELECT status,current_period_end FROM saas_subscriptions WHERE organization_id=? ORDER BY created_at DESC LIMIT 1'
@@ -247,6 +284,8 @@ export default {
         if (!sub || !['trialing','active'].includes(sub.status) || Number(sub.current_period_end) <= Date.now()) {
           return bad('subscription_inactive',402);
         }
+        const entitlement = await organizationWriteEntitlement(db,organizationId,a.user.user_id,null);
+        if (!entitlement.allowed) return bad(entitlement.reason,403,{dimension:entitlement.dimension});
         const hotelId = crypto.randomUUID(), membershipId = crypto.randomUUID(), now = Date.now();
         const results = await db.batch([
           db.prepare(
@@ -266,6 +305,56 @@ export default {
           'VALUES(?,?,?,?,?,?,?,?,?)'
         ).bind(crypto.randomUUID(),organizationId,hotelId,a.user.user_id,'hotel.created','hotel',hotelId,JSON.stringify({name}),now).run();
         return json({ok:true,hotel:{id:hotelId,name,organizationId,role:'hotel_admin'},hotelLimit:Number(sub.hotel_limit)},201);
+      }
+
+      /* ---------- SaaS: تغيير باقة المؤسسة وتطبيق مهلة التخفيض ---------- */
+      if (path === '/api/saas/subscription/change-plan' && req.method === 'POST') {
+        const a = await saasAuth(req,db);
+        if (a.err) return a.err;
+        const b = await req.json().catch(() => null);
+        const organizationId = String(b?.organizationId || '');
+        const planCode = String(b?.planCode || '').trim().toLowerCase();
+        if (!organizationId || !['starter','pro','enterprise'].includes(planCode)) return bad('organization_and_valid_plan_required');
+        const owner = await db.prepare(
+          'SELECT m.role FROM saas_memberships m JOIN saas_hotels h ON h.id=m.hotel_id ' +
+          'WHERE m.user_id=? AND h.organization_id=? AND m.status=? AND h.status=?'
+        ).bind(a.user.user_id,organizationId,'active','active').first();
+        if (!owner || owner.role !== 'hotel_admin') return bad('organization_admin_required',403);
+        if (!(await subscriptionIsActive(db,organizationId))) return bad('subscription_inactive',402);
+        const target = await db.prepare('SELECT id,hotel_limit,user_limit FROM saas_subscription_plans WHERE code=? AND is_active=1').bind(planCode).first();
+        if (!target) return bad('plan_not_found',404);
+        const current = await db.prepare(
+          'SELECT s.id,s.plan_id,p.hotel_limit,p.user_limit FROM saas_subscriptions s ' +
+          'JOIN saas_subscription_plans p ON p.id=s.plan_id WHERE s.organization_id=? ORDER BY s.created_at DESC LIMIT 1'
+        ).bind(organizationId).first();
+        if (!current) return bad('subscription_not_found',404);
+        const now = Date.now(), graceEnd = now + 30*86400000;
+        const hotelUsage = await db.prepare('SELECT COUNT(*) AS n FROM saas_hotels WHERE organization_id=? AND status=?').bind(organizationId,'active').first();
+        const userUsage = await db.prepare(
+          'SELECT COUNT(DISTINCT m.user_id) AS n FROM saas_memberships m JOIN saas_hotels h ON h.id=m.hotel_id ' +
+          'WHERE h.organization_id=? AND m.status=?'
+        ).bind(organizationId,'active').first();
+        const hotelExcess = Number(hotelUsage?.n||0) > Number(target.hotel_limit);
+        const userExcess = Number(userUsage?.n||0) > Number(target.user_limit);
+        const statements = [
+          db.prepare('UPDATE saas_subscriptions SET plan_id=?,updated_at=? WHERE id=?').bind(target.id,now,current.id),
+          db.prepare('DELETE FROM saas_limit_graces WHERE organization_id=?').bind(organizationId)
+        ];
+        if (hotelExcess) statements.push(db.prepare(
+          'INSERT INTO saas_limit_graces(organization_id,dimension,limit_value,started_at,ends_at,source_subscription_id,created_at,updated_at) VALUES(?,?,?,?,?,?,?,?)'
+        ).bind(organizationId,'hotels',Number(target.hotel_limit),now,graceEnd,current.id,now,now));
+        if (userExcess) statements.push(db.prepare(
+          'INSERT INTO saas_limit_graces(organization_id,dimension,limit_value,started_at,ends_at,source_subscription_id,created_at,updated_at) VALUES(?,?,?,?,?,?,?,?)'
+        ).bind(organizationId,'users',Number(target.user_limit),now,graceEnd,current.id,now,now));
+        statements.push(db.prepare(
+          'INSERT INTO saas_audit_events(id,organization_id,actor_user_id,action,entity_type,entity_id,metadata_json,created_at) VALUES(?,?,?,?,?,?,?,?)'
+        ).bind(crypto.randomUUID(),organizationId,a.user.user_id,'subscription.plan_changed','subscription',current.id,JSON.stringify({
+          fromPlanId:current.plan_id,toPlanId:target.id,hotelLimit:Number(target.hotel_limit),userLimit:Number(target.user_limit),
+          excessHotels:hotelExcess,excessUsers:userExcess,graceEndsAt:(hotelExcess||userExcess)?graceEnd:null
+        }),now));
+        await db.batch(statements);
+        return json({ok:true,planCode,gracePeriodDays:30,graceEndsAt:(hotelExcess||userExcess)?graceEnd:null,
+          excess:{hotels:hotelExcess,users:userExcess},policy:'No data is deleted. Excess hotels and users become read-only after the grace period.'});
       }
 
       /* ---------- SaaS: بيانات المستخدم والفنادق المصرح بها ---------- */
@@ -299,6 +388,7 @@ export default {
         const access = await hotelAccess(db,a.user.user_id,hotelId);
         if (!access) return bad('hotel_access_denied',403);
         if (req.method !== 'GET' && !(await subscriptionIsActive(db,access.organization_id))) return bad('subscription_inactive',402);
+        if (req.method !== 'GET') { const entitlement = await organizationWriteEntitlement(db,access.organization_id,a.user.user_id,hotelId); if (!entitlement.allowed) return bad(entitlement.reason,403,{dimension:entitlement.dimension}); }
         if (req.method === 'GET') {
           const page=Math.max(1,Number.parseInt(url.searchParams.get('page')||'1',10)||1);
           const pageSize=Math.min(100,Math.max(1,Number.parseInt(url.searchParams.get('pageSize')||'50',10)||50));
@@ -339,6 +429,7 @@ export default {
         const access = await hotelAccess(db,a.user.user_id,hotelId);
         if (!access) return bad('hotel_access_denied',403);
         if (req.method !== 'GET' && !(await subscriptionIsActive(db,access.organization_id))) return bad('subscription_inactive',402);
+        if (req.method !== 'GET') { const entitlement = await organizationWriteEntitlement(db,access.organization_id,a.user.user_id,hotelId); if (!entitlement.allowed) return bad(entitlement.reason,403,{dimension:entitlement.dimension}); }
         if (req.method === 'PATCH') {
           if (!['hotel_admin','manager','engineer'].includes(access.role)) return bad('role_forbidden',403);
           const taskId=String(b?.taskId||''), status=['open','in_progress','blocked','completed','cancelled'].includes(b?.status)?b.status:null;
@@ -394,6 +485,7 @@ export default {
         const access = await hotelAccess(db,a.user.user_id,hotelId);
         if (!access) return bad('hotel_access_denied',403);
         if (req.method !== 'GET' && !(await subscriptionIsActive(db,access.organization_id))) return bad('subscription_inactive',402);
+        if (req.method !== 'GET') { const entitlement = await organizationWriteEntitlement(db,access.organization_id,a.user.user_id,hotelId); if (!entitlement.allowed) return bad(entitlement.reason,403,{dimension:entitlement.dimension}); }
         if (req.method === 'PATCH') {
           if (!['hotel_admin','manager'].includes(access.role)) return bad('role_forbidden',403);
           const requestId=String(b?.requestId||''), next=String(b?.status||'');
@@ -446,6 +538,7 @@ export default {
         const access=await hotelAccess(db,a.user.user_id,hotelId);
         if(!access) return bad('hotel_access_denied',403);
         if (req.method !== 'GET' && !(await subscriptionIsActive(db,access.organization_id))) return bad('subscription_inactive',402);
+        if (req.method !== 'GET') { const entitlement = await organizationWriteEntitlement(db,access.organization_id,a.user.user_id,hotelId); if (!entitlement.allowed) return bad(entitlement.reason,403,{dimension:entitlement.dimension}); }
         if(req.method==='GET'){
           const page=Math.max(1,Number.parseInt(url.searchParams.get('page')||'1',10)||1);
           const pageSize=Math.min(100,Math.max(1,Number.parseInt(url.searchParams.get('pageSize')||'50',10)||50));
@@ -478,6 +571,7 @@ export default {
         const access = await hotelAccess(db,a.user.user_id,hotelId);
         if (!access) return bad('hotel_access_denied',403);
         if (req.method !== 'GET' && !(await subscriptionIsActive(db,access.organization_id))) return bad('subscription_inactive',402);
+        if (req.method !== 'GET') { const entitlement = await organizationWriteEntitlement(db,access.organization_id,a.user.user_id,hotelId); if (!entitlement.allowed) return bad(entitlement.reason,403,{dimension:entitlement.dimension}); }
         if (req.method === 'PATCH') {
           if (!['hotel_admin','manager','engineer','technician'].includes(access.role)) return bad('role_forbidden',403);
           const recordId=String(b?.recordId||''), status=['open','scheduled','in_progress','completed','cancelled'].includes(b?.status)?b.status:null;
@@ -523,6 +617,7 @@ export default {
         const access = await hotelAccess(db,a.user.user_id,hotelId);
         if (!access) return bad('hotel_access_denied',403);
         if (req.method !== 'GET' && !(await subscriptionIsActive(db,access.organization_id))) return bad('subscription_inactive',402);
+        if (req.method !== 'GET') { const entitlement = await organizationWriteEntitlement(db,access.organization_id,a.user.user_id,hotelId); if (!entitlement.allowed) return bad(entitlement.reason,403,{dimension:entitlement.dimension}); }
         if (req.method === 'GET') {
           const page=Math.max(1,Number.parseInt(url.searchParams.get('page')||'1',10)||1);
           const pageSize=Math.min(100,Math.max(1,Number.parseInt(url.searchParams.get('pageSize')||'50',10)||50));
@@ -590,6 +685,8 @@ export default {
           return json({ok:true,invitations:rows.results||[],pagination:{page,pageSize,total,totalPages:Math.ceil(total/pageSize)}});
         }
         if (!(await subscriptionIsActive(db,access.organization_id))) return bad('subscription_inactive',402);
+        const entitlement = await organizationWriteEntitlement(db,access.organization_id,a.user.user_id,hotelId);
+        if (!entitlement.allowed) return bad(entitlement.reason,403,{dimension:entitlement.dimension});
         const email=cleanEmail(b?.email);
         const role=['manager','engineer','technician','viewer'].includes(b?.role)?b.role:null;
         if(!email||!role) return bad('valid_email_and_role_required');
