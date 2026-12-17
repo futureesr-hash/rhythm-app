@@ -89,7 +89,7 @@ Use synthetic records and a dedicated test email address. Verify:
 8. Expired subscriptions keep read endpoints available but block operational writes, membership changes, invitation creation and invitation acceptance; pending invitations can still be cancelled. Export endpoints still require implementation and verification.
 9. Asset limits are enforced across the entire organization, not separately per hotel.
 10. Assets, tasks, purchase requests, warranties, maintenance, members and invitations return pagination metadata (`page`, `pageSize`, `total`, `totalPages`).
-11. The three migrations can be applied to an empty staging database and the smoke test workflow remains green.
+11. The four migrations can be applied to an empty staging database and the smoke test workflow remains green.\n12. Downgrade an organization with synthetic excess hotels/users: verify all records remain readable during the 30-day grace period, writes to excess hotels and by excess users are rejected after the grace deadline, and upgrading clears the grace restriction. Verify the audit event records the plan change and grace end.
 
 Do not treat the GitHub migration smoke test as a substitute for these live API tests.
 
@@ -97,7 +97,7 @@ Do not treat the GitHub migration smoke test as a substitute for these live API 
 
 - Set and verify `CORS_ORIGINS` with exact portal/client origins; do not use wildcard origins.
 - Add email verification and password recovery.
-- Complete plan enforcement for hotel/user limits and feature entitlements.
+- Complete feature entitlement enforcement and validate downgrade grace behavior with live D1/API tests.
 - Add comprehensive audit-event writes for every sensitive mutation.
 - Run browser/mobile end-to-end tests and tenant-isolation tests.
 - Confirm backup and recovery procedures.
