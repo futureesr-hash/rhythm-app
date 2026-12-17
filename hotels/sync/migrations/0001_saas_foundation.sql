@@ -1,0 +1,180 @@
+-- RHYTHM SaaS foundation (additive migration).
+-- Existing room/device sync tables remain intact for backward compatibility.
+
+CREATE TABLE IF NOT EXISTS organizations (
+  id TEXT PRIMARY KEY,
+  name TEXT NOT NULL,
+  slug TEXT NOT NULL UNIQUE,
+  status TEXT NOT NULL DEFAULT 'active' CHECK (status IN ('active','suspended','cancelled')),
+  created_at INTEGER NOT NULL,
+  updated_at INTEGER NOT NULL
+);
+
+CREATE TABLE IF NOT EXISTS hotel_accounts (
+  id TEXT PRIMARY KEY,
+  organization_id TEXT NOT NULL REFERENCES organizations(id) ON DELETE CASCADE,
+  name TEXT NOT NULL,
+  code TEXT,
+  address TEXT,
+  timezone TEXT NOT NULL DEFAULT 'Africa/Cairo',
+  status TEXT NOT NULL DEFAULT 'active' CHECK (status IN ('active','suspended','archived')),
+  created_at INTEGER NOT NULL,
+  updated_at INTEGER NOT NULL
+);
+CREATE INDEX IF NOT EXISTS hotel_accounts_org ON hotel_accounts(organization_id);
+
+CREATE TABLE IF NOT EXISTS app_users (
+  id TEXT PRIMARY KEY,
+  email TEXT NOT NULL COLLATE NOCASE UNIQUE,
+  display_name TEXT NOT NULL,
+  password_hash TEXT,
+  status TEXT NOT NULL DEFAULT 'invited' CHECK (status IN ('invited','active','disabled')),
+  email_verified_at INTEGER,
+  last_login_at INTEGER,
+  created_at INTEGER NOT NULL,
+  updated_at INTEGER NOT NULL
+);
+
+CREATE TABLE IF NOT EXISTS hotel_memberships (
+  id TEXT PRIMARY KEY,
+  user_id TEXT NOT NULL REFERENCES app_users(id) ON DELETE CASCADE,
+  hotel_id TEXT NOT NULL REFERENCES hotel_accounts(id) ON DELETE CASCADE,
+  role TEXT NOT NULL CHECK (role IN ('hotel_admin','manager','engineer','technician','viewer')),
+  status TEXT NOT NULL DEFAULT 'active' CHECK (status IN ('active','invited','suspended')),
+  created_at INTEGER NOT NULL,
+  UNIQUE(user_id, hotel_id)
+);
+CREATE INDEX IF NOT EXISTS memberships_user ON hotel_memberships(user_id, status);
+CREATE INDEX IF NOT EXISTS memberships_hotel ON hotel_memberships(hotel_id, status);
+
+CREATE TABLE IF NOT EXISTS subscription_plans (
+  id TEXT PRIMARY KEY,
+  code TEXT NOT NULL UNIQUE,
+  name TEXT NOT NULL,
+  description TEXT,
+  billing_period TEXT NOT NULL DEFAULT 'monthly' CHECK (billing_period IN ('monthly','yearly')),
+  price_minor INTEGER NOT NULL DEFAULT 0 CHECK (price_minor >= 0),
+  currency TEXT NOT NULL DEFAULT 'EGP',
+  hotel_limit INTEGER NOT NULL DEFAULT 1 CHECK (hotel_limit > 0),
+  user_limit INTEGER NOT NULL DEFAULT 5 CHECK (user_limit > 0),
+  asset_limit INTEGER NOT NULL DEFAULT 500 CHECK (asset_limit > 0),
+  features_json TEXT NOT NULL DEFAULT '{}',
+  is_active INTEGER NOT NULL DEFAULT 1,
+  created_at INTEGER NOT NULL,
+  updated_at INTEGER NOT NULL
+);
+
+CREATE TABLE IF NOT EXISTS hotel_subscriptions (
+  id TEXT PRIMARY KEY,
+  organization_id TEXT NOT NULL REFERENCES organizations(id) ON DELETE CASCADE,
+  plan_id TEXT NOT NULL REFERENCES subscription_plans(id),
+  status TEXT NOT NULL CHECK (status IN ('trialing','active','past_due','cancelled','expired')),
+  starts_at INTEGER NOT NULL,
+  current_period_start INTEGER NOT NULL,
+  current_period_end INTEGER NOT NULL,
+  cancel_at_period_end INTEGER NOT NULL DEFAULT 0,
+  external_customer_id TEXT,
+  external_subscription_id TEXT,
+  created_at INTEGER NOT NULL,
+  updated_at INTEGER NOT NULL
+);
+CREATE INDEX IF NOT EXISTS subscriptions_org_status ON hotel_subscriptions(organization_id, status);
+
+CREATE TABLE IF NOT EXISTS hotel_invitations (
+  id TEXT PRIMARY KEY,
+  hotel_id TEXT NOT NULL REFERENCES hotel_accounts(id) ON DELETE CASCADE,
+  email TEXT NOT NULL COLLATE NOCASE,
+  role TEXT NOT NULL CHECK (role IN ('hotel_admin','manager','engineer','technician','viewer')),
+  token_hash TEXT NOT NULL UNIQUE,
+  expires_at INTEGER NOT NULL,
+  accepted_at INTEGER,
+  created_by TEXT REFERENCES app_users(id),
+  created_at INTEGER NOT NULL
+);
+CREATE INDEX IF NOT EXISTS invitations_hotel_email ON hotel_invitations(hotel_id, email);
+
+CREATE TABLE IF NOT EXISTS hotel_tasks (
+  id TEXT PRIMARY KEY,
+  hotel_id TEXT NOT NULL REFERENCES hotel_accounts(id) ON DELETE CASCADE,
+  title TEXT NOT NULL,
+  description TEXT,
+  priority TEXT NOT NULL DEFAULT 'normal' CHECK (priority IN ('low','normal','high','urgent')),
+  status TEXT NOT NULL DEFAULT 'open' CHECK (status IN ('open','in_progress','blocked','completed','cancelled')),
+  assigned_to TEXT REFERENCES app_users(id),
+  due_at INTEGER,
+  related_asset_id TEXT,
+  created_by TEXT REFERENCES app_users(id),
+  created_at INTEGER NOT NULL,
+  updated_at INTEGER NOT NULL
+);
+CREATE INDEX IF NOT EXISTS tasks_hotel_status_due ON hotel_tasks(hotel_id, status, due_at);
+
+CREATE TABLE IF NOT EXISTS purchase_requests (
+  id TEXT PRIMARY KEY,
+  hotel_id TEXT NOT NULL REFERENCES hotel_accounts(id) ON DELETE CASCADE,
+  request_number TEXT NOT NULL,
+  status TEXT NOT NULL DEFAULT 'draft' CHECK (status IN ('draft','submitted','approved','rejected','ordered','received','cancelled')),
+  priority TEXT NOT NULL DEFAULT 'normal' CHECK (priority IN ('low','normal','high','urgent')),
+  reason TEXT,
+  requested_by TEXT REFERENCES app_users(id),
+  reviewed_by TEXT REFERENCES app_users(id),
+  reviewed_at INTEGER,
+  created_at INTEGER NOT NULL,
+  updated_at INTEGER NOT NULL,
+  UNIQUE(hotel_id, request_number)
+);
+
+CREATE TABLE IF NOT EXISTS purchase_request_items (
+  id TEXT PRIMARY KEY,
+  request_id TEXT NOT NULL REFERENCES purchase_requests(id) ON DELETE CASCADE,
+  description TEXT NOT NULL,
+  quantity REAL NOT NULL CHECK (quantity > 0),
+  unit TEXT,
+  estimated_unit_price_minor INTEGER CHECK (estimated_unit_price_minor IS NULL OR estimated_unit_price_minor >= 0),
+  related_asset_id TEXT
+);
+CREATE INDEX IF NOT EXISTS purchase_items_request ON purchase_request_items(request_id);
+
+CREATE TABLE IF NOT EXISTS asset_maintenance (
+  id TEXT PRIMARY KEY,
+  hotel_id TEXT NOT NULL REFERENCES hotel_accounts(id) ON DELETE CASCADE,
+  asset_id TEXT NOT NULL,
+  maintenance_type TEXT NOT NULL CHECK (maintenance_type IN ('preventive','corrective','inspection')),
+  status TEXT NOT NULL DEFAULT 'open' CHECK (status IN ('open','scheduled','in_progress','completed','cancelled')),
+  issue_description TEXT,
+  action_taken TEXT,
+  reported_by TEXT REFERENCES app_users(id),
+  assigned_to TEXT REFERENCES app_users(id),
+  scheduled_at INTEGER,
+  completed_at INTEGER,
+  created_at INTEGER NOT NULL,
+  updated_at INTEGER NOT NULL
+);
+CREATE INDEX IF NOT EXISTS maintenance_hotel_status ON asset_maintenance(hotel_id, status);
+
+CREATE TABLE IF NOT EXISTS asset_warranties (
+  id TEXT PRIMARY KEY,
+  hotel_id TEXT NOT NULL REFERENCES hotel_accounts(id) ON DELETE CASCADE,
+  asset_id TEXT NOT NULL,
+  supplier TEXT,
+  reference_number TEXT,
+  starts_at INTEGER,
+  expires_at INTEGER,
+  notes TEXT,
+  created_at INTEGER NOT NULL,
+  updated_at INTEGER NOT NULL
+);
+CREATE INDEX IF NOT EXISTS warranties_hotel_expiry ON asset_warranties(hotel_id, expires_at);
+
+CREATE TABLE IF NOT EXISTS audit_events (
+  id TEXT PRIMARY KEY,
+  organization_id TEXT NOT NULL REFERENCES organizations(id) ON DELETE CASCADE,
+  hotel_id TEXT REFERENCES hotel_accounts(id) ON DELETE SET NULL,
+  actor_user_id TEXT REFERENCES app_users(id) ON DELETE SET NULL,
+  action TEXT NOT NULL,
+  entity_type TEXT NOT NULL,
+  entity_id TEXT,
+  metadata_json TEXT NOT NULL DEFAULT '{}',
+  created_at INTEGER NOT NULL
+);
+CREATE INDEX IF NOT EXISTS audit_org_created ON audit_events(organization_id, created_at);
