@@ -309,6 +309,69 @@ export default {
         return json({ok:true,record:{id,hotelId,assetId,maintenanceType:type,status:'open'}});
       }
 
+
+      /* ---------- SaaS: دعوة موظف للفندق ---------- */
+      if (path === '/api/saas/invitations' && (req.method === 'GET' || req.method === 'POST')) {
+        const a = await saasAuth(req,db);
+        if (a.err) return a.err;
+        const b = req.method === 'POST' ? await req.json().catch(() => null) : null;
+        const hotelId = String(req.method === 'GET' ? url.searchParams.get('hotelId') || '' : b?.hotelId || '');
+        const access = await hotelAccess(db,a.user.user_id,hotelId);
+        if (!access) return bad('hotel_access_denied',403);
+        if (!['hotel_admin','manager'].includes(access.role)) return bad('role_forbidden',403);
+        if (req.method === 'GET') {
+          const rows=await db.prepare('SELECT id,email,role,expires_at,accepted_at,created_at FROM saas_invitations WHERE hotel_id=? ORDER BY created_at DESC LIMIT 100').bind(hotelId).all();
+          return json({ok:true,invitations:rows.results||[]});
+        }
+        const email=cleanEmail(b?.email);
+        const role=['manager','engineer','technician','viewer'].includes(b?.role)?b.role:null;
+        if(!email||!role) return bad('valid_email_and_role_required');
+        const sub=await db.prepare(
+          'SELECT p.user_limit,s.status,s.current_period_end FROM saas_subscriptions s JOIN saas_subscription_plans p ON p.id=s.plan_id '+
+          'WHERE s.organization_id=? ORDER BY s.created_at DESC LIMIT 1'
+        ).bind(access.organization_id).first();
+        if(!sub||!['trialing','active'].includes(sub.status)||Number(sub.current_period_end)<=Date.now()) return bad('subscription_inactive',402);
+        const usage=await db.prepare(
+          'SELECT COUNT(DISTINCT m.user_id) AS n FROM saas_memberships m JOIN saas_hotels h ON h.id=m.hotel_id WHERE h.organization_id=? AND m.status=?'
+        ).bind(access.organization_id,'active').first();
+        const pending=await db.prepare(
+          'SELECT COUNT(*) AS n FROM saas_invitations i JOIN saas_hotels h ON h.id=i.hotel_id WHERE h.organization_id=? AND i.accepted_at IS NULL AND i.expires_at>?'
+        ).bind(access.organization_id,Date.now()).first();
+        if(Number(usage?.n||0)+Number(pending?.n||0)>=Number(sub.user_limit)) return bad('plan_user_limit_reached',403);
+        const existing=await db.prepare('SELECT id FROM saas_users WHERE email=?').bind(email).first();
+        if(existing){
+          const member=await db.prepare('SELECT id FROM saas_memberships WHERE user_id=? AND hotel_id=?').bind(existing.id,hotelId).first();
+          if(member) return bad('already_hotel_member',409);
+        }
+        const rawToken=randHex(32),id=crypto.randomUUID(),now=Date.now(),expiresAt=now+7*86400000;
+        await db.prepare('INSERT INTO saas_invitations(id,hotel_id,email,role,token_hash,expires_at,created_by,created_at) VALUES(?,?,?,?,?,?,?,?)')
+          .bind(id,hotelId,email,role,await sha256Hex(rawToken),expiresAt,a.user.user_id,now).run();
+        return json({ok:true,invitation:{id,email,role,expiresAt,token:rawToken},note:'يظهر رمز الدعوة مرة واحدة فقط. أرسله للموظف عبر قناة آمنة.'});
+      }
+
+      /* ---------- SaaS: قبول دعوة ---------- */
+      if (path === '/api/saas/invitations/accept' && req.method === 'POST') {
+        const a=await saasAuth(req,db);
+        if(a.err) return a.err;
+        const b=await req.json().catch(()=>null);
+        const rawToken=String(b?.token||'');
+        if(rawToken.length<32||rawToken.length>128) return bad('invalid_invitation',400);
+        const invitation=await db.prepare(
+          'SELECT * FROM saas_invitations WHERE token_hash=? AND accepted_at IS NULL AND expires_at>?'
+        ).bind(await sha256Hex(rawToken),Date.now()).first();
+        if(!invitation) return bad('invitation_invalid_or_expired',404);
+        if(String(invitation.email).toLowerCase()!==String(a.user.email).toLowerCase()) return bad('invitation_email_mismatch',403);
+        const hotel=await hotelAccess(db,a.user.user_id,invitation.hotel_id);
+        if(hotel) return bad('already_hotel_member',409);
+        const id=crypto.randomUUID(),now=Date.now();
+        await db.batch([
+          db.prepare('INSERT INTO saas_memberships(id,user_id,hotel_id,role,status,created_at) VALUES(?,?,?,?,?,?)')
+            .bind(id,a.user.user_id,invitation.hotel_id,invitation.role,'active',now),
+          db.prepare('UPDATE saas_invitations SET accepted_at=? WHERE id=? AND accepted_at IS NULL').bind(now,invitation.id)
+        ]);
+        return json({ok:true,hotelId:invitation.hotel_id,role:invitation.role});
+      }
+
       /* ---------- إنشاء غرفة ---------- */
       if (path === '/api/room' && req.method === 'POST') {
         const b = await req.json().catch(() => null);
