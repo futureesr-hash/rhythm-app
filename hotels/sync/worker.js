@@ -63,6 +63,13 @@ async function hotelAccess(db, userId, hotelId) {
   ).bind(userId,hotelId,'active','active','active').first();
 }
 
+async function subscriptionIsActive(db, organizationId) {
+  const sub = await db.prepare(
+    'SELECT status,current_period_end FROM saas_subscriptions WHERE organization_id=? ORDER BY created_at DESC LIMIT 1'
+  ).bind(organizationId).first();
+  return !!sub && ['trialing','active'].includes(sub.status) && Number(sub.current_period_end) > Date.now();
+}
+
 async function saasAuth(req, db) {
   const h = req.headers.get('authorization') || '';
   const token = h.startsWith('Bearer ') ? h.slice(7).trim() : '';
@@ -234,6 +241,7 @@ export default {
         const hotelId = String(req.method === 'GET' ? url.searchParams.get('hotelId') || '' : b?.hotelId || '');
         const access = await hotelAccess(db,a.user.user_id,hotelId);
         if (!access) return bad('hotel_access_denied',403);
+        if (!(await subscriptionIsActive(db,access.organization_id))) return bad('subscription_inactive',402);
         if (req.method === 'GET') {
           const rows = await db.prepare(
             'SELECT id,asset_code,name,category,location,status,notes,created_at,updated_at FROM saas_assets WHERE hotel_id=? ORDER BY asset_code LIMIT 2000'
@@ -268,6 +276,7 @@ export default {
         const hotelId = String(req.method === 'GET' ? url.searchParams.get('hotelId') || '' : b?.hotelId || '');
         const access = await hotelAccess(db,a.user.user_id,hotelId);
         if (!access) return bad('hotel_access_denied',403);
+        if (!(await subscriptionIsActive(db,access.organization_id))) return bad('subscription_inactive',402);
         if (req.method === 'GET') {
           const rows = await db.prepare(
             'SELECT id,title,description,priority,status,assigned_user_id,due_at,related_asset_id,created_by,created_at,updated_at ' +
@@ -286,6 +295,10 @@ export default {
             .bind(assigned,hotelId,'active').first();
           if (!member) return bad('assignee_not_hotel_member',400);
         }
+        if (b?.relatedAssetId) {
+          const related = await db.prepare('SELECT id FROM saas_assets WHERE id=? AND hotel_id=?').bind(String(b.relatedAssetId),hotelId).first();
+          if (!related) return bad('related_asset_not_found_for_hotel',404);
+        }
         const id = crypto.randomUUID(), now = Date.now();
         await db.prepare(
           'INSERT INTO saas_tasks(id,hotel_id,title,description,priority,status,assigned_user_id,due_at,related_asset_id,created_by,created_at,updated_at) VALUES(?,?,?,?,?,?,?,?,?,?,?,?)'
@@ -301,6 +314,7 @@ export default {
         const hotelId = String(req.method === 'GET' ? url.searchParams.get('hotelId') || '' : b?.hotelId || '');
         const access = await hotelAccess(db,a.user.user_id,hotelId);
         if (!access) return bad('hotel_access_denied',403);
+        if (!(await subscriptionIsActive(db,access.organization_id))) return bad('subscription_inactive',402);
         if (req.method === 'GET') {
           const rows = await db.prepare('SELECT * FROM saas_purchase_requests WHERE hotel_id=? ORDER BY created_at DESC LIMIT 200').bind(hotelId).all();
           return json({ok:true,requests:rows.results||[]});
@@ -329,6 +343,7 @@ export default {
         const hotelId=String(req.method==='GET'?url.searchParams.get('hotelId')||'':b?.hotelId||'');
         const access=await hotelAccess(db,a.user.user_id,hotelId);
         if(!access) return bad('hotel_access_denied',403);
+        if (!(await subscriptionIsActive(db,access.organization_id))) return bad('subscription_inactive',402);
         if(req.method==='GET'){
           const rows=await db.prepare(
             'SELECT w.id,w.asset_id,a.asset_code,a.name AS asset_name,w.supplier,w.reference_number,w.starts_at,w.expires_at,w.notes FROM saas_asset_warranties w JOIN saas_assets a ON a.id=w.asset_id AND a.hotel_id=w.hotel_id WHERE w.hotel_id=? ORDER BY w.expires_at LIMIT 1000'
@@ -355,10 +370,12 @@ export default {
         const hotelId = String(req.method === 'GET' ? url.searchParams.get('hotelId') || '' : b?.hotelId || '');
         const access = await hotelAccess(db,a.user.user_id,hotelId);
         if (!access) return bad('hotel_access_denied',403);
+        if (!(await subscriptionIsActive(db,access.organization_id))) return bad('subscription_inactive',402);
         if (req.method === 'GET') {
           const rows = await db.prepare('SELECT * FROM saas_maintenance WHERE hotel_id=? ORDER BY created_at DESC LIMIT 300').bind(hotelId).all();
           return json({ok:true,records:rows.results||[]});
         }
+        if (!['hotel_admin','manager','engineer','technician'].includes(access.role)) return bad('role_forbidden',403);
         const assetId=cleanText(b?.assetId,100);
         const issue=cleanText(b?.issueDescription,2000);
         const asset = assetId ? await db.prepare('SELECT id FROM saas_assets WHERE id=? AND hotel_id=?').bind(assetId,hotelId).first() : null;
