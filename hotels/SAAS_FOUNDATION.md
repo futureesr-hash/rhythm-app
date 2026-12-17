@@ -62,6 +62,10 @@ The Worker now contains the following first-pass routes:
 - `GET/POST /api/saas/purchase-requests`: lists and creates purchase requests and their line items for an authorized hotel.
 - `GET/POST /api/saas/maintenance`: lists and creates maintenance records for an authorized hotel.
 
+- `GET/POST /api/saas/invitations`: hotel managers/admins can list invitations and issue time-limited, single-use invitations; the raw token is returned only at creation.
+- `POST /api/saas/invitations/accept`: a signed-in user whose email matches the invitation can join the hotel.
+
+
 A first mobile-friendly Arabic customer portal is available at `hotels/saas/`. It currently supports registration/login and basic task, purchase-request and maintenance entry. It asks the operator to configure the deployed Worker URL.
 
 ## Security and release status
