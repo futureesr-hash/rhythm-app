@@ -48,7 +48,7 @@ function safeEqual(a, b) {
 }
 function cleanEmail(value) {
   const email = String(value || '').trim().toLowerCase();
-  return email.length <= 190 && /^[^\\s@]+@[^\\s@]+\\.[^\\s@]+$/.test(email) ? email : null;
+  return email.length <= 190 && /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email) ? email : null;
 }
 function cleanText(value, max = 100) {
   return String(value || '').trim().replace(/[<>]/g, '').slice(0, max);
