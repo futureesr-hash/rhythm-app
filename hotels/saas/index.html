@@ -101,7 +101,13 @@ async function call(path,method='GET',body=null){
  if(!api)throw Error('احفظ رابط API أولاً');
  const res=await fetch(api.replace(/\/+$/,'')+path,{method,headers:{'content-type':'application/json',...(token?{authorization:'Bearer '+token}:{})},...(body?{body:JSON.stringify(body)}:{})});
  const data=await res.json().catch(()=>({}));
- if(!res.ok||!data.ok)throw Error(data.error||'تعذر تنفيذ الطلب');
+ if(!res.ok||!data.ok){
+  if(data.error==='plan_hotel_limit_reached'){
+   const limit=new Intl.NumberFormat('ar-EG').format(Number(data.hotelLimit||1));
+   throw Error('وصلت للحد الأقصى لعدد الفنادق في باقتك ('+limit+').');
+  }
+  throw Error(data.error||'تعذر تنفيذ الطلب');
+ }
  return data;
 }
 function showAuth(){ $('setup').classList.remove('hidden');$('auth').classList.remove('hidden');$('app').classList.add('hidden');$('logout').classList.add('hidden');}
