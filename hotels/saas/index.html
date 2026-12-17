@@ -121,7 +121,7 @@ async function loadWorkspace(){
 function renderHotels(){
  $('hotelSwitcher').innerHTML=hotels.map(h=>'<option value="'+esc(h.hotel_id)+'">'+esc(h.hotel_name)+'</option>').join('');
  $('hotelSwitcher').value=hotelId;
- const isAdmin=hotels.some(h=>h.role==='hotel_admin');
+ const isAdmin=hotels.some(h=>h.hotel_id===hotelId&&h.role==='hotel_admin');
  $('createHotelForm').classList.toggle('hidden',!isAdmin);
 }
 async function loadMe(){
@@ -141,7 +141,7 @@ $('hotelSwitcher').onchange=async()=>{
 };
 $('createHotelForm').onsubmit=async e=>{
  e.preventDefault();const name=new FormData(e.currentTarget).get('name');
- const organizationId=hotels[0]?.organization_id;if(!organizationId){message('hotelMsg','تعذر تحديد المؤسسة.',true);return}
+ const organizationId=hotels.find(h=>h.hotel_id===hotelId)?.organization_id;if(!organizationId){message('hotelMsg','تعذر تحديد المؤسسة.',true);return}
  try{
   const d=await call('/api/saas/hotels','POST',{name,organizationId});
   message('hotelMsg','تم إنشاء الفندق بنجاح.');e.currentTarget.reset();
