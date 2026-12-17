@@ -31,56 +31,29 @@ The additive migrations `sync/migrations/0001_saas_foundation.sql`, `0002_identi
 
 The repository's existing account and operations tables (including users, hotel accounts, memberships, subscriptions, tasks, purchase requests and maintenance) are not redefined here. Their live D1 schemas must be inspected and reconciled before adding indexes, constraints or API logic. The existing `rooms`, `devices`, `items` and `seqs` sync tables are retained.
 
-## Deployment safety
-
-1. Back up the current D1 database before applying any migration.
-2. Inspect the current D1 schema first; this repository already has account and operations tables in use.
-3. Apply the namespaced migration to a non-production D1 database first.
-4. Verify table creation and confirm no existing customer data or tables were changed.
-5. Do not expose registration, login, invitations, subscription changes or hotel data APIs until server-side authentication, authorization, tenant scoping, validation and rate limiting are implemented and tested.
-6. Existing survey data must be mapped to the correct hotel through an explicit, reviewed import; do not silently attach room data to a customer account.
-
-## Implementation sequence
-
-1. Tenant identity and secure authentication.
-2. Membership authorization and hotel data isolation.
-3. Subscription entitlements and plan limits.
-4. Operational APIs for tasks, assets, purchase requests, warranties and maintenance.
-5. Hotel manager and staff screens.
-6. Platform admin, billing integration, audit review and end-to-end tests.
-
-No production database migration or deployment is performed by this source change.
-
 ## Implemented API foundation in this branch
 
-The Worker now contains the following first-pass routes:
+The Worker contains first-pass routes for registration, login, session lookup/logout, assets, tasks, purchase requests, maintenance, warranties, hotel members and invitations. All hotel operations must resolve an active membership server-side and scope records to that hotel. The customer portal is available at `hotels/saas/` and provides an Arabic, mobile-friendly first pass for these workflows.
 
-- `POST /api/saas/register`: creates an organization, its first hotel, a hotel-admin membership, a 14-day trial subscription and a session.
-- `POST /api/saas/login`: verifies credentials and issues an opaque bearer session.
-- `GET /api/saas/me`: returns the signed-in user and only hotels reached through active memberships.
-- `POST /api/saas/logout`: revokes the current session.
-- `GET/POST /api/saas/assets`: lists and creates hotel-scoped asset records, enforcing the current plan asset limit.
-- `GET/POST/PATCH /api/saas/tasks`: lists and creates tasks, and updates task status/assignee after checking hotel membership, role, subscription and same-hotel assignee/asset ownership.
-- `GET/POST/PATCH /api/saas/purchase-requests`: lists and creates purchase requests and their line items; managers/admins can approve or reject submitted requests, then advance approved requests to ordered and received.
-- `GET/POST/PATCH /api/saas/maintenance`: lists and creates maintenance records, and updates status, assignee and action taken; records must reference an asset and assignee registered to that same hotel.
-- `GET/POST /api/saas/warranties`: lists and creates warranty records only for assets registered to the same hotel.
-- `GET/POST /api/saas/members`: lists hotel members; hotel admins can change roles or suspend/reactivate members, with protection against removing the final hotel admin.
+## CI validation
 
-- `GET/POST /api/saas/invitations`: hotel managers/admins can list invitations and issue time-limited, single-use invitations; the raw token is returned only at creation.
-- `POST /api/saas/invitations/accept`: a signed-in user whose email matches the invitation can join the hotel.
+GitHub Actions runs JavaScript syntax validation and a SQLite migration smoke test when Worker, migration or test files change. This verifies syntax and repeatable table/plan creation on a local SQLite database; it does not verify live Cloudflare D1 behavior, API authorization, tenant isolation or browser workflows.
 
+## Deployment safety
 
-The maintenance form now selects an existing inventory asset and submits its internal ID, matching the Worker API contract. A first mobile-friendly Arabic customer portal is available at `hotels/saas/`. It supports registration/login, task and purchase-request entry, maintenance reporting, hotel staff invitations and member controls, asset inventory and warranty entry. It asks the operator to configure the deployed Worker URL. Invitation tokens are displayed once and must be sent to the invited employee through a secure channel.
+A separate staging-only deployment procedure is documented in [STAGING_RUNBOOK.md](sync/STAGING_RUNBOOK.md). It requires a newly created D1 database named `rhythm-hotels-staging`, a verified database ID, a pre-migration export, and a separate Wrangler config. The existing `sync/wrangler.toml` points to the production database and must not be used for staging migrations or deployment.
+
+No production database migration, Worker deployment, PR merge or production data change is performed by this branch update.
 
 ## Security and release status
 
-This is an implementation foundation, not a production-ready authentication or billing release. Before public customer onboarding:
+This is an implementation foundation, not a production-ready authentication or billing release. Before real customer onboarding:
+- replace the current wildcard CORS policy with an explicit portal-origin allowlist;
 - add email verification, password reset and account recovery;
-- complete subscription entitlement checks for hotel/user creation and all paid features; current checks cover invitation issuance and operational asset/task/purchase/maintenance/warranty access, but plan-limit enforcement is not yet comprehensive;
-- complete hotel creation/switching and expose the new task, purchasing and maintenance update endpoints in the portal UI;
-- add audit coverage for all mutations, stronger abuse controls and security headers;
-- review CORS origins and deploy the portal and Worker on the intended production origins;
-- test tenant isolation, invalid/expired/revoked sessions, concurrent requests and D1 migrations in staging;
-- verify the migration against a backup and a staging copy of the actual D1 database.
+- complete subscription entitlement enforcement for hotel/user limits and paid features;
+- complete hotel creation/switching and expose all operational update endpoints in the portal UI;
+- add comprehensive audit writes for sensitive mutations and stronger abuse controls;
+- test tenant isolation, invalid/expired/revoked sessions, invitations and concurrent requests against staging;
+- review backups, recovery and security configuration.
 
-The initial plan prices are placeholders (zero) and no payment gateway is connected. The 14-day trial is a technical default only; commercial pricing and payment collection are not active.
+Plan prices are placeholders (zero) and no payment gateway is connected. The 14-day trial is a technical default only; commercial pricing and payment collection are not active.
