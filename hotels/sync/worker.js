@@ -364,9 +364,15 @@ export default {
         const hotel=await hotelAccess(db,a.user.user_id,invitation.hotel_id);
         if(hotel) return bad('already_hotel_member',409);
         const id=crypto.randomUUID(),now=Date.now();
+        const prior=await db.prepare('SELECT id FROM saas_memberships WHERE user_id=? AND hotel_id=?')
+          .bind(a.user.user_id,invitation.hotel_id).first();
+        const membershipWrite=prior
+          ? db.prepare('UPDATE saas_memberships SET role=?,status=?,created_at=? WHERE id=?')
+              .bind(invitation.role,'active',now,prior.id)
+          : db.prepare('INSERT INTO saas_memberships(id,user_id,hotel_id,role,status,created_at) VALUES(?,?,?,?,?,?)')
+              .bind(id,a.user.user_id,invitation.hotel_id,invitation.role,'active',now);
         await db.batch([
-          db.prepare('INSERT INTO saas_memberships(id,user_id,hotel_id,role,status,created_at) VALUES(?,?,?,?,?,?)')
-            .bind(id,a.user.user_id,invitation.hotel_id,invitation.role,'active',now),
+          membershipWrite,
           db.prepare('UPDATE saas_invitations SET accepted_at=? WHERE id=? AND accepted_at IS NULL').bind(now,invitation.id)
         ]);
         return json({ok:true,hotelId:invitation.hotel_id,role:invitation.role});
