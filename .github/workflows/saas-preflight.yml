@@ -1,0 +1,31 @@
+name: RHYTHM SaaS preflight
+
+on:
+  pull_request:
+    paths:
+      - "hotels/sync/worker.js"
+      - "hotels/sync/migrations/**"
+      - "hotels/sync/tests/**"
+      - ".github/workflows/saas-preflight.yml"
+  push:
+    branches:
+      - feature/saas-foundation
+    paths:
+      - "hotels/sync/worker.js"
+      - "hotels/sync/migrations/**"
+      - "hotels/sync/tests/**"
+      - ".github/workflows/saas-preflight.yml"
+
+permissions:
+  contents: read
+
+jobs:
+  preflight:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+      - name: Check Worker JavaScript syntax
+        run: node --check hotels/sync/worker.js
+      - name: Check D1 migration SQL
+        run: python hotels/sync/tests/migration_smoke.py
