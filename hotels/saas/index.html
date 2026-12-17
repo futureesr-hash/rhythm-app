@@ -46,6 +46,12 @@ small{color:var(--muted)}@media(max-width:650px){main{margin:12px auto}.grid,.st
 <section id="app" class="hidden">
 <div class="card">
 <div class="topline"><div><h1 id="welcome">لوحة الفندق</h1><div id="hotelName" class="muted"></div></div><span class="pill">تجربة أولية</span></div>
+<div class="card">
+<div class="topline"><div><h2>إدارة فنادق المجموعة</h2><div class="muted">اختار الفندق اللي هتشتغل عليه أو أضف فندق جديد حسب باقتك.</div></div></div>
+<div class="field"><label for="hotelSwitcher">الفندق الحالي</label><select id="hotelSwitcher"></select></div>
+<form id="createHotelForm" class="hidden"><div class="field"><label>اسم الفندق الجديد</label><input name="name" maxlength="120" required placeholder="مثال: RHYTHM Resort"></div><button>إضافة فندق للمجموعة</button></form>
+<div id="hotelMsg" class="status hidden"></div>
+</div>
 <div class="stats"><div class="stat"><b id="taskCount">0</b><small>إجمالي المهام</small></div><div class="stat"><b id="requestCount">0</b><small>طلبات الشراء</small></div><div class="stat"><b id="maintenanceCount">0</b><small>بلاغات الصيانة</small></div></div>
 </div>
 <div class="tabs"><button class="active" data-tab="tasks">المهام</button><button class="secondary" data-tab="purchase">طلبات الشراء</button><button class="secondary" data-tab="maintenance">الصيانة</button><button class="secondary" data-tab="team">فريق الفندق</button><button class="secondary" data-tab="assets">الأصول والضمان</button></div>
@@ -86,7 +92,7 @@ small{color:var(--muted)}@media(max-width:650px){main{margin:12px auto}.grid,.st
 <script>
 (function(){
 const $=id=>document.getElementById(id);
-let api=localStorage.getItem('rhythmSaasApi')||'', token=sessionStorage.getItem('rhythmSaasToken')||'', hotelId='', currentRole='', members=[];
+let api=localStorage.getItem('rhythmSaasApi')||'', token=sessionStorage.getItem('rhythmSaasToken')||'', hotelId='', currentRole='', members=[], hotels=[];
 $('api').value=api;
 function message(id,text,error){const el=$(id);el.textContent=text;el.classList.remove('hidden','error');if(error)el.classList.add('error');}
 function clearMessage(id){$(id).classList.add('hidden');}
@@ -108,7 +114,41 @@ $('registerTab').onclick=()=>{$('registerForm').classList.remove('hidden');$('lo
 async function authenticate(form,path){clearMessage('authMsg');const body=Object.fromEntries(new FormData(form).entries());try{const d=await call(path,'POST',body);token=d.token;sessionStorage.setItem('rhythmSaasToken',token);await loadMe()}catch(e){message('authMsg',e.message,true)}}
 $('loginForm').onsubmit=e=>{e.preventDefault();authenticate(e.currentTarget,'/api/saas/login')};
 $('registerForm').onsubmit=e=>{e.preventDefault();authenticate(e.currentTarget,'/api/saas/register')};
-async function loadMe(){try{const d=await call('/api/saas/me');const h=d.hotels||[];if(!h.length)throw Error('الحساب لا يملك فندقاً مفعلاً.');hotelId=h[0].hotel_id;currentRole=h[0].role;$('welcome').textContent='أهلاً '+d.user.displayName;$('hotelName').textContent=h.map(x=>x.hotel_name+' — '+x.role).join(' | ');showApp();await loadMembers();await Promise.all([loadTasks(),loadPurchases(),loadMaintenance(),loadAssets()])}catch(e){token='';sessionStorage.removeItem('rhythmSaasToken');showAuth();message('authMsg',e.message,true)}}
+async function loadWorkspace(){
+ await loadMembers();
+ await Promise.all([loadTasks(),loadPurchases(),loadMaintenance(),loadAssets()]);
+}
+function renderHotels(){
+ $('hotelSwitcher').innerHTML=hotels.map(h=>'<option value="'+esc(h.hotel_id)+'">'+esc(h.hotel_name)+'</option>').join('');
+ $('hotelSwitcher').value=hotelId;
+ const isAdmin=hotels.some(h=>h.role==='hotel_admin');
+ $('createHotelForm').classList.toggle('hidden',!isAdmin);
+}
+async function loadMe(){
+ try{
+  const d=await call('/api/saas/me');hotels=d.hotels||[];
+  if(!hotels.length)throw Error('الحساب لا يملك فندقاً مفعلاً.');
+  hotelId=hotels[0].hotel_id;currentRole=hotels[0].role;
+  $('welcome').textContent='أهلاً '+d.user.displayName;
+  $('hotelName').textContent=hotels[0].organization_name||'مجموعة الفنادق';
+  renderHotels();showApp();await loadWorkspace();
+ }catch(e){token='';sessionStorage.removeItem('rhythmSaasToken');showAuth();message('authMsg',e.message,true)}
+}
+$('hotelSwitcher').onchange=async()=>{
+ const selected=hotels.find(h=>h.hotel_id===$('hotelSwitcher').value);if(!selected)return;
+ hotelId=selected.hotel_id;currentRole=selected.role;renderHotels();
+ try{await loadWorkspace();message('globalMsg','تم التبديل للفندق: '+selected.hotel_name)}catch(e){message('globalMsg',e.message,true)}
+};
+$('createHotelForm').onsubmit=async e=>{
+ e.preventDefault();const name=new FormData(e.currentTarget).get('name');
+ const organizationId=hotels[0]?.organization_id;if(!organizationId){message('hotelMsg','تعذر تحديد المؤسسة.',true);return}
+ try{
+  const d=await call('/api/saas/hotels','POST',{name,organizationId});
+  message('hotelMsg','تم إنشاء الفندق بنجاح.');e.currentTarget.reset();
+  const me=await call('/api/saas/me');hotels=me.hotels||[];
+  hotelId=d.hotel.id;currentRole='hotel_admin';renderHotels();await loadWorkspace();
+ }catch(x){message('hotelMsg',x.message,true)}
+};
 const statusLabel={open:'مفتوحة',in_progress:'جاري التنفيذ',blocked:'متوقفة',completed:'مكتملة',cancelled:'ملغاة',submitted:'بانتظار الموافقة',approved:'تمت الموافقة',rejected:'مرفوض',ordered:'تم الطلب',received:'تم الاستلام',scheduled:'مجدولة'};
 function options(values,current){return values.map(v=>'<option value="'+v+'" '+(v===current?'selected':'')+'>'+(statusLabel[v]||v)+'</option>').join('')}
 function renderList(id,items,kind){
