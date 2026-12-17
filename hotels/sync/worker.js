@@ -292,7 +292,7 @@ export default {
         const hotelId = String(req.method === 'GET' ? url.searchParams.get('hotelId') || '' : b?.hotelId || '');
         const access = await hotelAccess(db,a.user.user_id,hotelId);
         if (!access) return bad('hotel_access_denied',403);
-        if (!(await subscriptionIsActive(db,access.organization_id))) return bad('subscription_inactive',402);
+        if (req.method !== 'GET' && !(await subscriptionIsActive(db,access.organization_id))) return bad('subscription_inactive',402);
         if (req.method === 'GET') {
           const rows = await db.prepare(
             'SELECT id,asset_code,name,category,location,status,notes,created_at,updated_at FROM saas_assets WHERE hotel_id=? ORDER BY asset_code LIMIT 2000'
@@ -302,7 +302,7 @@ export default {
         if (!['hotel_admin','manager','engineer','technician'].includes(access.role)) return bad('role_forbidden',403);
         const assetCode=cleanText(b?.assetCode,80),name=cleanText(b?.name,160);
         if(!assetCode||!name) return bad('asset_code_and_name_required');
-        const count=await db.prepare('SELECT COUNT(*) AS n FROM saas_assets WHERE hotel_id=?').bind(hotelId).first();
+        const count=await db.prepare('SELECT COUNT(*) AS n FROM saas_assets a JOIN saas_hotels h ON h.id=a.hotel_id WHERE h.organization_id=?').bind(access.organization_id).first();
         const sub=await db.prepare(
           'SELECT p.asset_limit,s.status,s.current_period_end FROM saas_subscriptions s JOIN saas_subscription_plans p ON p.id=s.plan_id WHERE s.organization_id=? ORDER BY s.created_at DESC LIMIT 1'
         ).bind(access.organization_id).first();
@@ -327,7 +327,7 @@ export default {
         const hotelId = String(req.method === 'GET' ? url.searchParams.get('hotelId') || '' : b?.hotelId || '');
         const access = await hotelAccess(db,a.user.user_id,hotelId);
         if (!access) return bad('hotel_access_denied',403);
-        if (!(await subscriptionIsActive(db,access.organization_id))) return bad('subscription_inactive',402);
+        if (req.method !== 'GET' && !(await subscriptionIsActive(db,access.organization_id))) return bad('subscription_inactive',402);
         if (req.method === 'PATCH') {
           if (!['hotel_admin','manager','engineer'].includes(access.role)) return bad('role_forbidden',403);
           const taskId=String(b?.taskId||''), status=['open','in_progress','blocked','completed','cancelled'].includes(b?.status)?b.status:null;
@@ -377,7 +377,7 @@ export default {
         const hotelId = String(req.method === 'GET' ? url.searchParams.get('hotelId') || '' : b?.hotelId || '');
         const access = await hotelAccess(db,a.user.user_id,hotelId);
         if (!access) return bad('hotel_access_denied',403);
-        if (!(await subscriptionIsActive(db,access.organization_id))) return bad('subscription_inactive',402);
+        if (req.method !== 'GET' && !(await subscriptionIsActive(db,access.organization_id))) return bad('subscription_inactive',402);
         if (req.method === 'PATCH') {
           if (!['hotel_admin','manager'].includes(access.role)) return bad('role_forbidden',403);
           const requestId=String(b?.requestId||''), next=String(b?.status||'');
@@ -424,7 +424,7 @@ export default {
         const hotelId=String(req.method==='GET'?url.searchParams.get('hotelId')||'':b?.hotelId||'');
         const access=await hotelAccess(db,a.user.user_id,hotelId);
         if(!access) return bad('hotel_access_denied',403);
-        if (!(await subscriptionIsActive(db,access.organization_id))) return bad('subscription_inactive',402);
+        if (req.method !== 'GET' && !(await subscriptionIsActive(db,access.organization_id))) return bad('subscription_inactive',402);
         if(req.method==='GET'){
           const rows=await db.prepare(
             'SELECT w.id,w.asset_id,a.asset_code,a.name AS asset_name,w.supplier,w.reference_number,w.starts_at,w.expires_at,w.notes FROM saas_asset_warranties w JOIN saas_assets a ON a.id=w.asset_id AND a.hotel_id=w.hotel_id WHERE w.hotel_id=? ORDER BY w.expires_at LIMIT 1000'
@@ -451,7 +451,7 @@ export default {
         const hotelId = String(req.method === 'GET' ? url.searchParams.get('hotelId') || '' : b?.hotelId || '');
         const access = await hotelAccess(db,a.user.user_id,hotelId);
         if (!access) return bad('hotel_access_denied',403);
-        if (!(await subscriptionIsActive(db,access.organization_id))) return bad('subscription_inactive',402);
+        if (req.method !== 'GET' && !(await subscriptionIsActive(db,access.organization_id))) return bad('subscription_inactive',402);
         if (req.method === 'PATCH') {
           if (!['hotel_admin','manager','engineer','technician'].includes(access.role)) return bad('role_forbidden',403);
           const recordId=String(b?.recordId||''), status=['open','scheduled','in_progress','completed','cancelled'].includes(b?.status)?b.status:null;
@@ -491,6 +491,7 @@ export default {
         const hotelId = String(req.method === 'GET' ? url.searchParams.get('hotelId') || '' : b?.hotelId || '');
         const access = await hotelAccess(db,a.user.user_id,hotelId);
         if (!access) return bad('hotel_access_denied',403);
+        if (req.method !== 'GET' && !(await subscriptionIsActive(db,access.organization_id))) return bad('subscription_inactive',402);
         if (req.method === 'GET') {
           const rows = await db.prepare(
             'SELECT m.id AS membership_id,m.user_id,m.role,m.status,m.created_at,u.email,u.display_name ' +
@@ -543,9 +544,11 @@ export default {
         if (!access) return bad('hotel_access_denied',403);
         if (!['hotel_admin','manager'].includes(access.role)) return bad('role_forbidden',403);
         if (req.method === 'GET') {
+          if (access.role !== 'hotel_admin') return bad('role_forbidden',403);
           const rows=await db.prepare('SELECT id,email,role,expires_at,accepted_at,created_at FROM saas_invitations WHERE hotel_id=? ORDER BY created_at DESC LIMIT 100').bind(hotelId).all();
           return json({ok:true,invitations:rows.results||[]});
         }
+        if (!(await subscriptionIsActive(db,access.organization_id))) return bad('subscription_inactive',402);
         const email=cleanEmail(b?.email);
         const role=['manager','engineer','technician','viewer'].includes(b?.role)?b.role:null;
         if(!email||!role) return bad('valid_email_and_role_required');
@@ -571,6 +574,35 @@ export default {
         await db.prepare('INSERT INTO saas_invitations(id,hotel_id,email,role,token_hash,expires_at,created_by,created_at) VALUES(?,?,?,?,?,?,?,?)')
           .bind(id,hotelId,email,role,await sha256Hex(rawToken),expiresAt,a.user.user_id,now).run();
         return json({ok:true,invitation:{id,email,role,expiresAt,token:rawToken},note:'يظهر رمز الدعوة مرة واحدة فقط. أرسله للموظف عبر قناة آمنة.'});
+      }
+
+      /* ---------- SaaS: إلغاء دعوة معلقة ---------- */
+      if (path === '/api/saas/invitations' && req.method === 'DELETE') {
+        const a = await saasAuth(req,db);
+        if (a.err) return a.err;
+        const b = await req.json().catch(() => null);
+        const hotelId = String(b?.hotelId || '');
+        const invitationId = String(b?.invitationId || '');
+        if (!hotelId || !invitationId) return bad('hotel_and_invitation_required');
+        const access = await hotelAccess(db,a.user.user_id,hotelId);
+        if (!access) return bad('hotel_access_denied',403);
+        if (!['hotel_admin','manager'].includes(access.role)) return bad('role_forbidden',403);
+        const invitation = await db.prepare(
+          'SELECT id,email FROM saas_invitations WHERE id=? AND hotel_id=? AND accepted_at IS NULL AND expires_at>?'
+        ).bind(invitationId,hotelId,Date.now()).first();
+        if (!invitation) return bad('pending_invitation_not_found',404);
+        if (access.role === 'manager') {
+          const own = await db.prepare('SELECT id FROM saas_invitations WHERE id=? AND created_by=?').bind(invitationId,a.user.user_id).first();
+          if (!own) return bad('role_forbidden',403);
+        }
+        const now = Date.now();
+        await db.batch([
+          db.prepare('DELETE FROM saas_invitations WHERE id=? AND hotel_id=? AND accepted_at IS NULL').bind(invitationId,hotelId),
+          db.prepare(
+            'INSERT INTO saas_audit_events(id,organization_id,hotel_id,actor_user_id,action,entity_type,entity_id,metadata_json,created_at) VALUES(?,?,?,?,?,?,?,?,?)'
+          ).bind(crypto.randomUUID(),access.organization_id,hotelId,a.user.user_id,'invitation.cancelled','invitation',invitationId,JSON.stringify({email:invitation.email}),now)
+        ]);
+        return json({ok:true,cancelled:true});
       }
 
       /* ---------- SaaS: قبول دعوة ---------- */
