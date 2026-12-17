@@ -392,11 +392,13 @@ export default {
         if (req.method === 'GET') {
           const page=Math.max(1,Number.parseInt(url.searchParams.get('page')||'1',10)||1);
           const pageSize=Math.min(100,Math.max(1,Number.parseInt(url.searchParams.get('pageSize')||'50',10)||50));
-          const offset=(page-1)*pageSize;
-          const totalRow=await db.prepare('SELECT COUNT(*) AS n FROM saas_assets WHERE hotel_id=?').bind(hotelId).first();
+          const offset=(page-1)*pageSize, q=cleanText(url.searchParams.get('q'),100), like='%'+q+'%';
+          const where='hotel_id=? AND (?=\'\' OR asset_code LIKE ? OR name LIKE ? OR category LIKE ? OR location LIKE ? OR status LIKE ?)';
+          const params=[hotelId,q,like,like,like,like,like];
+          const totalRow=await db.prepare('SELECT COUNT(*) AS n FROM saas_assets WHERE '+where).bind(...params).first();
           const rows = await db.prepare(
-            'SELECT id,asset_code,name,category,location,status,notes,created_at,updated_at FROM saas_assets WHERE hotel_id=? ORDER BY asset_code LIMIT ? OFFSET ?'
-          ).bind(hotelId,pageSize,offset).all();
+            'SELECT id,asset_code,name,category,location,status,notes,created_at,updated_at FROM saas_assets WHERE '+where+' ORDER BY asset_code LIMIT ? OFFSET ?'
+          ).bind(...params,pageSize,offset).all();
           const total=Number(totalRow?.n||0);
           return json({ok:true,assets:rows.results||[],pagination:{page,pageSize,total,totalPages:Math.ceil(total/pageSize)}});
         }
@@ -445,12 +447,14 @@ export default {
         if (req.method === 'GET') {
           const page=Math.max(1,Number.parseInt(url.searchParams.get('page')||'1',10)||1);
           const pageSize=Math.min(100,Math.max(1,Number.parseInt(url.searchParams.get('pageSize')||'50',10)||50));
-          const offset=(page-1)*pageSize;
-          const totalRow=await db.prepare('SELECT COUNT(*) AS n FROM saas_tasks WHERE hotel_id=?').bind(hotelId).first();
+          const offset=(page-1)*pageSize, q=cleanText(url.searchParams.get('q'),100), like='%'+q+'%';
+          const where='hotel_id=? AND (?=\'\' OR title LIKE ? OR description LIKE ? OR status LIKE ? OR priority LIKE ?)';
+          const params=[hotelId,q,like,like,like,like];
+          const totalRow=await db.prepare('SELECT COUNT(*) AS n FROM saas_tasks WHERE '+where).bind(...params).first();
           const rows = await db.prepare(
             'SELECT id,title,description,priority,status,assigned_user_id,due_at,related_asset_id,created_by,created_at,updated_at ' +
-            'FROM saas_tasks WHERE hotel_id=? ORDER BY CASE priority WHEN \'urgent\' THEN 0 WHEN \'high\' THEN 1 WHEN \'normal\' THEN 2 ELSE 3 END, due_at LIMIT ? OFFSET ?'
-          ).bind(hotelId,pageSize,offset).all();
+            'FROM saas_tasks WHERE '+where+' ORDER BY CASE priority WHEN \'urgent\' THEN 0 WHEN \'high\' THEN 1 WHEN \'normal\' THEN 2 ELSE 3 END, due_at LIMIT ? OFFSET ?'
+          ).bind(...params,pageSize,offset).all();
           const total=Number(totalRow?.n||0);
           return json({ok:true,tasks:rows.results||[],pagination:{page,pageSize,total,totalPages:Math.ceil(total/pageSize)}});
         }
@@ -501,9 +505,11 @@ export default {
         if (req.method === 'GET') {
           const page=Math.max(1,Number.parseInt(url.searchParams.get('page')||'1',10)||1);
           const pageSize=Math.min(100,Math.max(1,Number.parseInt(url.searchParams.get('pageSize')||'50',10)||50));
-          const offset=(page-1)*pageSize;
-          const totalRow=await db.prepare('SELECT COUNT(*) AS n FROM saas_purchase_requests WHERE hotel_id=?').bind(hotelId).first();
-          const rows = await db.prepare('SELECT * FROM saas_purchase_requests WHERE hotel_id=? ORDER BY created_at DESC LIMIT ? OFFSET ?').bind(hotelId,pageSize,offset).all();
+          const offset=(page-1)*pageSize, q=cleanText(url.searchParams.get('q'),100), like='%'+q+'%';
+          const where='r.hotel_id=? AND (?=\'\' OR r.request_number LIKE ? OR r.status LIKE ? OR r.reason LIKE ? OR EXISTS (SELECT 1 FROM saas_purchase_request_items i WHERE i.request_id=r.id AND i.description LIKE ?))';
+          const params=[hotelId,q,like,like,like,like];
+          const totalRow=await db.prepare('SELECT COUNT(*) AS n FROM saas_purchase_requests r WHERE '+where).bind(...params).first();
+          const rows = await db.prepare('SELECT r.* FROM saas_purchase_requests r WHERE '+where+' ORDER BY r.created_at DESC LIMIT ? OFFSET ?').bind(...params,pageSize,offset).all();
           const total=Number(totalRow?.n||0);
           return json({ok:true,requests:rows.results||[],pagination:{page,pageSize,total,totalPages:Math.ceil(total/pageSize)}});
         }
@@ -542,11 +548,13 @@ export default {
         if(req.method==='GET'){
           const page=Math.max(1,Number.parseInt(url.searchParams.get('page')||'1',10)||1);
           const pageSize=Math.min(100,Math.max(1,Number.parseInt(url.searchParams.get('pageSize')||'50',10)||50));
-          const offset=(page-1)*pageSize;
-          const totalRow=await db.prepare('SELECT COUNT(*) AS n FROM saas_asset_warranties WHERE hotel_id=?').bind(hotelId).first();
+          const offset=(page-1)*pageSize, q=cleanText(url.searchParams.get('q'),100), like='%'+q+'%';
+          const where='w.hotel_id=? AND (?=\'\' OR a.asset_code LIKE ? OR a.name LIKE ? OR w.supplier LIKE ? OR w.reference_number LIKE ?)';
+          const params=[hotelId,q,like,like,like,like];
+          const totalRow=await db.prepare('SELECT COUNT(*) AS n FROM saas_asset_warranties w JOIN saas_assets a ON a.id=w.asset_id AND a.hotel_id=w.hotel_id WHERE '+where).bind(...params).first();
           const rows=await db.prepare(
-            'SELECT w.id,w.asset_id,a.asset_code,a.name AS asset_name,w.supplier,w.reference_number,w.starts_at,w.expires_at,w.notes FROM saas_asset_warranties w JOIN saas_assets a ON a.id=w.asset_id AND a.hotel_id=w.hotel_id WHERE w.hotel_id=? ORDER BY w.expires_at LIMIT ? OFFSET ?'
-          ).bind(hotelId,pageSize,offset).all();
+            'SELECT w.id,w.asset_id,a.asset_code,a.name AS asset_name,w.supplier,w.reference_number,w.starts_at,w.expires_at,w.notes FROM saas_asset_warranties w JOIN saas_assets a ON a.id=w.asset_id AND a.hotel_id=w.hotel_id WHERE '+where+' ORDER BY w.expires_at LIMIT ? OFFSET ?'
+          ).bind(...params,pageSize,offset).all();
           const total=Number(totalRow?.n||0);
           return json({ok:true,warranties:rows.results||[],pagination:{page,pageSize,total,totalPages:Math.ceil(total/pageSize)}});
         }
@@ -588,9 +596,11 @@ export default {
         if (req.method === 'GET') {
           const page=Math.max(1,Number.parseInt(url.searchParams.get('page')||'1',10)||1);
           const pageSize=Math.min(100,Math.max(1,Number.parseInt(url.searchParams.get('pageSize')||'50',10)||50));
-          const offset=(page-1)*pageSize;
-          const totalRow=await db.prepare('SELECT COUNT(*) AS n FROM saas_maintenance WHERE hotel_id=?').bind(hotelId).first();
-          const rows = await db.prepare('SELECT * FROM saas_maintenance WHERE hotel_id=? ORDER BY created_at DESC LIMIT ? OFFSET ?').bind(hotelId,pageSize,offset).all();
+          const offset=(page-1)*pageSize, q=cleanText(url.searchParams.get('q'),100), like='%'+q+'%';
+          const where='m.hotel_id=? AND (?=\'\' OR a.asset_code LIKE ? OR a.name LIKE ? OR m.issue_description LIKE ? OR m.status LIKE ?)';
+          const params=[hotelId,q,like,like,like,like];
+          const totalRow=await db.prepare('SELECT COUNT(*) AS n FROM saas_maintenance m JOIN saas_assets a ON a.id=m.asset_id AND a.hotel_id=m.hotel_id WHERE '+where).bind(...params).first();
+          const rows = await db.prepare('SELECT m.* FROM saas_maintenance m JOIN saas_assets a ON a.id=m.asset_id AND a.hotel_id=m.hotel_id WHERE '+where+' ORDER BY m.created_at DESC LIMIT ? OFFSET ?').bind(...params,pageSize,offset).all();
           const total=Number(totalRow?.n||0);
           return json({ok:true,records:rows.results||[],pagination:{page,pageSize,total,totalPages:Math.ceil(total/pageSize)}});
         }
@@ -621,13 +631,15 @@ export default {
         if (req.method === 'GET') {
           const page=Math.max(1,Number.parseInt(url.searchParams.get('page')||'1',10)||1);
           const pageSize=Math.min(100,Math.max(1,Number.parseInt(url.searchParams.get('pageSize')||'50',10)||50));
-          const offset=(page-1)*pageSize;
-          const totalRow=await db.prepare('SELECT COUNT(*) AS n FROM saas_memberships WHERE hotel_id=?').bind(hotelId).first();
+          const offset=(page-1)*pageSize, q=cleanText(url.searchParams.get('q'),100), like='%'+q+'%';
+          const where='m.hotel_id=? AND (?=\'\' OR u.display_name LIKE ? OR u.email LIKE ? OR m.role LIKE ? OR m.status LIKE ?)';
+          const params=[hotelId,q,like,like,like,like];
+          const totalRow=await db.prepare('SELECT COUNT(*) AS n FROM saas_memberships m JOIN saas_users u ON u.id=m.user_id WHERE '+where).bind(...params).first();
           const rows = await db.prepare(
             'SELECT m.id AS membership_id,m.user_id,m.role,m.status,m.created_at,u.email,u.display_name ' +
             'FROM saas_memberships m JOIN saas_users u ON u.id=m.user_id ' +
-            'WHERE m.hotel_id=? ORDER BY CASE m.role WHEN \'hotel_admin\' THEN 0 WHEN \'manager\' THEN 1 ELSE 2 END,u.display_name LIMIT ? OFFSET ?'
-          ).bind(hotelId,pageSize,offset).all();
+            'WHERE '+where+' ORDER BY CASE m.role WHEN \'hotel_admin\' THEN 0 WHEN \'manager\' THEN 1 ELSE 2 END,u.display_name LIMIT ? OFFSET ?'
+          ).bind(...params,pageSize,offset).all();
           const total=Number(totalRow?.n||0);
           return json({ok:true,members:rows.results||[],pagination:{page,pageSize,total,totalPages:Math.ceil(total/pageSize)}});
         }
@@ -678,9 +690,11 @@ export default {
           if (access.role !== 'hotel_admin') return bad('role_forbidden',403);
           const page=Math.max(1,Number.parseInt(url.searchParams.get('page')||'1',10)||1);
           const pageSize=Math.min(100,Math.max(1,Number.parseInt(url.searchParams.get('pageSize')||'50',10)||50));
-          const offset=(page-1)*pageSize;
-          const totalRow=await db.prepare('SELECT COUNT(*) AS n FROM saas_invitations WHERE hotel_id=?').bind(hotelId).first();
-          const rows=await db.prepare('SELECT id,email,role,expires_at,accepted_at,created_at FROM saas_invitations WHERE hotel_id=? ORDER BY created_at DESC LIMIT ? OFFSET ?').bind(hotelId,pageSize,offset).all();
+          const offset=(page-1)*pageSize, q=cleanText(url.searchParams.get('q'),100), like='%'+q+'%';
+          const where='hotel_id=? AND (?=\'\' OR email LIKE ? OR role LIKE ? OR CASE WHEN accepted_at IS NOT NULL THEN \'accepted\' WHEN expires_at<=? THEN \'expired\' ELSE \'pending\' END LIKE ?)';
+          const params=[hotelId,q,like,like,Date.now(),like];
+          const totalRow=await db.prepare('SELECT COUNT(*) AS n FROM saas_invitations WHERE '+where).bind(...params).first();
+          const rows=await db.prepare('SELECT id,email,role,expires_at,accepted_at,created_at FROM saas_invitations WHERE '+where+' ORDER BY created_at DESC LIMIT ? OFFSET ?').bind(...params,pageSize,offset).all();
           const total=Number(totalRow?.n||0);
           return json({ok:true,invitations:rows.results||[],pagination:{page,pageSize,total,totalPages:Math.ceil(total/pageSize)}});
         }
