@@ -9,6 +9,7 @@ This runbook is for a **new, isolated Cloudflare D1 database only**. It must nev
 - Do not edit `wrangler.toml`, run migrations against it, or deploy the production Worker as part of staging setup.
 - The SaaS API has not been verified against a live D1 database. A passing migration smoke test is not an API or production-readiness test.
 - The hardening branch now requires `CORS_ORIGINS`, a comma-separated list of exact allowed origins. Configure it for the staging portal and any intended legacy client before browser testing; an unlisted origin receives no CORS permission. Until this is configured and verified on the deployed staging Worker, use synthetic test data only.
+- The plan-change endpoint is disabled unless the Worker has a server-side `SAAS_BILLING_ADMIN_TOKEN`; never put this value in browser code or send it through a customer-facing portal. Configure it only for controlled staging tests after the billing/admin flow is approved.
 
 ## 1. Create the isolated database
 
@@ -89,7 +90,7 @@ Use synthetic records and a dedicated test email address. Verify:
 8. Expired subscriptions keep read endpoints available but block operational writes, membership changes, invitation creation and invitation acceptance; pending invitations can still be cancelled. Export endpoints still require implementation and verification.
 9. Asset limits are enforced across the entire organization, not separately per hotel.
 10. Assets, tasks, purchase requests, warranties, maintenance, members and invitations return pagination metadata (`page`, `pageSize`, `total`, `totalPages`).
-11. Search each paginated list using `q`; confirm returned rows and `pagination.total` reflect the same filter, empty results are handled, and SQL punctuation is treated as search text.
+11. Search each paginated list using `q`; confirm returned rows and `pagination.total` reflect the same filter and empty results are handled. Search values are parameterized; `%` and `_` currently retain SQLite `LIKE` wildcard behavior.
 12. The four migrations can be applied to an empty staging database and the smoke test workflow remains green.
 13. Downgrade an organization with synthetic excess hotels/users: verify all records remain readable during the 30-day grace period, writes to excess hotels and by excess users are rejected after the grace deadline, and upgrading clears the grace restriction. Verify the audit event records the plan change and grace end.
 
