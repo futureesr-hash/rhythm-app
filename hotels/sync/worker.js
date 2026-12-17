@@ -655,6 +655,8 @@ export default {
         if(String(invitation.email).toLowerCase()!==String(a.user.email).toLowerCase()) return bad('invitation_email_mismatch',403);
         const hotel=await hotelAccess(db,a.user.user_id,invitation.hotel_id);
         if(hotel) return bad('already_hotel_member',409);
+        const invitationHotel=await db.prepare('SELECT organization_id FROM saas_hotels WHERE id=? AND status=?').bind(invitation.hotel_id,'active').first();
+        if(!invitationHotel || !(await subscriptionIsActive(db,invitationHotel.organization_id))) return bad('subscription_inactive',402);
         const id=crypto.randomUUID(),now=Date.now();
         const prior=await db.prepare('SELECT id FROM saas_memberships WHERE user_id=? AND hotel_id=?')
           .bind(a.user.user_id,invitation.hotel_id).first();
