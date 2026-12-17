@@ -10,6 +10,7 @@ on:
   push:
     branches:
       - feature/saas-foundation
+      - fix/saas-staging-hardening
     paths:
       - "hotels/sync/worker.js"
       - "hotels/sync/migrations/**"
@@ -31,3 +32,5 @@ jobs:
         run: python hotels/sync/tests/migration_smoke.py
       - name: Check subscription hotel limits
         run: python hotels/sync/tests/hotel_limit_smoke.py
+      - name: Check SaaS security and pagination policies
+        run: python hotels/sync/tests/saas_policy_smoke.py
