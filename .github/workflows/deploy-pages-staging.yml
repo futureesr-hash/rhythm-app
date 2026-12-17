@@ -1,0 +1,59 @@
+name: RHYTHM Staging Pages Deploy
+
+on:
+  workflow_dispatch:
+    inputs:
+      confirm_staging:
+        description: "Deploy the RHYTHM staging portal only"
+        required: true
+        type: choice
+        options:
+          - "no"
+          - "yes"
+
+permissions:
+  contents: read
+
+concurrency:
+  group: rhythm-staging-pages-deploy
+  cancel-in-progress: false
+
+jobs:
+  deploy-pages-staging:
+    if: ${{ inputs.confirm_staging == 'yes' }}
+    runs-on: ubuntu-latest
+    environment: staging
+    steps:
+      - name: Checkout approved staging application branch
+        uses: actions/checkout@v4
+        with:
+          ref: fix/saas-staging-hardening
+          persist-credentials: false
+
+      - name: Verify staging Pages target
+        shell: bash
+        run: |
+          set -euo pipefail
+          test -f hotels/saas/index.html
+          test -d hotels/saas
+          echo "Target project: rhythm-saas-portal-staging"
+          echo "Source: fix/saas-staging-hardening / hotels/saas"
+
+      - name: Set up Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+
+      - name: Install pinned Wrangler major
+        run: npm install --global wrangler@4
+
+      - name: Deploy staging portal
+        working-directory: .
+        env:
+          CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+          CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+        run: |
+          set -euo pipefail
+          test -n "$CLOUDFLARE_API_TOKEN"
+          test -n "$CLOUDFLARE_ACCOUNT_ID"
+          wrangler pages deploy hotels/saas --project-name rhythm-saas-portal-staging --branch main
