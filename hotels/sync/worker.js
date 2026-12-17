@@ -310,6 +310,56 @@ export default {
       }
 
 
+      /* ---------- SaaS: إدارة أعضاء الفندق ---------- */
+      if (path === '/api/saas/members' && (req.method === 'GET' || req.method === 'POST')) {
+        const a = await saasAuth(req,db);
+        if (a.err) return a.err;
+        const b = req.method === 'POST' ? await req.json().catch(() => null) : null;
+        const hotelId = String(req.method === 'GET' ? url.searchParams.get('hotelId') || '' : b?.hotelId || '');
+        const access = await hotelAccess(db,a.user.user_id,hotelId);
+        if (!access) return bad('hotel_access_denied',403);
+        if (req.method === 'GET') {
+          const rows = await db.prepare(
+            'SELECT m.id AS membership_id,m.user_id,m.role,m.status,m.created_at,u.email,u.display_name ' +
+            'FROM saas_memberships m JOIN saas_users u ON u.id=m.user_id ' +
+            'WHERE m.hotel_id=? ORDER BY CASE m.role WHEN \'hotel_admin\' THEN 0 WHEN \'manager\' THEN 1 ELSE 2 END,u.display_name'
+          ).bind(hotelId).all();
+          return json({ok:true,members:rows.results||[]});
+        }
+        if (access.role !== 'hotel_admin') return bad('role_forbidden',403);
+        const membershipId = String(b?.membershipId || '');
+        const action = String(b?.action || '');
+        const target = await db.prepare(
+          'SELECT id,user_id,role,status FROM saas_memberships WHERE id=? AND hotel_id=?'
+        ).bind(membershipId,hotelId).first();
+        if (!target) return bad('member_not_found',404);
+        if (target.user_id === a.user.user_id) return bad('cannot_change_own_membership',403);
+        if (action === 'role') {
+          const role = ['manager','engineer','technician','viewer'].includes(b?.role) ? b.role : null;
+          if (!role) return bad('invalid_member_role');
+          if (target.role === 'hotel_admin') {
+            const admins = await db.prepare(
+              'SELECT COUNT(*) AS n FROM saas_memberships WHERE hotel_id=? AND role=? AND status=?'
+            ).bind(hotelId,'hotel_admin','active').first();
+            if (Number(admins?.n||0) <= 1) return bad('cannot_remove_last_hotel_admin',409);
+          }
+          await db.prepare('UPDATE saas_memberships SET role=? WHERE id=? AND hotel_id=?')
+            .bind(role,membershipId,hotelId).run();
+        } else if (action === 'suspend' || action === 'activate') {
+          if (target.role === 'hotel_admin' && action === 'suspend') {
+            const admins = await db.prepare(
+              'SELECT COUNT(*) AS n FROM saas_memberships WHERE hotel_id=? AND role=? AND status=?'
+            ).bind(hotelId,'hotel_admin','active').first();
+            if (Number(admins?.n||0) <= 1) return bad('cannot_suspend_last_hotel_admin',409);
+          }
+          await db.prepare('UPDATE saas_memberships SET status=? WHERE id=? AND hotel_id=?')
+            .bind(action === 'suspend' ? 'suspended' : 'active',membershipId,hotelId).run();
+        } else {
+          return bad('invalid_member_action');
+        }
+        return json({ok:true});
+      }
+
       /* ---------- SaaS: دعوة موظف للفندق ---------- */
       if (path === '/api/saas/invitations' && (req.method === 'GET' || req.method === 'POST')) {
         const a = await saasAuth(req,db);
