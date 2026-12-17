@@ -15,7 +15,7 @@ const JOIN_FAIL_WINDOW = 3600e3;
 const JOIN_FAIL_MAX = 25;
 
 const CORS = {
-  'access-control-allow-methods': 'GET,POST,OPTIONS,DELETE',
+  'access-control-allow-methods': 'GET,POST,PATCH,OPTIONS,DELETE',
   'access-control-allow-headers': 'content-type,authorization',
   'access-control-max-age': '86400',
 };
