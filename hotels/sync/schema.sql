@@ -228,3 +228,10 @@ CREATE TABLE IF NOT EXISTS saas_maintenance (
   updated_at INTEGER NOT NULL
 );
 CREATE INDEX IF NOT EXISTS saas_maintenance_hotel_status ON saas_maintenance(hotel_id,status);
+
+CREATE TABLE IF NOT EXISTS saas_registration_attempts (
+  ip_hash TEXT NOT NULL,
+  attempted_at INTEGER NOT NULL
+);
+CREATE INDEX IF NOT EXISTS saas_registration_ip_time ON saas_registration_attempts(ip_hash,attempted_at);
+
