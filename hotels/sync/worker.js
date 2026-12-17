@@ -96,8 +96,12 @@ async function organizationWriteEntitlement(db, organizationId, userId, hotelId)
     'JOIN saas_hotels h ON h.id=m.hotel_id WHERE h.organization_id=? AND m.status=? ' +
     'GROUP BY m.user_id ORDER BY first_seen,m.user_id'
   ).bind(organizationId,'active').all();
-  const userIndex = (users.results || []).findIndex(row => row.user_id === userId);
-  if (userIndex >= Number(sub.user_limit) && (graces.get('users') === undefined || now > graces.get('users'))) {
+  const userRows = users.results || [];
+  const userIndex = userRows.findIndex(row => row.user_id === userId);
+  const userIsOverLimit = userIndex >= 0
+    ? userIndex >= Number(sub.user_limit)
+    : userRows.length >= Number(sub.user_limit);
+  if (userIsOverLimit && (graces.get('users') === undefined || now > graces.get('users'))) {
     return { allowed: false, reason: 'user_limit_grace_expired', dimension: 'users' };
   }
   return { allowed: true };
@@ -312,6 +316,9 @@ export default {
         const a = await saasAuth(req,db);
         if (a.err) return a.err;
         const b = await req.json().catch(() => null);
+        if (!env.SAAS_BILLING_ADMIN_TOKEN || req.headers.get('x-rhythm-billing-token') !== env.SAAS_BILLING_ADMIN_TOKEN) {
+          return bad('billing_provider_required',503);
+        }
         const organizationId = String(b?.organizationId || '');
         const planCode = String(b?.planCode || '').trim().toLowerCase();
         if (!organizationId || !['starter','pro','enterprise'].includes(planCode)) return bad('organization_and_valid_plan_required');
@@ -334,8 +341,15 @@ export default {
           'SELECT COUNT(DISTINCT m.user_id) AS n FROM saas_memberships m JOIN saas_hotels h ON h.id=m.hotel_id ' +
           'WHERE h.organization_id=? AND m.status=?'
         ).bind(organizationId,'active').first();
+        const pendingUsage = await db.prepare(
+          'SELECT COUNT(DISTINCT lower(i.email)) AS n FROM saas_invitations i ' +
+          'JOIN saas_hotels h ON h.id=i.hotel_id WHERE h.organization_id=? AND i.accepted_at IS NULL AND i.expires_at>? ' +
+          'AND NOT EXISTS (SELECT 1 FROM saas_users u JOIN saas_memberships m ON m.user_id=u.id ' +
+          'JOIN saas_hotels mh ON mh.id=m.hotel_id WHERE mh.organization_id=? AND m.status=? AND lower(u.email)=lower(i.email))'
+        ).bind(organizationId,now,organizationId,'active').first();
+        const committedUsers = Number(userUsage?.n||0) + Number(pendingUsage?.n||0);
         const hotelExcess = Number(hotelUsage?.n||0) > Number(target.hotel_limit);
-        const userExcess = Number(userUsage?.n||0) > Number(target.user_limit);
+        const userExcess = committedUsers > Number(target.user_limit);
         const statements = [
           db.prepare('UPDATE saas_subscriptions SET plan_id=?,updated_at=? WHERE id=?').bind(target.id,now,current.id),
           db.prepare('DELETE FROM saas_limit_graces WHERE organization_id=?').bind(organizationId)
@@ -714,8 +728,11 @@ export default {
           'SELECT COUNT(DISTINCT m.user_id) AS n FROM saas_memberships m JOIN saas_hotels h ON h.id=m.hotel_id WHERE h.organization_id=? AND m.status=?'
         ).bind(access.organization_id,'active').first();
         const pending=await db.prepare(
-          'SELECT COUNT(*) AS n FROM saas_invitations i JOIN saas_hotels h ON h.id=i.hotel_id WHERE h.organization_id=? AND i.accepted_at IS NULL AND i.expires_at>?'
-        ).bind(access.organization_id,Date.now()).first();
+          'SELECT COUNT(DISTINCT lower(i.email)) AS n FROM saas_invitations i JOIN saas_hotels h ON h.id=i.hotel_id ' +
+          'WHERE h.organization_id=? AND i.accepted_at IS NULL AND i.expires_at>? ' +
+          'AND NOT EXISTS (SELECT 1 FROM saas_users u JOIN saas_memberships m ON m.user_id=u.id ' +
+          'JOIN saas_hotels mh ON mh.id=m.hotel_id WHERE mh.organization_id=? AND m.status=? AND lower(u.email)=lower(i.email))'
+        ).bind(access.organization_id,Date.now(),access.organization_id,'active').first();
         if(Number(usage?.n||0)+Number(pending?.n||0)>=Number(sub.user_limit)) return bad('plan_user_limit_reached',403);
         const existing=await db.prepare('SELECT id FROM saas_users WHERE email=?').bind(email).first();
         if(existing){
@@ -773,6 +790,8 @@ export default {
         if(hotel) return bad('already_hotel_member',409);
         const invitationHotel=await db.prepare('SELECT organization_id FROM saas_hotels WHERE id=? AND status=?').bind(invitation.hotel_id,'active').first();
         if(!invitationHotel || !(await subscriptionIsActive(db,invitationHotel.organization_id))) return bad('subscription_inactive',402);
+        const entitlement = await organizationWriteEntitlement(db,invitationHotel.organization_id,a.user.user_id,invitation.hotel_id);
+        if (!entitlement.allowed) return bad(entitlement.reason,403,{dimension:entitlement.dimension});
         const id=crypto.randomUUID(),now=Date.now();
         const prior=await db.prepare('SELECT id FROM saas_memberships WHERE user_id=? AND hotel_id=?')
           .bind(a.user.user_id,invitation.hotel_id).first();
