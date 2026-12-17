@@ -1,0 +1,8 @@
+name = "rhythm-hotels-sync-staging"
+main = "worker.js"
+compatibility_date = "2025-01-01"
+
+[[d1_databases]]
+binding = "DB"
+database_name = "rhythm-hotels-staging"
+database_id = "1f7d80e1-29c9-4c75-b2cd-b25380b6f90a"
