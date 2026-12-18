@@ -92,6 +92,20 @@ input:focus,select:focus,textarea:focus{outline:none;border-color:#58a477;box-sh
 @media(max-width:900px){.stats{grid-template-columns:repeat(3,minmax(0,1fr))}}
 @media(max-width:650px){.stats{grid-template-columns:repeat(2,minmax(0,1fr))}#app>.card:first-child>.actions button{flex:1 1 calc(50% - 8px)}}
 
+
+/* Purchase and maintenance workflow cards */
+.workflow-card{border:1px solid var(--line);border-radius:14px;padding:16px;margin:12px 0;background:#fff}
+.workflow-head{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap}
+.workflow-head>strong{font-size:16px;color:var(--ink)}
+.workflow-meta{display:flex;gap:8px 18px;flex-wrap:wrap;margin-top:9px;color:var(--muted);font-size:12px}
+.workflow-description{margin:12px 0 7px;color:var(--ink)}
+.workflow-note{margin-top:12px;padding:9px 11px;border-radius:10px;background:#f7f8f7;color:#68766c;font-size:12px}
+.workflow-actions{display:grid;gap:8px;margin-top:13px}
+.workflow-actions .actions{display:flex;gap:8px;flex-wrap:wrap}
+.workflow-actions select{min-width:150px;flex:1}
+.workflow-actions input{width:100%}
+.empty-state{padding:16px;color:var(--muted)}
+@media(max-width:600px){.workflow-card{padding:13px}.workflow-meta{display:grid;gap:5px}.workflow-actions .actions>*{flex:1;min-width:0}}
 </style></head>
 <body>
 <header><div class="brand">RHYTHM Hotels<small>إدارة اللافتات والأصول الفندقية</small></div><button id="logout" class="ghost hidden">تسجيل الخروج</button></header>
@@ -270,15 +284,46 @@ $('createHotelForm').onsubmit=async e=>{
 };
 const statusLabel={open:'مفتوحة',in_progress:'جاري التنفيذ',blocked:'متوقفة',completed:'مكتملة',cancelled:'ملغاة',submitted:'بانتظار الموافقة',approved:'تمت الموافقة',rejected:'مرفوض',ordered:'تم الطلب',received:'تم الاستلام',scheduled:'مجدولة'};
 function options(values,current){return values.map(v=>'<option value="'+v+'" '+(v===current?'selected':'')+'>'+(statusLabel[v]||v)+'</option>').join('')}
-function renderList(id,items,kind){
- const box=$(id);if(!items.length){box.innerHTML='<p>لا توجد سجلات حتى الآن.</p>';return}
+function dateLabel(value){
+ if(value===null||value===undefined||value==='')return '—';
+ const n=typeof value==='number'?value:Number(value);
+ const d=new Date(Number.isFinite(n)?n:value);
+ return Number.isNaN(d.getTime())?'—':d.toLocaleString('ar-EG',{dateStyle:'medium',timeStyle:'short'});
+}
+const priorityLabel={low:'منخفضة',normal:'عادية',high:'عالية',urgent:'عاجلة'};
+const maintenanceTypeLabel={corrective:'تصحيح عطل',preventive:'صيانة وقائية',inspection:'فحص'};
+function renderList(id,items,kind,assetLookup={}){
+ const box=$(id);
+ if(!items.length){box.innerHTML='<p class="empty-state">لا توجد سجلات حتى الآن.</p>';return}
  if(kind==='task')box.innerHTML=items.map(x=>'<div class="item" data-task="'+esc(x.id)+'"><strong>'+esc(x.title)+' <span class="pill">'+esc(x.priority)+'</span></strong><small>'+esc(statusLabel[x.status]||x.status)+' · '+esc(x.description||'')+'</small><div class="actions" style="margin-top:8px"><select data-task-status>'+options(['open','in_progress','blocked','completed','cancelled'],x.status)+'</select><select data-task-assignee><option value="">بدون مسؤول</option>'+members.map(m=>'<option value="'+esc(m.user_id)+'" '+(m.user_id===x.assigned_user_id?'selected':'')+'>'+esc(m.display_name)+' — '+esc(m.role)+'</option>').join('')+'</select><button class="secondary" data-task-save>حفظ التحديث</button></div></div>').join('');
- else if(kind==='purchase')box.innerHTML=items.map(x=>{const next=x.status==='submitted'?['approved','rejected']:x.status==='approved'?['ordered']:x.status==='ordered'?['received']:[];return '<div class="item" data-purchase="'+esc(x.id)+'"><strong>'+esc(x.request_number)+' <span class="pill">'+esc(statusLabel[x.status]||x.status)+'</span></strong><small>'+esc(x.reason||'طلب شراء')+'</small>'+(next.length&&['hotel_admin','manager'].includes(currentRole)?'<div class="actions" style="margin-top:8px"><select data-purchase-status>'+options(next,next[0])+'</select><button class="secondary" data-purchase-save>تحديث الطلب</button></div>':'')+'</div>'}).join('');
- else box.innerHTML=items.map(x=>'<div class="item" data-maintenance="'+esc(x.id)+'"><strong>'+esc(x.asset_id)+' <span class="pill">'+esc(statusLabel[x.status]||x.status)+'</span></strong><small>'+esc(x.issue_description||'')+'</small><div class="field" style="margin-top:8px"><label>الإجراء المنفذ / ملاحظات الفني</label><input data-maintenance-action placeholder="اكتب الإجراء المنفذ"></div><div class="actions"><select data-maintenance-status>'+options(['open','scheduled','in_progress','completed','cancelled'],x.status)+'</select><button class="secondary" data-maintenance-save>حفظ تحديث الصيانة</button></div></div>').join('');
+ else if(kind==='purchase')box.innerHTML=items.map(x=>{
+  const next=x.status==='submitted'?['approved','rejected']:x.status==='approved'?['ordered']:x.status==='ordered'?['received']:[];
+  const canReview=['hotel_admin','manager'].includes(currentRole);
+  return '<article class="item workflow-card" data-purchase="'+esc(x.id)+'">'+
+   '<div class="workflow-head"><strong>'+esc(x.request_number||'طلب شراء')+'</strong><span class="pill">'+esc(statusLabel[x.status]||x.status||'—')+'</span></div>'+
+   '<div class="workflow-meta"><span>الأولوية: '+esc(priorityLabel[x.priority]||x.priority||'—')+'</span><span>تاريخ الطلب: '+esc(dateLabel(x.created_at))+'</span></div>'+
+   '<p class="workflow-description"><b>سبب الطلب:</b> '+esc(x.reason||'غير محدد')+'</p>'+
+   '<div class="workflow-meta"><span>آخر تحديث: '+esc(dateLabel(x.updated_at))+'</span>'+(x.reviewed_at?'<span>تاريخ المراجعة: '+esc(dateLabel(x.reviewed_at))+'</span>':'')+'</div>'+
+   '<div class="workflow-note">تفاصيل الأصناف والكميات غير متاحة من واجهة الخدمة الحالية.</div>'+
+   (next.length&&canReview?'<div class="actions workflow-actions"><select aria-label="الحالة الجديدة" data-purchase-status>'+options(next,next[0])+'</select><button class="secondary" type="button" data-purchase-save>تحديث حالة الطلب</button></div>':'')+
+  '</article>';
+ }).join('');
+ else box.innerHTML=items.map(x=>{
+  const asset=assetLookup[x.asset_id]||{};
+  const canUpdate=['hotel_admin','manager','engineer','technician'].includes(currentRole);
+  return '<article class="item workflow-card" data-maintenance="'+esc(x.id)+'">'+
+   '<div class="workflow-head"><strong>'+(asset.asset_code?esc(asset.asset_code)+' — '+esc(asset.name):'الأصل: '+esc(x.asset_id))+'</strong><span class="pill">'+esc(statusLabel[x.status]||x.status||'—')+'</span></div>'+
+   '<div class="workflow-meta"><span>نوع البلاغ: '+esc(maintenanceTypeLabel[x.maintenance_type]||x.maintenance_type||'—')+'</span><span>تاريخ التسجيل: '+esc(dateLabel(x.created_at))+'</span></div>'+
+   '<p class="workflow-description"><b>وصف العطل:</b> '+esc(x.issue_description||'—')+'</p>'+
+   '<div class="workflow-meta"><span>آخر تحديث: '+esc(dateLabel(x.updated_at))+'</span>'+(x.completed_at?'<span>تاريخ الإغلاق: '+esc(dateLabel(x.completed_at))+'</span>':'')+'</div>'+
+   (x.action_taken?'<p class="workflow-description"><b>الإجراء المنفذ:</b> '+esc(x.action_taken)+'</p>':'')+
+   (canUpdate?'<div class="workflow-actions"><label>الإجراء المنفذ / ملاحظات الفني</label><input data-maintenance-action value="'+esc(x.action_taken||'')+'" placeholder="اكتب الإجراء المنفذ"><div class="actions"><select aria-label="حالة بلاغ الصيانة" data-maintenance-status>'+options(['open','scheduled','in_progress','completed','cancelled'],x.status)+'</select><button class="secondary" type="button" data-maintenance-save>حفظ تحديث الصيانة</button></div></div>':'')+
+  '</article>';
+ }).join('');
 }
 async function loadTasks(){const d=await call(listUrl('/api/saas/tasks','tasks'));renderList('taskList',d.tasks||[],'task');$('taskCount').textContent=Number(d.pagination?.total??(d.tasks||[]).length);renderPager('taskList','tasks',d.pagination,loadTasks)}
 async function loadPurchases(){const d=await call(listUrl('/api/saas/purchase-requests','purchase'));renderList('purchaseList',d.requests||[],'purchase');$('requestCount').textContent=Number(d.pagination?.total??(d.requests||[]).length);renderPager('purchaseList','purchase',d.pagination,loadPurchases)}
-async function loadMaintenance(){const d=await call(listUrl('/api/saas/maintenance','maintenance'));renderList('maintenanceList',d.records||[],'maintenance');$('maintenanceCount').textContent=Number(d.pagination?.total??(d.records||[]).length);renderPager('maintenanceList','maintenance',d.pagination,loadMaintenance)}
+async function loadMaintenance(){const [d,a]=await Promise.all([call(listUrl('/api/saas/maintenance','maintenance')),call('/api/saas/assets?hotelId='+encodeURIComponent(hotelId)+'&page=1&pageSize=100')]);const lookup=Object.fromEntries((a.assets||[]).map(x=>[x.id,x]));renderList('maintenanceList',d.records||[],'maintenance',lookup);$('maintenanceCount').textContent=Number(d.pagination?.total??(d.records||[]).length);renderPager('maintenanceList','maintenance',d.pagination,loadMaintenance)}
 function dateMs(value){if(!value)return null;const n=Date.parse(value+'T00:00:00Z');return Number.isFinite(n)?n:null}
 function dateInput(value){
  if(!value)return '';
