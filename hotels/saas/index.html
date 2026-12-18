@@ -206,11 +206,18 @@ async function loadTasks(){const d=await call(listUrl('/api/saas/tasks','tasks')
 async function loadPurchases(){const d=await call(listUrl('/api/saas/purchase-requests','purchase'));renderList('purchaseList',d.requests||[],'purchase');$('requestCount').textContent=Number(d.pagination?.total??(d.requests||[]).length);renderPager('purchaseList','purchase',d.pagination,loadPurchases)}
 async function loadMaintenance(){const d=await call(listUrl('/api/saas/maintenance','maintenance'));renderList('maintenanceList',d.records||[],'maintenance');$('maintenanceCount').textContent=Number(d.pagination?.total??(d.records||[]).length);renderPager('maintenanceList','maintenance',d.pagination,loadMaintenance)}
 function dateMs(value){if(!value)return null;const n=Date.parse(value+'T00:00:00Z');return Number.isFinite(n)?n:null}
+function dateInput(value){
+ if(!value)return '';
+ const d=new Date(Number(value));
+ return Number.isNaN(d.getTime())?'':d.toISOString().slice(0,10);
+}
 async function loadAssets(){
  const [a,w]=await Promise.all([call(listUrl('/api/saas/assets','assets')),call(listUrl('/api/saas/warranties','warranties'))]);
- const assets=a.assets||[],warranties=w.warranties||[];renderPager('assetList','assets',a.pagination,loadAssets);renderPager('warrantyList','warranties',w.pagination,loadAssets);
- $('assetList').innerHTML=assets.length?assets.map(x=>'<div class="item"><strong>'+esc(x.asset_code)+' — '+esc(x.name)+'</strong><small>'+esc(x.category||'بدون تصنيف')+' · '+esc(x.location||'الموقع غير محدد')+' · '+esc(x.status)+'</small></div>').join(''):'<p>لسه مفيش أصول مسجلة.</p>';
- $('warrantyList').innerHTML=warranties.length?warranties.map(x=>'<div class="item"><strong>'+esc(x.asset_code)+' — '+esc(x.asset_name)+'</strong><small>'+esc(x.supplier||'')+' · '+(x.expires_at?new Date(Number(x.expires_at)).toLocaleDateString('ar-EG'):'تاريخ انتهاء غير محدد')+' · '+esc(x.reference_number||'')+'</small></div>').join(''):'<p>لا توجد شهادات ضمان مسجلة.</p>';
+ const assets=a.assets||[],warranties=w.warranties||[];
+ renderPager('assetList','assets',a.pagination,loadAssets);
+ renderPager('warrantyList','warranties',w.pagination,loadAssets);
+ $('assetList').innerHTML=assets.length?assets.map(x=>'<div class="item" data-asset="'+esc(x.id)+'"><strong>'+esc(x.asset_code)+' — '+esc(x.name)+'</strong><div class="grid" style="margin-top:8px"><div class="field"><label>كود الأصل</label><input data-asset-code value="'+esc(x.asset_code)+'" maxlength="80"></div><div class="field"><label>اسم الأصل</label><input data-asset-name value="'+esc(x.name)+'" maxlength="160"></div><div class="field"><label>التصنيف</label><input data-asset-category value="'+esc(x.category||'')+'" maxlength="80"></div><div class="field"><label>الموقع</label><input data-asset-location value="'+esc(x.location||'')+'" maxlength="160"></div><div class="field"><label>الحالة</label><select data-asset-status>'+options(['active','damaged','under_maintenance','retired'],x.status)+'</select></div><div class="field"><label>ملاحظات</label><input data-asset-notes value="'+esc(x.notes||'')+'" maxlength="1000"></div></div><button type="button" class="secondary" data-asset-save>حفظ تعديلات الأصل</button></div>').join(''):'<p>لسه مفيش أصول مسجلة.</p>';
+ $('warrantyList').innerHTML=warranties.length?warranties.map(x=>'<div class="item" data-warranty="'+esc(x.id)+'"><strong>'+esc(x.asset_code)+' — '+esc(x.asset_name)+'</strong><div class="grid" style="margin-top:8px"><div class="field"><label>المورد</label><input data-warranty-supplier value="'+esc(x.supplier||'')+'" maxlength="160"></div><div class="field"><label>رقم شهادة / عقد الضمان</label><input data-warranty-reference value="'+esc(x.reference_number||'')+'" maxlength="120"></div><div class="field"><label>بداية الضمان</label><input type="date" data-warranty-start value="'+dateInput(x.starts_at)+'"></div><div class="field"><label>نهاية الضمان</label><input type="date" data-warranty-expiry value="'+dateInput(x.expires_at)+'"></div><div class="field"><label>ملاحظات</label><input data-warranty-notes value="'+esc(x.notes||'')+'" maxlength="1000"></div></div><button type="button" class="secondary" data-warranty-save>حفظ تعديلات الضمان</button></div>').join(''):'<p>لا توجد شهادات ضمان مسجلة.</p>';
 }
 
 async function loadMemberLookup(){
@@ -280,6 +287,24 @@ $('maintenanceList').addEventListener('click',async e=>{const b=e.target.closest
 $('reloadTasks').onclick=()=>loadTasks().catch(e=>message('globalMsg',e.message,true));
 $('reloadMembers').onclick=()=>Promise.all([loadMembers(),loadInvitations()]).catch(e=>message('globalMsg',e.message,true));$('settingsReload').onclick=()=>loadMe();
 $('invitationList').addEventListener('click',async e=>{const b=e.target.closest('[data-invitation-cancel]');if(!b)return;try{await call('/api/saas/invitations','DELETE',{hotelId,invitationId:b.dataset.invitationCancel});await loadInvitations();message('globalMsg','تم إلغاء الدعوة وتحرير المقعد.')}catch(x){message('globalMsg',x.message,true)}});
+$('assetList').addEventListener('click',async e=>{
+ const b=e.target.closest('[data-asset-save]');if(!b)return;
+ const row=b.closest('[data-asset]');if(!row)return;
+ const value=selector=>row.querySelector(selector).value;
+ try{
+  await call('/api/saas/assets','PATCH',{hotelId,assetId:row.dataset.asset,assetCode:value('[data-asset-code]'),name:value('[data-asset-name]'),category:value('[data-asset-category]'),location:value('[data-asset-location]'),status:value('[data-asset-status]'),notes:value('[data-asset-notes]')});
+  await loadAssets();message('globalMsg','تم حفظ تعديلات الأصل وحالته.');
+ }catch(x){message('globalMsg',x.message,true)}
+});
+$('warrantyList').addEventListener('click',async e=>{
+ const b=e.target.closest('[data-warranty-save]');if(!b)return;
+ const row=b.closest('[data-warranty]');if(!row)return;
+ const value=selector=>row.querySelector(selector).value;
+ try{
+  await call('/api/saas/warranties','PATCH',{hotelId,warrantyId:row.dataset.warranty,supplier:value('[data-warranty-supplier]'),referenceNumber:value('[data-warranty-reference]'),startsAt:dateMs(value('[data-warranty-start]')),expiresAt:dateMs(value('[data-warranty-expiry]')),notes:value('[data-warranty-notes]')});
+  await loadAssets();message('globalMsg','تم حفظ تعديلات الضمان.');
+ }catch(x){message('globalMsg',x.message,true)}
+});
 $('assetForm').onsubmit=async e=>{e.preventDefault();const f=Object.fromEntries(new FormData(e.currentTarget).entries());try{await call('/api/saas/assets','POST',{hotelId,...f});e.currentTarget.reset();await loadAssets();message('globalMsg','تمت إضافة الأصل للجرد.')}catch(x){message('globalMsg',x.message,true)}};
 $('warrantyForm').onsubmit=async e=>{e.preventDefault();const f=Object.fromEntries(new FormData(e.currentTarget).entries());if(!f.assetId){message('globalMsg','اختار أصلًا من اقتراحات البحث أولًا.',true);return}try{await call('/api/saas/warranties','POST',{hotelId,...f,startsAt:dateMs(f.startsAt),expiresAt:dateMs(f.expiresAt)});e.currentTarget.reset();$('warrantyAssetSearch').value='';await loadAssets();message('globalMsg','تم حفظ بيانات الضمان.')}catch(x){message('globalMsg',x.message,true)}};
 
