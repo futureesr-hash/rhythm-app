@@ -554,33 +554,23 @@ async function printSurveyReport(){
 async function loadSurveyDashboardSummary(){
  const note=$('surveyDashboardNote');
  note.textContent='جاري تحديث مؤشرات الحصر...';
- const [zoneData,first]=await Promise.all([
+ const [zoneData,summaryData]=await Promise.all([
   call('/api/saas/survey-zones?hotelId='+encodeURIComponent(hotelId)),
-  call('/api/saas/survey-records?'+new URLSearchParams({hotelId,page:'1',pageSize:'100'}).toString())
+  call('/api/saas/survey-records?'+new URLSearchParams({hotelId,summary:'1'}).toString())
  ]);
- const records=[...(first.records||[])];
- const pages=Number(first.pagination?.totalPages||1);
- for(let page=2;page<=pages;page++){
-  const next=await call('/api/saas/survey-records?'+new URLSearchParams({hotelId,page:String(page),pageSize:'100'}).toString());
-  records.push(...(next.records||[]));
- }
- const counts={draft:0,submitted:0,reviewed:0,approved:0,changes_requested:0,urgent:0};
- records.forEach(record=>{
-  if(Object.prototype.hasOwnProperty.call(counts,record.status))counts[record.status]++;
-  if(record.priority==='urgent')counts.urgent++;
- });
- const total=records.length,reviewStage=counts.submitted+counts.reviewed;
+ const counts=summaryData.summary||{};
+ const total=Number(counts.total||0),reviewStage=Number(counts.submitted||0)+Number(counts.reviewed||0);
  const set=(id,value)=>{const el=$(id);if(el)el.textContent=new Intl.NumberFormat('ar-EG').format(value)};
  set('surveyDashZones',(zoneData.zones||[]).length);set('surveyDashTotal',total);
- set('surveyDashReview',counts.submitted);set('surveyDashApproved',counts.approved);set('surveyDashUrgent',counts.urgent);
- set('surveyDashDraft',counts.draft);set('surveyDashSubmitted',reviewStage);
- set('surveyDashApprovedLegend',counts.approved);set('surveyDashChanges',counts.changes_requested);
+ set('surveyDashReview',Number(counts.submitted||0));set('surveyDashApproved',Number(counts.approved||0));set('surveyDashUrgent',Number(counts.urgent||0));
+ set('surveyDashDraft',Number(counts.draft||0));set('surveyDashSubmitted',reviewStage);
+ set('surveyDashApprovedLegend',Number(counts.approved||0));set('surveyDashChanges',Number(counts.changes_requested||0));
  const pct=value=>total?((value/total)*100).toFixed(2)+'%':'0%';
- $('surveyDashDraftBar').style.width=pct(counts.draft);
+ $('surveyDashDraftBar').style.width=pct(Number(counts.draft||0));
  $('surveyDashReviewBar').style.width=pct(reviewStage);
- $('surveyDashApprovedBar').style.width=pct(counts.approved);
- $('surveyDashChangesBar').style.width=pct(counts.changes_requested);
- note.textContent=total?'آخر تحديث: '+new Date().toLocaleString('ar-EG')+' · '+records.length+' سجل':'لا توجد سجلات حصر حتى الآن. ابدأ بإضافة مناطق ولافتات من وحدة الحصر.';
+ $('surveyDashApprovedBar').style.width=pct(Number(counts.approved||0));
+ $('surveyDashChangesBar').style.width=pct(Number(counts.changes_requested||0));
+ note.textContent=total?'آخر تحديث: '+new Date().toLocaleString('ar-EG')+' · '+total+' سجل':'لا توجد سجلات حصر حتى الآن. ابدأ بإضافة مناطق ولافتات من وحدة الحصر.';
 }
 async function loadSurvey(){
  const canSurvey=['hotel_admin','manager','engineer','technician'].includes(currentRole);
