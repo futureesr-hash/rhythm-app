@@ -3296,11 +3296,21 @@ function rhApplyIdentity(){
     hl.appendChild(b);
   }
 }
+function enterDemoMode(){
+  RH.live = false;
+  try{ localStorage.setItem('rh_demo', '1'); }catch(e){}
+  rhHideLogin();
+  let chip = document.querySelector('.rh-chip');
+  if(!chip){ chip = document.createElement('div'); chip.className = 'rh-chip'; document.body.appendChild(chip); }
+  chip.textContent = 'وضع العرض — بيانات تجريبية';
+  toast('وضع العرض: بيانات تجريبية بدون اتصال');
+}
 function rhShowLogin(){ const el = $('#rhLogin'); if(el) el.classList.remove('hidden'); }
 function rhHideLogin(){ const el = $('#rhLogin'); if(el) el.classList.add('hidden'); }
 function rhLogout(){
   try{ if(RH.session) fetch(RH.url + '/auth/v1/logout', {method:'POST', headers: rhHdr(RH.session.access_token)}).catch(()=>{}); }catch(e){}
   if(typeof rhRealtimeStop === 'function') rhRealtimeStop();
+  try{ localStorage.removeItem('rh_demo'); }catch(e){}
   RH.session = null; RH.profile = null; RH.live = false;
   localStorage.removeItem('rh_sb_session');
   const lo = document.getElementById('rhLogout'); if(lo) lo.remove();
@@ -3309,10 +3319,16 @@ function rhLogout(){
   const e = $('#rhErr'); if(e) e.classList.remove('show');
 }
 async function rhBoot(){
+  const demoFlag = (()=>{ try{ return localStorage.getItem('rh_demo') === '1'; }catch(e){ return false; } })();
   try{
     const saved = localStorage.getItem('rh_sb_session');
-    if(!saved) return rhShowLogin();
+    if(!saved){
+      if(demoFlag) return enterDemoMode();
+      return rhShowLogin();
+    }
     RH.session = JSON.parse(saved);
+    const exp = RH.session && RH.session.expires_at ? RH.session.expires_at * 1000 : 0;
+    if(!RH.session.access_token || (exp && exp - Date.now() < 120000)) await rhRefresh();
     await rhLoadLive();
     rhApplyIdentity();
     rhHideLogin();
@@ -3322,11 +3338,18 @@ async function rhBoot(){
     toast('مرحبًا ' + (RH.profile.full_name || ''));
   }catch(err){
     console.warn('rh boot', err);
-    localStorage.removeItem('rh_sb_session');
-    RH.session = null;
+    const msg = (err && err.message) || '';
+    const authProblem = /انتهت الجلسة|401|JWT|invalid_grant|refresh/i.test(msg);
+    if(authProblem){
+      try{ localStorage.removeItem('rh_sb_session'); }catch(e){}
+      RH.session = null;
+      rhShowLogin();
+      const e = $('#rhErr'); if(e){ e.textContent = 'انتهت الجلسة، سجّل دخول تاني'; e.classList.add('show'); }
+      return;
+    }
+    if(demoFlag) return enterDemoMode();
     rhShowLogin();
-    const e = $('#rhErr'); if(e){ e.textContent = (err && err.message) || 'تعذر تحميل البيانات'; e.classList.add('show'); }
-    showLoadError('تعذر تحميل البيانات من قاعدة البيانات. جرّب «إعادة المحاولة».');
+    const e = $('#rhErr'); if(e){ e.textContent = 'تعذر تحميل البيانات — تأكد من الاتصال وحاول تاني'; e.classList.add('show'); }
   }
 }
 document.addEventListener('DOMContentLoaded', ()=>{
@@ -3354,15 +3377,7 @@ document.addEventListener('DOMContentLoaded', ()=>{
     }
   });
   const demo = $('#rhDemo');
-  if(demo) demo.onclick = ()=>{
-    RH.live = false;
-    rhHideLogin();
-    const chip = document.createElement('div');
-    chip.className = 'rh-chip';
-    chip.textContent = 'وضع العرض — بيانات تجريبية';
-    document.body.appendChild(chip);
-    toast('وضع العرض: بيانات تجريبية بدون اتصال');
-  };
+  if(demo) demo.onclick = enterDemoMode;
   rhBoot();
 });
 </script>
