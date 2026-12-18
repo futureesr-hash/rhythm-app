@@ -123,6 +123,22 @@ def main():
     assert 'name="relatedAssetId"' in portal
     assert "purchaseAsset" in portal
 
+    # Stage 7: audit log reads are scoped to the active hotel and privileged roles.
+    audit_start = source.find("if (path === '/api/saas/audit-events' && req.method === 'GET')")
+    assert audit_start >= 0
+    audit_end = source.find("/* ---------- SaaS: إدارة أعضاء الفندق ---------- */", audit_start)
+    audit_route = source[audit_start:audit_end]
+    assert "hotelAccess(db,a.user.user_id,hotelId)" in audit_route
+    assert "['hotel_admin','manager'].includes(access.role)" in audit_route
+    assert "e.hotel_id=?" in audit_route
+    assert "ORDER BY e.created_at DESC,e.id DESC LIMIT ? OFFSET ?" in audit_route
+    assert "pagination:{page,pageSize,total,totalPages:Math.ceil(total/pageSize)}" in audit_route
+    assert "LEFT JOIN saas_users u ON u.id=e.actor_user_id" in audit_route
+    assert "data-tab=\"audit\"" in portal
+    assert "async function loadAudit()" in portal
+    assert "'/api/saas/audit-events'" in portal
+    assert "auditSearch" in portal
+
     print("PASS: SaaS organization limits, subscription gates, invitation cancellation, pagination, CORS and error policy.")
 
 
