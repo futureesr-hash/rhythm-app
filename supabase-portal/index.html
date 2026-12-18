@@ -742,6 +742,16 @@ thead th{position:sticky;top:64px;background:#F0F4EC;z-index:3}
 
     <div id="surveyProgress"></div>
     <div class="filters">
+      <select class="select" id="surveyDate" onchange="setDateRange('survey', this.value)">
+        <option value="">كل التواريخ</option>
+        <option value="7">آخر ٧ أيام</option>
+        <option value="30">آخر ٣٠ يوم</option>
+        <option value="custom">مدى مخصص</option>
+      </select>
+      <span id="surveyDateCustom" style="display:none;gap:8px;align-items:center">
+        <input type="date" class="select" id="surveyFrom" onchange="setDateRange('survey','custom')">
+        <input type="date" class="select" id="surveyTo" onchange="setDateRange('survey','custom')">
+      </span>
       <select class="select" data-filter="survey" data-key="area">
         <option value="">كل المناطق</option>
         <option>مدخل الفندق</option><option>الاستقبال</option><option>المسبح</option>
@@ -785,6 +795,16 @@ thead th{position:sticky;top:64px;background:#F0F4EC;z-index:3}
     </div>
 
     <div class="filters">
+      <select class="select" id="assetsDate" onchange="setDateRange('assets', this.value)">
+        <option value="">كل التواريخ</option>
+        <option value="7">آخر ٧ أيام</option>
+        <option value="30">آخر ٣٠ يوم</option>
+        <option value="custom">مدى مخصص</option>
+      </select>
+      <span id="assetsDateCustom" style="display:none;gap:8px;align-items:center">
+        <input type="date" class="select" id="assetsFrom" onchange="setDateRange('assets','custom')">
+        <input type="date" class="select" id="assetsTo" onchange="setDateRange('assets','custom')">
+      </span>
       <select class="select" data-filter="assets" data-key="location">
         <option value="">كل المواقع</option>
         <option>مدخل الفندق</option><option>الاستقبال</option><option>المسبح</option>
@@ -1288,6 +1308,7 @@ function renderSurvey(){
   if($('#surveyProgress')) $('#surveyProgress').innerHTML = `<div class="progress-card"><div class="progress-head"><span>تم جرد ${surveyed} من ${totalSigns} لافتة</span><strong>${pct}%</strong></div><div class="progress-track"><div class="progress-fill" style="width:${pct}%"></div></div></div>`;
   const s = state.surveySearch.trim();
   let rows = DATA.survey.filter(r=>{
+    if(!dateMatch(r._ts,'survey')) return false;
     if(f.area && r.area !== f.area) return false;
     if(f.status && r.status !== f.status) return false;
     if(f.priority && r.priority !== f.priority) return false;
@@ -1340,6 +1361,7 @@ function renderAssets(){
   const f = state.assetsFilters;
   const s = state.assetsSearch.trim();
   let rows = DATA.assets.filter(r=>{
+    if(!dateMatch(r._ts,'assets')) return false;
     if(f.location && r.location !== f.location) return false;
     if(f.condition && r.condition !== f.condition) return false;
     if(s && !(r.name.includes(s) || r.id.includes(s))) return false;
@@ -1573,6 +1595,30 @@ function emptyHTML(title, desc, ctaLabel, ctaAction){
       <button class="es-cta" onclick="${action}">${label}</button>
     </div>
   `;
+}
+
+/* ============ DATE RANGE FILTER ============ */
+const DATE_RANGE = {survey:'', assets:''};
+function setDateRange(page, val){
+  DATE_RANGE[page] = val;
+  const box = document.getElementById(page + 'DateCustom');
+  if(box) box.style.display = (val === 'custom') ? 'inline-flex' : 'none';
+  if(page === 'survey') renderSurvey(); else renderAssets();
+}
+function dateMatch(ts, page){
+  const v = DATE_RANGE[page];
+  if(!v) return true;
+  if(!ts) return false;
+  const t = new Date(ts).getTime();
+  if(v === '7' || v === '30') return t >= Date.now() - Number(v) * 86400000;
+  if(v === 'custom'){
+    const f = document.getElementById(page + 'From'), to = document.getElementById(page + 'To');
+    const from = f && f.value ? new Date(f.value + 'T00:00:00').getTime() : null;
+    const till = to && to.value ? new Date(to.value + 'T23:59:59').getTime() : null;
+    if(from && t < from) return false;
+    if(till && t > till) return false;
+  }
+  return true;
 }
 
 /* ============ PAGINATION (real counts) ============ */
@@ -2644,12 +2690,14 @@ async function rhLoadLive(){
   DATA.survey = assets.map(a=>({
     id: a.code, name: a.name, area: zoneName[a.zone_id] || a.location || '—',
     status: RH_ASSET_STATUS[a.status] || a.status, priority: 'متوسطة',
-    type: RH_ASSET_TYPE[a.category] || a.category || 'إرشادية', updated: rhDate(a.updated_at || a.created_at)
+    type: RH_ASSET_TYPE[a.category] || a.category || 'إرشادية', updated: rhDate(a.updated_at || a.created_at),
+    _ts: a.updated_at || a.created_at
   }));
   RH.assetByCode = {}; assets.forEach(a=>{ RH.assetByCode[a.code] = a.id; });
   DATA.assets = assets.map(a=>({
     id: a.code, name: a.name, location: zoneName[a.zone_id] || a.location || '—',
-    condition: RH_ASSET_COND[a.status] || a.status, last: rhDate(a.updated_at || a.created_at)
+    condition: RH_ASSET_COND[a.status] || a.status, last: rhDate(a.updated_at || a.created_at),
+    _ts: a.updated_at || a.created_at
   }));
   DATA.tasks = tasks.map(t=>({
     _id: t.id, _status: t.status,
