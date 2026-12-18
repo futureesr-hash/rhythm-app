@@ -643,6 +643,10 @@ thead th{position:sticky;top:64px;background:#F0F4EC;z-index:3}
     <svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 3v18h18"/><rect x="7" y="12" width="3" height="6"/><rect x="12" y="8" width="3" height="10"/><rect x="17" y="4" width="3" height="14"/></svg>
     التقارير
   </button>
+  <button class="nav-item" data-page="hotels" data-roles="owner">
+    <svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 21h18"/><path d="M5 21V7l7-4 7 4v14"/><path d="M9 21v-6h6v6"/></svg>
+    الفنادق
+  </button>
   <button class="nav-item" data-page="team" data-roles="owner,manager">
     <svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M22 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/></svg>
     فريق الفندق
@@ -951,6 +955,17 @@ thead th{position:sticky;top:64px;background:#F0F4EC;z-index:3}
   </section>
 
   <!-- ===== TEAM ===== -->
+  <section class="page" id="page-hotels">
+    <div class="page-header">
+      <div class="page-header-text">
+        <h1 class="page-title">الفنادق</h1>
+        <p class="page-desc">إضافة فندق جديد وإنشاء مدير له من غير أي عمل يدوي في لوحة Supabase.</p>
+      </div>
+      <button class="btn-primary" type="button" onclick="openAddHotelModal()">+ إضافة فندق</button>
+    </div>
+    <div class="table-card"><div id="hotelsTable"></div></div>
+  </section>
+
   <section class="page" id="page-team">
     <div class="page-header">
       <div class="page-header-text">
@@ -1288,6 +1303,7 @@ function renderPage(name){
   else if(name==='tasks') renderTasks();
   else if(name==='maintenance') renderMaintenance();
   else if(name==='purchase') renderPurchase();
+  else if(name==='hotels') renderHotels();
   else if(name==='team') renderTeam();
   else if(name==='reports') renderReportChart();
 }
@@ -1823,6 +1839,100 @@ async function startQrCamera(){
   }catch(e){
     hint.textContent = 'الكاميرا مش متاحة على الجهاز ده — استخدم الإدخال اليدوي.';
   }
+}
+
+
+/* ============ HOTELS + USER CREATION (operator only) ============ */
+async function rhRpc(fn, body){
+  const r = await fetch(RH.url + '/rest/v1/rpc/' + fn, {method:'POST', headers: rhHdr(RH.session.access_token), body: JSON.stringify(body || {})});
+  const j = await r.json().catch(()=>({}));
+  if(!r.ok) throw new Error(j.message || ('HTTP ' + r.status));
+  return j;
+}
+function renderHotels(){
+  const box = document.getElementById('hotelsTable');
+  if(!box) return;
+  const rows = (DATA.hotels || []);
+  if(!rows.length){
+    box.innerHTML = emptyHTML('مفيش فنادق مسجلة','ابدأ بإضافة أول فندق وبعدها مدير له.','إضافة فندق','openAddHotelModal()');
+    return;
+  }
+  box.innerHTML = `<table><thead><tr><th>الفندق</th><th>المدينة</th><th>المنظمة</th><th>إجراء</th></tr></thead><tbody>
+    ${rows.map(h=>`<tr>
+      <td data-label="الفندق">${h.name}</td>
+      <td data-label="المدينة">${h.city || '—'}</td>
+      <td data-label="المنظمة">${h.organization_name || '—'}</td>
+      <td data-label="إجراء">${rowMenu([
+        {label:'إضافة مدير للفندق', action:`openAddUserModal('${h.id}','${(h.name||'').replace(/'/g,'')}')`},
+        {label:'نسخ معرّف الفندق', action:`navigator.clipboard && navigator.clipboard.writeText('${h.id}'); toast('تم نسخ المعرّف')`}
+      ])}</td>
+    </tr>`).join('')}
+  </tbody></table>`;
+}
+function openAddHotelModal(){
+  openModal(`
+    <div class="modal-head"><div class="modal-title">إضافة فندق</div>
+      <button class="modal-close" type="button" onclick="closeModal()" aria-label="إغلاق">×</button></div>
+    <div class="modal-body">
+      <div class="field"><label>اسم الفندق *</label><input type="text" id="hName" placeholder="مثال: فندق النيل"></div>
+      <div class="field"><label>المدينة</label><input type="text" id="hCity" placeholder="الغردقة"></div>
+      <div class="field"><label>المنظمة</label><input type="text" id="hOrg" value="RHYTHM"></div>
+      <button class="btn-primary" type="button" onclick="submitHotel()">حفظ الفندق</button>
+    </div>
+  `);
+}
+async function submitHotel(){
+  const name = (document.getElementById('hName').value || '').trim();
+  if(!name){ toast('اكتب اسم الفندق'); return; }
+  try{
+    await rhRpc('admin_create_hotel', {p_name: name, p_city: (document.getElementById('hCity').value||'').trim(), p_org: (document.getElementById('hOrg').value||'RHYTHM').trim()});
+    await rhLoadLive();
+    closeModal();
+    toast('تم إنشاء الفندق');
+    showPage('hotels');
+  }catch(e){ toast('تعذر إنشاء الفندق: ' + (e.message || '')); }
+}
+function openAddUserModal(hotelId, hotelName){
+  openModal(`
+    <div class="modal-head"><div class="modal-title">إضافة مستخدم — ${hotelName || ''}</div>
+      <button class="modal-close" type="button" onclick="closeModal()" aria-label="إغلاق">×</button></div>
+    <div class="modal-body">
+      <div class="field"><label>البريد الإلكتروني *</label><input type="email" id="uEmail" placeholder="name@hotel.com"></div>
+      <div class="field"><label>الاسم</label><input type="text" id="uName" placeholder="اسم المستخدم"></div>
+      <div class="field"><label>الدور *</label>
+        <select id="uRole">
+          <option value="hotel_manager">مدير الفندق</option>
+          <option value="survey_engineer">مهندس الحصر</option>
+          <option value="installation_technician">فني التركيب</option>
+        </select>
+      </div>
+      <button class="btn-primary" type="button" onclick="submitUser('${hotelId}')">إنشاء المستخدم</button>
+      <div class="muted-small">الباسورد يتولّد مرة واحدة ويظهر هنا فقط — انسخه وسلّمه للمستخدم.</div>
+    </div>
+  `);
+}
+async function submitUser(hotelId){
+  const email = (document.getElementById('uEmail').value || '').trim();
+  if(!email){ toast('اكتب البريد'); return; }
+  try{
+    const res = await rhRpc('admin_create_user', {
+      p_email: email,
+      p_full_name: (document.getElementById('uName').value || '').trim(),
+      p_role: document.getElementById('uRole').value,
+      p_hotel_id: hotelId
+    });
+    await rhLoadLive();
+    openModal(`
+      <div class="modal-head"><div class="modal-title">تم إنشاء المستخدم</div>
+        <button class="modal-close" type="button" onclick="closeModal()" aria-label="إغلاق">×</button></div>
+      <div class="modal-body">
+        <div class="info-row"><span class="k">البريد</span><span class="v">${res.email}</span></div>
+        <div class="info-row"><span class="k">الباسورد</span><span class="v" style="font-weight:700;letter-spacing:.5px">${res.password}</span></div>
+        <button class="btn-primary" type="button" onclick="navigator.clipboard && navigator.clipboard.writeText('${res.email} / ${res.password}'); toast('تم نسخ البيانات')">نسخ البريد والباسورد</button>
+        <div class="muted-small">الشاشة دي آخر مرة يظهر فيها الباسورد. سلّمه للمستخدم واطلب منه تغييره.</div>
+      </div>
+    `);
+  }catch(e){ toast('تعذر إنشاء المستخدم: ' + (e.message || '')); }
 }
 
 /* ============ DAILY SNAPSHOTS + KPI TREND ============ */
@@ -3016,6 +3126,7 @@ async function rhLoadLive(){
     avatar: (m.full_name || m.email || '؟').trim().charAt(0)
   }));
   DATA.reports = reports;
+  try{ DATA.hotels = await rhGet('hotels?select=id,name,city,organization_name&order=created_at'); }catch(e){ DATA.hotels = []; }
   const kpis = document.querySelectorAll('.kpi-val');
   if(kpis.length === 4){
     const total = assets.length;
