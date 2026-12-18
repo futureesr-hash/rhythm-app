@@ -2685,6 +2685,44 @@ async function rhLoadLive(){
   }
   RH.live = true;
 }
+let RH_WS = null, RH_WS_TIMER = null;
+function rhRealtimeStart(){
+  try{
+    if(!RH.session || !RH.session.access_token) return;
+    if(RH_WS){ try{ RH_WS.close(); }catch(e){} RH_WS = null; }
+    const base = RH.url.replace('https://','wss://').replace('http://','ws://');
+    const url = base + '/realtime/v1/websocket?apikey=' + encodeURIComponent(RH.key) + '&vsn=1.0.0';
+    const ws = new WebSocket(url);
+    RH_WS = ws;
+    let n = 0;
+    const send = (o)=>{ try{ ws.send(JSON.stringify(o)); }catch(e){} };
+    ws.onopen = ()=>{
+      ['tasks','maintenance'].forEach(t=>{
+        send({topic:'realtime:public:'+t, event:'phx_join',
+          payload:{config:{postgres_changes:[{event:'*', schema:'public', table:t}]}, access_token: RH.session.access_token},
+          ref: String(++n)});
+      });
+      RH_WS_TIMER = setInterval(()=>send({topic:'phoenix', event:'heartbeat', payload:{}, ref:String(++n)}), 25000);
+    };
+    ws.onmessage = (ev)=>{
+      let m; try{ m = JSON.parse(ev.data); }catch(e){ return; }
+      if(m.event === 'postgres_changes'){
+        rhLoadLive().then(()=>{
+          if(typeof renderPage === 'function') renderPage(state.page);
+          const t = document.getElementById('toast');
+          if(t){ t.textContent = 'تم تحديث البيانات من مستخدم آخر'; t.classList.add('show'); clearTimeout(t._rt); t._rt = setTimeout(()=>t.classList.remove('show'), 2500); }
+          const bell = document.querySelector('.icon-btn[data-notif], #notifBtn');
+          if(bell) bell.classList.add('pulse');
+        }).catch(()=>{});
+      }
+    };
+    ws.onclose = ()=>{ if(RH_WS_TIMER){ clearInterval(RH_WS_TIMER); RH_WS_TIMER = null; } };
+  }catch(e){ console.warn('realtime', e); }
+}
+function rhRealtimeStop(){
+  if(RH_WS_TIMER){ clearInterval(RH_WS_TIMER); RH_WS_TIMER = null; }
+  if(RH_WS){ try{ RH_WS.close(); }catch(e){} RH_WS = null; }
+}
 function rhApplyIdentity(){
   const role = RH_ROLE[RH.profile.role] || 'manager';
   RH.canWrite = ['platform_operator','hotel_manager','survey_engineer'].indexOf(RH.profile.role) !== -1;
@@ -2711,6 +2749,7 @@ function rhShowLogin(){ const el = $('#rhLogin'); if(el) el.classList.remove('hi
 function rhHideLogin(){ const el = $('#rhLogin'); if(el) el.classList.add('hidden'); }
 function rhLogout(){
   try{ if(RH.session) fetch(RH.url + '/auth/v1/logout', {method:'POST', headers: rhHdr(RH.session.access_token)}).catch(()=>{}); }catch(e){}
+  if(typeof rhRealtimeStop === 'function') rhRealtimeStop();
   RH.session = null; RH.profile = null; RH.live = false;
   localStorage.removeItem('rh_sb_session');
   const lo = document.getElementById('rhLogout'); if(lo) lo.remove();
@@ -2727,6 +2766,7 @@ async function rhBoot(){
     rhApplyIdentity();
     rhHideLogin();
     if(typeof renderPage === 'function') renderPage(state.page);
+    rhRealtimeStart();
     toast('مرحبًا ' + (RH.profile.full_name || ''));
   }catch(err){
     console.warn('rh boot', err);
@@ -2752,6 +2792,7 @@ document.addEventListener('DOMContentLoaded', ()=>{
       rhApplyIdentity();
       rhHideLogin();
       if(typeof renderPage === 'function') renderPage(state.page);
+      rhRealtimeStart();
       toast('مرحبًا ' + (RH.profile.full_name || ''));
     }catch(e2){
       if(err){ err.textContent = (e2 && e2.message) || 'تعذر تسجيل الدخول'; err.classList.add('show'); }
