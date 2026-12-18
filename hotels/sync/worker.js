@@ -429,7 +429,7 @@ export default {
           if (['draft','submitted','reviewed','changes_requested','approved'].includes(status)) { clauses.push('r.status=?'); params.push(status); }
           if (['low','normal','high','urgent'].includes(priority)) { clauses.push('r.priority=?'); params.push(priority); }
           if (search) {
-            clauses.push('(instr(COALESCE(r.sign_code,\'\'),?)>0 OR instr(COALESCE(r.category,\'\'),?)>0 OR instr(COALESCE(r.subcategory,\'\'),?)>0 OR instr(COALESCE(z.name,\'\'),?)>0 OR instr(COALESCE(r.location,\'\'),?)>0 OR instr(COALESCE(r.sub_location,\'\'),?)>0 OR instr(COALESCE(r.material,\'\'),?)>0 OR instr(COALESCE(r.notes,\'\'),?)>0)');
+            clauses.push('(instr(lower(COALESCE(r.sign_code,\'\')),lower(?))>0 OR instr(lower(COALESCE(r.category,\'\')),lower(?))>0 OR instr(lower(COALESCE(r.subcategory,\'\')),lower(?))>0 OR instr(lower(COALESCE(z.name,\'\')),lower(?))>0 OR instr(lower(COALESCE(r.location,\'\')),lower(?))>0 OR instr(lower(COALESCE(r.sub_location,\'\')),lower(?))>0 OR instr(lower(COALESCE(r.material,\'\')),lower(?))>0 OR instr(lower(COALESCE(r.notes,\'\')),lower(?))>0)');
             params.push(...Array(8).fill(search));
           }
           const where = clauses.join(' AND ');
