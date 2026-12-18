@@ -102,6 +102,17 @@ def main():
     assert "includes(currentRole)?" in portal
     assert "data-task-save" in portal
 
+    # Stage 6: purchase and maintenance lifecycle changes are hotel-scoped and audited.
+    assert "'purchase_request.created','purchase_request'" in source
+    assert "'purchase_request.status_changed','purchase_request'" in source
+    assert "previousStatus:current.status,status:next" in source
+    assert "invalid_purchase_status_transition" in source
+    assert "'maintenance.created','maintenance'" in source
+    assert "'maintenance.updated','maintenance'" in source
+    assert "invalid_maintenance_status_transition" in source
+    assert "previousStatus:record.status,status" in source
+    assert "SELECT id,status,action_taken,assigned_to,completed_at FROM saas_maintenance WHERE id=? AND hotel_id=?" in source
+
     print("PASS: SaaS organization limits, subscription gates, invitation cancellation, pagination, CORS and error policy.")
 
 
