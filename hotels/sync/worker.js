@@ -463,7 +463,7 @@ export default {
           if(records.length){
             const recordIds=records.map(record=>record.id);
             const photoRows=await db.prepare(
-              'SELECT id,survey_record_id,photo_type,caption,uploaded_by,created_at FROM saas_survey_photos WHERE hotel_id=? AND survey_record_id IN ('+recordIds.map(()=>'?').join(',')+') ORDER BY created_at'
+              'SELECT survey_record_id,photo_type,caption,created_at FROM saas_survey_photos WHERE hotel_id=? AND survey_record_id IN ('+recordIds.map(()=>'?').join(',')+') ORDER BY created_at'
             ).bind(hotelId,...recordIds).all();
             const photosByRecord=new Map();
             for(const photo of photoRows.results||[]){
