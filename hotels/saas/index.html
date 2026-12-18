@@ -472,7 +472,8 @@ async function loadSurvey(){
 }
 async function loadWorkspace(){
  await Promise.all([loadMembers(),loadInvitations()]);
- await Promise.all([loadTasks(),loadPurchases(),loadMaintenance(),loadAssets()]);\n await loadSurvey();
+ await Promise.all([loadTasks(),loadPurchases(),loadMaintenance(),loadAssets()]);
+ await loadSurvey();
  if(['hotel_admin','manager'].includes(currentRole))await loadAudit();
 }
 function renderHotels(){
