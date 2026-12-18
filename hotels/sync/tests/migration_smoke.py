@@ -11,6 +11,7 @@ REQUIRED = {
     "saas_tasks", "saas_purchase_requests", "saas_purchase_request_items",
     "saas_maintenance", "saas_assets", "saas_asset_warranties",
     "saas_invitations", "saas_audit_events", "saas_limit_graces",
+    "saas_purchase_request_details",
 }
 
 def main():

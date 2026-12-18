@@ -547,17 +547,21 @@ export default {
           const transitions={submitted:['approved','rejected'],approved:['ordered'],ordered:['received']};
           if(!(transitions[current.status]||[]).includes(next)) return bad('invalid_purchase_status_transition',409);
           const now=Date.now();
-          await db.prepare('UPDATE saas_purchase_requests SET status=?,reviewed_by=?,reviewed_at=?,updated_at=? WHERE id=? AND hotel_id=?').bind(next,a.user.user_id,now,now,requestId,hotelId).run();
+          await db.batch([
+            db.prepare('UPDATE saas_purchase_requests SET status=?,reviewed_by=?,reviewed_at=?,updated_at=? WHERE id=? AND hotel_id=?').bind(next,a.user.user_id,now,now,requestId,hotelId),
+            db.prepare('INSERT INTO saas_audit_events(id,organization_id,hotel_id,actor_user_id,action,entity_type,entity_id,metadata_json,created_at) VALUES(?,?,?,?,?,?,?,?,?)')
+              .bind(crypto.randomUUID(),access.organization_id,hotelId,a.user.user_id,'purchase_request.status_changed','purchase_request',requestId,JSON.stringify({previousStatus:current.status,status:next}),now)
+          ]);
           return json({ok:true,status:next});
         }
         if (req.method === 'GET') {
           const page=Math.max(1,Number.parseInt(url.searchParams.get('page')||'1',10)||1);
           const pageSize=Math.min(100,Math.max(1,Number.parseInt(url.searchParams.get('pageSize')||'50',10)||50));
           const offset=(page-1)*pageSize, q=cleanText(url.searchParams.get('q'),100), like='%'+q+'%';
-          const where='r.hotel_id=? AND (?=\'\' OR r.request_number LIKE ? OR r.status LIKE ? OR r.reason LIKE ? OR EXISTS (SELECT 1 FROM saas_purchase_request_items i WHERE i.request_id=r.id AND i.description LIKE ?))';
-          const params=[hotelId,q,like,like,like,like];
+          const where='r.hotel_id=? AND (?=\'\' OR r.request_number LIKE ? OR r.status LIKE ? OR r.reason LIKE ? OR EXISTS (SELECT 1 FROM saas_purchase_request_details d WHERE d.request_id=r.id AND d.supplier LIKE ?) OR EXISTS (SELECT 1 FROM saas_purchase_request_items i WHERE i.request_id=r.id AND i.description LIKE ?))';
+          const params=[hotelId,q,like,like,like,like,like];
           const totalRow=await db.prepare('SELECT COUNT(*) AS n FROM saas_purchase_requests r WHERE '+where).bind(...params).first();
-          const rows = await db.prepare('SELECT r.* FROM saas_purchase_requests r WHERE '+where+' ORDER BY r.created_at DESC LIMIT ? OFFSET ?').bind(...params,pageSize,offset).all();
+          const rows = await db.prepare('SELECT r.*,(SELECT d.supplier FROM saas_purchase_request_details d WHERE d.request_id=r.id) AS supplier FROM saas_purchase_requests r WHERE '+where+' ORDER BY r.created_at DESC LIMIT ? OFFSET ?').bind(...params,pageSize,offset).all();
           const requests=rows.results||[];
           const requestIds=requests.map(r=>r.id);
           let requestItems=[];
@@ -591,8 +595,11 @@ export default {
         const id=crypto.randomUUID(),now=Date.now();
         const statements=[db.prepare('INSERT INTO saas_purchase_requests(id,hotel_id,request_number,status,priority,reason,requested_by,created_at,updated_at) VALUES(?,?,?,?,?,?,?,?,?)')
           .bind(id,hotelId,requestNumber,'submitted',['low','normal','high','urgent'].includes(b?.priority)?b.priority:'normal',cleanText(b?.reason,1000),a.user.user_id,now,now)];
+        statements.push(db.prepare('INSERT INTO saas_purchase_request_details(request_id,supplier) VALUES(?,?)').bind(id,cleanText(b?.supplier,160)));
         for (const item of valid) statements.push(db.prepare('INSERT INTO saas_purchase_request_items(id,request_id,description,quantity,unit,estimated_unit_price_minor,related_asset_id) VALUES(?,?,?,?,?,?,?)')
           .bind(crypto.randomUUID(),id,item.description,item.quantity,item.unit,item.price,item.asset));
+        statements.push(db.prepare('INSERT INTO saas_audit_events(id,organization_id,hotel_id,actor_user_id,action,entity_type,entity_id,metadata_json,created_at) VALUES(?,?,?,?,?,?,?,?,?)')
+          .bind(crypto.randomUUID(),access.organization_id,hotelId,a.user.user_id,'purchase_request.created','purchase_request',id,JSON.stringify({requestNumber,status:'submitted',itemCount:valid.length}),now));
         await db.batch(statements);
         return json({ok:true,request:{id,hotelId,requestNumber,status:'submitted',items:valid}});
       }
@@ -663,13 +670,20 @@ export default {
           if (!['hotel_admin','manager','engineer','technician'].includes(access.role)) return bad('role_forbidden',403);
           const recordId=String(b?.recordId||''), status=['open','scheduled','in_progress','completed','cancelled'].includes(b?.status)?b.status:null;
           if(!recordId||!status) return bad('maintenance_id_and_valid_status_required');
-          const record=await db.prepare('SELECT id FROM saas_maintenance WHERE id=? AND hotel_id=?').bind(recordId,hotelId).first();
+          const record=await db.prepare('SELECT id,status,action_taken,assigned_to,completed_at FROM saas_maintenance WHERE id=? AND hotel_id=?').bind(recordId,hotelId).first();
           if(!record) return bad('maintenance_record_not_found',404);
+          const transitions={open:['scheduled','in_progress','cancelled'],scheduled:['open','in_progress','cancelled'],in_progress:['scheduled','completed','cancelled'],completed:['open'],cancelled:['open']};
+          if(record.status!==status&&!(transitions[record.status]||[]).includes(status)) return bad('invalid_maintenance_status_transition',409);
           const assigned=b?.assignedTo?String(b.assignedTo):null;
           if(assigned){const member=await db.prepare('SELECT id FROM saas_memberships WHERE user_id=? AND hotel_id=? AND status=?').bind(assigned,hotelId,'active').first();if(!member)return bad('assignee_not_hotel_member',400);}
-          const completedAt=status==='completed'?Date.now():null;
-          await db.prepare('UPDATE saas_maintenance SET status=?,action_taken=COALESCE(?,action_taken),assigned_to=COALESCE(?,assigned_to),completed_at=?,updated_at=? WHERE id=? AND hotel_id=?')
-            .bind(status,b?.actionTaken?cleanText(b.actionTaken,2000):null,assigned,completedAt,Date.now(),recordId,hotelId).run();
+          const now=Date.now(), completedAt=status==='completed'?now:(record.status==='completed'?null:record.completed_at);
+          const actionTaken=b?.actionTaken===undefined?record.action_taken:cleanText(b.actionTaken,2000);
+          await db.batch([
+            db.prepare('UPDATE saas_maintenance SET status=?,action_taken=?,assigned_to=COALESCE(?,assigned_to),completed_at=?,updated_at=? WHERE id=? AND hotel_id=?')
+              .bind(status,actionTaken,assigned,completedAt,now,recordId,hotelId),
+            db.prepare('INSERT INTO saas_audit_events(id,organization_id,hotel_id,actor_user_id,action,entity_type,entity_id,metadata_json,created_at) VALUES(?,?,?,?,?,?,?,?,?)')
+              .bind(crypto.randomUUID(),access.organization_id,hotelId,a.user.user_id,'maintenance.updated','maintenance',recordId,JSON.stringify({previousStatus:record.status,status,assignedTo:assigned||record.assigned_to||null}),now)
+          ]);
           return json({ok:true,status});
         }
         if (req.method === 'GET') {
@@ -691,8 +705,12 @@ export default {
         const type=['preventive','corrective','inspection'].includes(b?.maintenanceType)?b.maintenanceType:'corrective';
         if (!assetId || !issue) return bad('asset_and_issue_required');
         const id=crypto.randomUUID(),now=Date.now();
-        await db.prepare('INSERT INTO saas_maintenance(id,hotel_id,asset_id,maintenance_type,status,issue_description,reported_by,created_at,updated_at) VALUES(?,?,?,?,?,?,?,?,?)')
-          .bind(id,hotelId,assetId,type,'open',issue,a.user.user_id,now,now).run();
+        await db.batch([
+          db.prepare('INSERT INTO saas_maintenance(id,hotel_id,asset_id,maintenance_type,status,issue_description,reported_by,created_at,updated_at) VALUES(?,?,?,?,?,?,?,?,?)')
+            .bind(id,hotelId,assetId,type,'open',issue,a.user.user_id,now,now),
+          db.prepare('INSERT INTO saas_audit_events(id,organization_id,hotel_id,actor_user_id,action,entity_type,entity_id,metadata_json,created_at) VALUES(?,?,?,?,?,?,?,?,?)')
+            .bind(crypto.randomUUID(),access.organization_id,hotelId,a.user.user_id,'maintenance.created','maintenance',id,JSON.stringify({assetId,maintenanceType:type,status:'open'}),now)
+        ]);
         return json({ok:true,record:{id,hotelId,assetId,maintenanceType:type,status:'open'}});
       }
 

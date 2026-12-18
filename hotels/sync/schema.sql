@@ -227,6 +227,11 @@ CREATE TABLE IF NOT EXISTS saas_purchase_request_items (
   related_asset_id TEXT
 );
 CREATE INDEX IF NOT EXISTS saas_purchase_items_request ON saas_purchase_request_items(request_id);
+CREATE TABLE IF NOT EXISTS saas_purchase_request_details (
+  request_id TEXT PRIMARY KEY,
+  supplier TEXT,
+  FOREIGN KEY (request_id) REFERENCES saas_purchase_requests(id) ON DELETE CASCADE
+);
 
 CREATE TABLE IF NOT EXISTS saas_maintenance (
   id TEXT PRIMARY KEY,

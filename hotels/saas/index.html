@@ -241,7 +241,18 @@ input:focus,select:focus,textarea:focus{outline:none;border-color:#58a477;box-sh
 <section id="tasks" class="card pane"><div class="topline"><h2>مهام الفندق</h2><button class="secondary" id="reloadTasks">تحديث</button></div>
 <form id="taskForm"><div class="grid"><div class="field"><label>عنوان المهمة</label><input name="title" required maxlength="160"></div><div class="field"><label>الأولوية</label><select name="priority"><option value="normal">عادية</option><option value="high">عالية</option><option value="urgent">عاجلة</option><option value="low">منخفضة</option></select></div></div><div class="field"><label>تفاصيل المهمة</label><textarea name="description"></textarea></div><div class="field"><label>إسناد المهمة إلى</label><select name="assignedUserId" id="taskAssignee"><option value="">بدون مسؤول محدد</option></select></div><button>إضافة مهمة</button></form><form id="taskSearch" class="actions" style="margin-top:14px"><input name="q" placeholder="ابحث بعنوان أو تفاصيل أو حالة المهمة" aria-label="بحث في المهام"><button type="submit" class="secondary">بحث</button><button type="button" class="secondary" data-clear-search>مسح</button></form><div id="taskList"></div></section>
 <section id="purchase" class="card pane hidden"><h2>طلب شراء جديد</h2>
-<form id="purchaseForm"><div class="grid"><div class="field"><label>الصنف المطلوب</label><input name="description" required></div><div class="field"><label>الكمية</label><input name="quantity" type="number" min=".01" step=".01" value="1" required></div></div><div class="field"><label>سبب الطلب</label><textarea name="reason"></textarea></div><button>إرسال طلب الشراء</button></form><form id="purchaseSearch" class="actions" style="margin-top:14px"><input name="q" placeholder="ابحث برقم الطلب أو الصنف أو السبب" aria-label="بحث في طلبات الشراء"><button type="submit" class="secondary">بحث</button><button type="button" class="secondary" data-clear-search>مسح</button></form><div id="purchaseList"></div></section>
+<form id="purchaseForm">
+<div class="grid">
+<div class="field"><label>المورد المقترح</label><input name="supplier" maxlength="160" placeholder="اسم المورد (اختياري)"></div>
+<div class="field"><label>الأولوية</label><select name="priority"><option value="normal">عادية</option><option value="high">عالية</option><option value="urgent">عاجلة</option><option value="low">منخفضة</option></select></div>
+<div class="field"><label>الصنف المطلوب</label><input name="description" required maxlength="240"></div>
+<div class="field"><label>الكمية</label><input name="quantity" type="number" min=".01" step=".01" value="1" required></div>
+<div class="field"><label>الوحدة</label><input name="unit" maxlength="30" placeholder="قطعة / متر / لتر"></div>
+<div class="field"><label>سعر الوحدة التقديري (جنيه)</label><input name="estimatedUnitPrice" type="number" min="0" step=".01" placeholder="اختياري"></div>
+<div class="field"><label>ربط الصنف بأصل مسجل</label><select name="relatedAssetId" id="purchaseAsset"><option value="">بدون ربط بأصل</option></select></div>
+</div>
+<div class="field"><label>سبب الطلب</label><textarea name="reason" maxlength="1000"></textarea></div>
+<button>إرسال طلب الشراء</button></form><form id="purchaseSearch" class="actions" style="margin-top:14px"><input name="q" placeholder="ابحث برقم الطلب أو الصنف أو السبب" aria-label="بحث في طلبات الشراء"><button type="submit" class="secondary">بحث</button><button type="button" class="secondary" data-clear-search>مسح</button></form><div id="purchaseList"></div></section>
 <section id="team" class="card pane hidden">
 <div class="topline"><h2>فريق الفندق</h2><button class="secondary" id="reloadMembers">تحديث</button></div>
 <form id="inviteForm"><div class="grid">
@@ -397,9 +408,10 @@ function renderList(id,items,kind,assetLookup={}){
   return '<article class="item workflow-card" data-purchase="'+esc(x.id)+'">'+
    '<div class="workflow-head"><strong>'+esc(x.request_number||'طلب شراء')+'</strong><span class="pill">'+esc(statusLabel[x.status]||x.status||'—')+'</span></div>'+
    '<div class="workflow-meta"><span>الأولوية: '+esc(priorityLabel[x.priority]||x.priority||'—')+'</span><span>تاريخ الطلب: '+esc(dateLabel(x.created_at))+'</span></div>'+
+   (x.supplier?'<p class="workflow-description"><b>المورد المقترح:</b> '+esc(x.supplier)+'</p>':'')+
    '<p class="workflow-description"><b>سبب الطلب:</b> '+esc(x.reason||'غير محدد')+'</p>'+
    '<div class="workflow-meta"><span>آخر تحديث: '+esc(dateLabel(x.updated_at))+'</span>'+(x.reviewed_at?'<span>تاريخ المراجعة: '+esc(dateLabel(x.reviewed_at))+'</span>':'')+'</div>'+
-   '<div class="purchase-items"><b>الأصناف المطلوبة</b>'+(Array.isArray(x.items)&&x.items.length?'<ul>'+x.items.map(item=>'<li><span>'+esc(item.description||'صنف')+'</span><strong>'+esc(item.quantity)+' '+esc(item.unit||'')+'</strong>'+(item.related_asset_id?'<small>مرتبط بأصل مسجل</small>':'')+'</li>').join('')+'</ul>':'<p class="workflow-note">لا توجد أصناف مسجلة لهذا الطلب.</p>')+'</div>'+
+   '<div class="purchase-items"><b>الأصناف المطلوبة</b>'+(Array.isArray(x.items)&&x.items.length?'<ul>'+x.items.map(item=>'<li><span>'+esc(item.description||'صنف')+'</span><strong>'+esc(item.quantity)+' '+esc(item.unit||'')+'</strong>'+(item.estimated_unit_price_minor!==null&&item.estimated_unit_price_minor!==undefined?'<small>سعر الوحدة التقديري: '+(Number(item.estimated_unit_price_minor)/100).toLocaleString('ar-EG',{minimumFractionDigits:2,maximumFractionDigits:2})+' ج.م</small>':'')+(item.related_asset_id?'<small>مرتبط بأصل مسجل</small>':'')+'</li>').join('')+'</ul>':'<p class="workflow-note">لا توجد أصناف مسجلة لهذا الطلب.</p>')+'</div>'+
    (next.length&&canReview?'<div class="actions workflow-actions"><select aria-label="الحالة الجديدة" data-purchase-status>'+options(next,next[0])+'</select><button class="secondary" type="button" data-purchase-save>تحديث حالة الطلب</button></div>':'')+
   '</article>';
  }).join('');
@@ -428,6 +440,7 @@ function dateInput(value){
 async function loadAssets(){
  const [a,w]=await Promise.all([call(listUrl('/api/saas/assets','assets')),call(listUrl('/api/saas/warranties','warranties'))]);
  const assets=a.assets||[],warranties=w.warranties||[];$('assetCount').textContent=Number(a.pagination?.total??assets.length);$('warrantyCount').textContent=Number(w.pagination?.total??warranties.length);
+ const purchaseAsset=$('purchaseAsset');if(purchaseAsset){const selected=purchaseAsset.value;purchaseAsset.innerHTML='<option value="">بدون ربط بأصل</option>'+assets.map(x=>'<option value="'+esc(x.id)+'">'+esc(x.asset_code)+' — '+esc(x.name)+'</option>').join('');purchaseAsset.value=selected}
  const canEditAssets=['hotel_admin','manager','engineer'].includes(currentRole);
  renderPager('assetList','assets',a.pagination,loadAssets);
  renderPager('warrantyList','warranties',w.pagination,loadAssets);
@@ -526,7 +539,7 @@ $('warrantyForm').onsubmit=async e=>{e.preventDefault();const form=e.currentTarg
 $('inviteForm').onsubmit=async e=>{e.preventDefault();const form=e.currentTarget;const f=Object.fromEntries(new FormData(form).entries());try{const d=await call('/api/saas/invitations','POST',{hotelId,...f});$('inviteMsg').textContent='تم إنشاء الدعوة. رمز الدعوة (يظهر مرة واحدة): '+d.invitation.token+' — أرسله للموظف عبر قناة آمنة.';$('inviteMsg').classList.remove('hidden','error');form.reset();await Promise.all([loadMembers(),loadInvitations()])}catch(x){message('inviteMsg',x.message,true)}};
 
 $('taskForm').onsubmit=async e=>{e.preventDefault();const form=e.currentTarget;const f=Object.fromEntries(new FormData(form).entries());try{await call('/api/saas/tasks','POST',{...f,hotelId,assignedUserId:f.assignedUserId||null});form.reset();await loadTasks();message('globalMsg','تمت إضافة المهمة.')}catch(x){message('globalMsg',x.message,true)}};
-$('purchaseForm').onsubmit=async e=>{e.preventDefault();const form=e.currentTarget;const f=Object.fromEntries(new FormData(form).entries());try{await call('/api/saas/purchase-requests','POST',{hotelId,reason:f.reason,items:[{description:f.description,quantity:Number(f.quantity)}]});form.reset();await loadPurchases();message('globalMsg','تم إرسال طلب الشراء.')}catch(x){message('globalMsg',x.message,true)}};
+$('purchaseForm').onsubmit=async e=>{e.preventDefault();const form=e.currentTarget;const f=Object.fromEntries(new FormData(form).entries());const price=f.estimatedUnitPrice===''?null:Math.round(Number(f.estimatedUnitPrice)*100);if(price!==null&&(!Number.isFinite(price)||price<0)){message('globalMsg','سعر الوحدة غير صحيح.',true);return}try{await call('/api/saas/purchase-requests','POST',{hotelId,supplier:f.supplier,priority:f.priority,reason:f.reason,items:[{description:f.description,quantity:Number(f.quantity),unit:f.unit,estimatedUnitPriceMinor:price,relatedAssetId:f.relatedAssetId||null}]});form.reset();await loadPurchases();message('globalMsg','تم إرسال طلب الشراء.')}catch(x){message('globalMsg',x.message,true)}};
 $('maintenanceForm').onsubmit=async e=>{e.preventDefault();const form=e.currentTarget;const f=Object.fromEntries(new FormData(form).entries());if(!f.assetId){message('globalMsg','اختار أصلًا من اقتراحات البحث أولًا.',true);return}try{await call('/api/saas/maintenance','POST',{...f,hotelId});form.reset();$('maintenanceAssetSearch').value='';await loadMaintenance();message('globalMsg','تم تسجيل بلاغ الصيانة.')}catch(x){message('globalMsg',x.message,true)}};
 $('logout').onclick=async()=>{try{await call('/api/saas/logout','POST',{})}catch(e){}token='';sessionStorage.removeItem('rhythmSaasToken');showAuth()};
 if(api){$('auth').classList.remove('hidden');if(token)loadMe();else showAuth()}else showAuth();
