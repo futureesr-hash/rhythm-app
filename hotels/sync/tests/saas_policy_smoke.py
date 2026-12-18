@@ -39,6 +39,18 @@ def main():
     assert "SELECT id,asset_id,supplier,reference_number,starts_at,expires_at,notes FROM saas_asset_warranties WHERE id=? AND hotel_id=?" in source
     assert "UPDATE saas_asset_warranties SET supplier=?,reference_number=?,starts_at=?,expires_at=?,notes=?,updated_at=? WHERE id=? AND hotel_id=?" in source
     assert "warranty.updated" in source
+    # Stage 5: task workflow updates are hotel-scoped, membership-validated and audited.
+    assert "SELECT id,status,assigned_user_id FROM saas_tasks WHERE id=? AND hotel_id=?" in source
+    assert "assignee_not_hotel_member" in source
+    assert "'task.updated','task'" in source
+    assert "'task.created','task'" in source
+    assert "previousStatus:task.status" in source
+    assert "previousAssigneeId:task.assigned_user_id||null" in source
+    # Portal only exposes task assignment/status controls to roles allowed by the API.
+    portal = (WORKER.parent.parent / "saas" / "index.html").read_text(encoding="utf-8")
+    assert "['hotel_admin','manager','engineer'].includes(currentRole)?'<div class=\"actions\"" in portal
+    assert "data-task-save" in portal
+
     # Portal exposes edit/save controls for both inventory records and warranties.
     portal = (WORKER.parent.parent / "saas" / "index.html").read_text(encoding="utf-8")
     assert "data-asset-save" in portal
