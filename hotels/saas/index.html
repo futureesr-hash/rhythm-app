@@ -462,6 +462,8 @@ async function loadSurveyRecords(){
  renderPager('surveyRecordList','surveyRecords',d.pagination,loadSurveyRecords);
 }
 async function loadSurvey(){
+ const canSurvey=['hotel_admin','manager','engineer','technician'].includes(currentRole);
+ $('surveyZoneForm').classList.toggle('hidden',!canSurvey);$('surveyRecordForm').classList.toggle('hidden',!canSurvey);
  await loadSurveyZones();
  const membersData=await call('/api/saas/members?hotelId='+encodeURIComponent(hotelId)+'&page=1&pageSize=100');
  const active=(membersData.members||[]).filter(m=>m.status==='active');
