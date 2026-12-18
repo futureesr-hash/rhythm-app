@@ -715,6 +715,29 @@ export default {
       }
 
 
+      /* ---------- SaaS: سجل العمليات والتدقيق ---------- */
+      if (path === '/api/saas/audit-events' && req.method === 'GET') {
+        const a = await saasAuth(req,db);
+        if (a.err) return bad(a.err.error,a.err.status);
+        const hotelId = String(url.searchParams.get('hotelId') || '');
+        const access = await hotelAccess(db,a.user.user_id,hotelId);
+        if (!access) return bad('hotel_access_denied',403);
+        if (!['hotel_admin','manager'].includes(access.role)) return bad('role_forbidden',403);
+        const page=Math.max(1,Number.parseInt(url.searchParams.get('page')||'1',10)||1);
+        const pageSize=Math.min(100,Math.max(1,Number.parseInt(url.searchParams.get('pageSize')||'20',10)||20));
+        const offset=(page-1)*pageSize, q=cleanText(url.searchParams.get('q'),100), like='%'+q+'%';
+        const where='e.hotel_id=? AND (?=\'\' OR e.action LIKE ? OR e.entity_type LIKE ? OR e.entity_id LIKE ? OR u.display_name LIKE ? OR u.email LIKE ?)';
+        const params=[hotelId,q,like,like,like,like,like];
+        const totalRow=await db.prepare('SELECT COUNT(*) AS n FROM saas_audit_events e LEFT JOIN saas_users u ON u.id=e.actor_user_id WHERE '+where).bind(...params).first();
+        const rows=await db.prepare(
+          'SELECT e.id,e.action,e.entity_type,e.entity_id,e.metadata_json,e.created_at,u.display_name AS actor_name,u.email AS actor_email '+
+          'FROM saas_audit_events e LEFT JOIN saas_users u ON u.id=e.actor_user_id WHERE '+where+
+          ' ORDER BY e.created_at DESC,e.id DESC LIMIT ? OFFSET ?'
+        ).bind(...params,pageSize,offset).all();
+        const total=Number(totalRow?.n||0);
+        return json({ok:true,events:rows.results||[],pagination:{page,pageSize,total,totalPages:Math.ceil(total/pageSize)}});
+      }
+
       /* ---------- SaaS: إدارة أعضاء الفندق ---------- */
       if (path === '/api/saas/members' && (req.method === 'GET' || req.method === 'POST')) {
         const a = await saasAuth(req,db);
