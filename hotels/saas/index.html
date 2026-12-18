@@ -236,8 +236,13 @@ input:focus,select:focus,textarea:focus{outline:none;border-color:#58a477;box-sh
 <div id="hotelMsg" class="status hidden"></div>
 </div>
 
-<div class="app-layout"><aside class="tabs"><button class="active" data-tab="tasks">المهام</button><button class="secondary" data-tab="hotelProfile">ملف الفندق</button><button class="secondary" data-tab="purchase">طلبات الشراء</button><button class="secondary" data-tab="maintenance">الصيانة</button><button class="secondary" data-tab="team">فريق الفندق</button><button class="secondary" data-tab="assets">الأصول والضمان</button><button class="secondary" data-tab="subscription">الباقة والاشتراك</button><button class="secondary" data-tab="settings">إعدادات الحساب</button></aside><div class="app-content">
+<div class="app-layout"><aside class="tabs"><button class="active" data-tab="tasks">المهام</button><button class="secondary" data-tab="hotelProfile">ملف الفندق</button><button class="secondary" data-tab="purchase">طلبات الشراء</button><button class="secondary" data-tab="maintenance">الصيانة</button><button class="secondary" data-tab="team">فريق الفندق</button><button class="secondary" data-tab="assets">الأصول والضمان</button><button class="secondary" data-tab="audit" id="auditTab">سجل العمليات</button><button class="secondary" data-tab="subscription">الباقة والاشتراك</button><button class="secondary" data-tab="settings">إعدادات الحساب</button></aside><div class="app-content">
 <section id="hotelProfile" class="card pane hidden"><div class="topline"><div><h2>ملف الفندق الحالي</h2><p class="section-kicker">بيانات الفندق وعضويته داخل مجموعة الفنادق.</p></div><span class="pill" id="profileHotelCount">0 فنادق</span></div><div class="settings-grid"><div class="settings-value"><small>اسم الفندق</small><strong id="profileHotelName">—</strong></div><div class="settings-value"><small>المؤسسة / المجموعة</small><strong id="profileOrganization">—</strong></div><div class="settings-value"><small>صلاحيتك في الفندق</small><strong id="profileRole">—</strong></div><div class="settings-value"><small>حالة الاختيار</small><strong>الفندق النشط حاليًا</strong></div></div><div class="divider" style="border-top:1px solid var(--line);margin:18px 0"></div><h2>فنادق المجموعة</h2><p class="section-kicker">اختار فندقًا لفتح بياناته ووحداته. الصلاحيات تظل مرتبطة بعضويتك في كل فندق.</p><div id="hotelProfileList"></div></section>
+<section id="audit" class="card pane hidden">
+<div class="topline"><div><h2>سجل العمليات</h2><p class="section-kicker">متابعة التعديلات والاعتمادات التي تمت داخل الفندق.</p></div><button type="button" class="secondary" id="reloadAudit">تحديث</button></div>
+<form id="auditSearch" class="actions"><input name="q" placeholder="ابحث باسم المستخدم أو نوع العملية أو السجل" aria-label="بحث في سجل العمليات"><button type="submit" class="secondary">بحث</button><button type="button" class="secondary" data-clear-audit>مسح</button></form>
+<div id="auditList"></div>
+</section>
 <section id="tasks" class="card pane"><div class="topline"><h2>مهام الفندق</h2><button class="secondary" id="reloadTasks">تحديث</button></div>
 <form id="taskForm"><div class="grid"><div class="field"><label>عنوان المهمة</label><input name="title" required maxlength="160"></div><div class="field"><label>الأولوية</label><select name="priority"><option value="normal">عادية</option><option value="high">عالية</option><option value="urgent">عاجلة</option><option value="low">منخفضة</option></select></div></div><div class="field"><label>تفاصيل المهمة</label><textarea name="description"></textarea></div><div class="field"><label>إسناد المهمة إلى</label><select name="assignedUserId" id="taskAssignee"><option value="">بدون مسؤول محدد</option></select></div><button>إضافة مهمة</button></form><form id="taskSearch" class="actions" style="margin-top:14px"><input name="q" placeholder="ابحث بعنوان أو تفاصيل أو حالة المهمة" aria-label="بحث في المهام"><button type="submit" class="secondary">بحث</button><button type="button" class="secondary" data-clear-search>مسح</button></form><div id="taskList"></div></section>
 <section id="purchase" class="card pane hidden"><h2>طلب شراء جديد</h2>
@@ -306,8 +311,8 @@ input:focus,select:focus,textarea:focus{outline:none;border-color:#58a477;box-sh
 (function(){
 const $=id=>document.getElementById(id);
 let api=localStorage.getItem('rhythmSaasApi')||'https://rhythm-hotels-sync-staging.kareem-wahba.workers.dev', token=sessionStorage.getItem('rhythmSaasToken')||'', hotelId='', currentRole='', members=[], hotels=[];
-const listPages={tasks:1,purchase:1,maintenance:1,assets:1,warranties:1,members:1,invitations:1};
-const listSearch={tasks:'',purchase:'',maintenance:'',assets:'',warranties:'',members:'',invitations:''};
+const listPages={tasks:1,purchase:1,maintenance:1,assets:1,warranties:1,members:1,invitations:1,audit:1};
+const listSearch={tasks:'',purchase:'',maintenance:'',assets:'',warranties:'',members:'',invitations:'',audit:''};
 const LIST_PAGE_SIZE=20;
 function listUrl(path,key){return path+'?hotelId='+encodeURIComponent(hotelId)+'&page='+listPages[key]+'&pageSize='+LIST_PAGE_SIZE+'&q='+encodeURIComponent(listSearch[key]||'')}
 function renderPager(id,key,meta,loader){let el=$(id+'Pager');if(!el){el=document.createElement('div');el.id=id+'Pager';el.className='actions';el.style.cssText='justify-content:space-between;align-items:center;margin:12px 0';$(id).insertAdjacentElement('afterend',el)}const total=Number(meta?.total||0),pages=Math.max(1,Number(meta?.totalPages||0));el.innerHTML='<small>صفحة '+listPages[key]+' من '+pages+' · إجمالي '+total+' سجل</small><div class="actions"><button type="button" class="secondary" data-page="prev" '+(listPages[key]<=1?'disabled':'')+'>السابق</button><button type="button" class="secondary" data-page="next" '+(listPages[key]>=pages?'disabled':'')+'>التالي</button></div>';el.querySelectorAll('[data-page]').forEach(b=>b.onclick=()=>{const next=listPages[key]+(b.dataset.page==='next'?1:-1);if(next<1||next>pages)return;listPages[key]=next;loader().catch(e=>message('globalMsg',e.message,true))})}
@@ -343,6 +348,7 @@ $('registerForm').onsubmit=e=>{e.preventDefault();authenticate(e.currentTarget,'
 async function loadWorkspace(){
  await Promise.all([loadMembers(),loadInvitations()]);
  await Promise.all([loadTasks(),loadPurchases(),loadMaintenance(),loadAssets()]);
+ if(['hotel_admin','manager'].includes(currentRole))await loadAudit();
 }
 function renderHotels(){
  $('hotelSwitcher').innerHTML=hotels.map(h=>'<option value="'+esc(h.hotel_id)+'">'+esc(h.hotel_name)+'</option>').join('');
@@ -350,6 +356,7 @@ function renderHotels(){
  const isAdmin=hotels.some(h=>h.hotel_id===hotelId&&h.role==='hotel_admin');
  $('createHotelForm').classList.toggle('hidden',!isAdmin);
  renderHotelProfile();
+ $('auditTab').classList.toggle('hidden',!['hotel_admin','manager'].includes(currentRole));
 }
 function roleName(role){return ({hotel_admin:'مسؤول الفندق',manager:'مدير',engineer:'مهندس',technician:'فني',viewer:'مشاهدة فقط'})[role]||role||'—'}
 function renderHotelProfile(){
@@ -467,6 +474,20 @@ async function loadInvitations(){
   return '<div class="item"><strong>'+esc(i.email)+' <span class="pill">'+status+'</span></strong><small>'+esc(i.role)+' · تنتهي: '+new Date(Number(i.expires_at)).toLocaleDateString('ar-EG')+'</small>'+(status==='معلقة'?'<div class="actions"><button type="button" class="secondary" data-invitation-cancel="'+esc(i.id)+'">إلغاء الدعوة</button></div>':'')+'</div>';
  }).join(''):'<p>لا توجد دعوات مسجلة.</p>';
 }
+async function loadAudit(){
+ const d=await call(listUrl('/api/saas/audit-events','audit'));
+ const rows=d.events||[];
+ const labels={'hotel.created':'إنشاء فندق','asset.created':'إضافة أصل','asset.updated':'تعديل أصل','warranty.created':'إضافة ضمان','warranty.updated':'تعديل ضمان','task.created':'إنشاء مهمة','task.updated':'تحديث مهمة','purchase_request.created':'إنشاء طلب شراء','purchase_request.status_changed':'تغيير حالة طلب شراء','maintenance.created':'إنشاء بلاغ صيانة','maintenance.updated':'تحديث صيانة','invitation.cancelled':'إلغاء دعوة'};
+ $('auditList').innerHTML=rows.length?rows.map(x=>{
+  let meta={};try{meta=JSON.parse(x.metadata_json||'{}')}catch(e){}
+  const detail=Object.entries(meta).filter(([k,v])=>v!==null&&v!==''&&typeof v!=='object').map(([k,v])=>esc(k)+': '+esc(v)).join(' · ');
+  return '<div class="item"><strong>'+esc(labels[x.action]||x.action||'عملية')+'</strong><small>'+esc(x.actor_name||x.actor_email||'النظام')+' · '+esc(x.entity_type||'')+' · '+esc(dateLabel(x.created_at))+'</small>'+(detail?'<p class="section-kicker" style="margin:6px 0 0">'+detail+'</p>':'')+'</div>';
+ }).join(''):'<p class="empty-state">لا توجد عمليات مسجلة لهذا الفندق حتى الآن.</p>';
+ renderPager('auditList','audit',d.pagination,loadAudit);
+}
+$('reloadAudit').onclick=()=>loadAudit().catch(e=>message('globalMsg',e.message,true));
+$('auditSearch').onsubmit=e=>{e.preventDefault();listSearch.audit=new FormData(e.currentTarget).get('q')||'';listPages.audit=1;loadAudit().catch(x=>message('globalMsg',x.message,true))};
+document.querySelector('[data-clear-audit]').onclick=()=>{$('auditSearch').reset();listSearch.audit='';listPages.audit=1;loadAudit().catch(e=>message('globalMsg',e.message,true))};
 async function loadMembers(){
  const [d,lookupMembers]=await Promise.all([call(listUrl('/api/saas/members','members')),loadMemberLookup()]);
  const box=$('memberList'),rows=d.members||[];members=lookupMembers;renderPager('memberList','members',d.pagination,loadMembers);
