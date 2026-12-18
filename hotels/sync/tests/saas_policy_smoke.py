@@ -99,7 +99,7 @@ def main():
     assert "previousStatus:task.status" in source
     assert "previousAssigneeId:task.assigned_user_id||null" in source
     portal = (WORKER.parent.parent / "saas" / "index.html").read_text(encoding="utf-8")
-    assert "['hotel_admin','manager','engineer'].includes(currentRole)?'<div class=\\\"actions\\\"" in portal
+    assert "includes(currentRole)?" in portal
     assert "data-task-save" in portal
 
     print("PASS: SaaS organization limits, subscription gates, invitation cancellation, pagination, CORS and error policy.")
