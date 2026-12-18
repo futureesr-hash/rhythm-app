@@ -2,6 +2,7 @@
 <html dir="rtl" lang="ar">
 <head>
 <meta charset="UTF-8">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline' https://cdn.jsdelivr.net; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' https://fonts.gstatic.com data:; img-src 'self' data: blob: https://ekmaaahsqnxdwszdxjjw.supabase.co; connect-src 'self' https://ekmaaahsqnxdwszdxjjw.supabase.co wss://ekmaaahsqnxdwszdxjjw.supabase.co; media-src 'self' blob:; object-src 'none'; base-uri 'none'; form-action 'none'">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>ريزم — بوابة الفنادق</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -1737,12 +1738,13 @@ async function appendPhotoStrip(assetId){
   body.appendChild(wrap);
   const strip = wrap.querySelector('#drawerPhotos');
   if(!paths.length){ strip.innerHTML = '<div class="muted-small">مفيش صور لهذه اللافتة.</div>'; return; }
+  const canDelete = RH.profile && ['platform_operator','hotel_manager'].indexOf(RH.profile.role) !== -1;
   for(const pth of paths){
     const u = await signedUrl(pth);
     const d = document.createElement('div');
     d.className = 'photo-chip';
     d.innerHTML = (u ? '<img src="' + u + '" alt="">' : '<div class="photo-missing">؟</div>') +
-      '<button type="button" aria-label="حذف" onclick="deletePhoto(\'' + assetId + '\', \'' + pth + '\')">×</button>';
+      (canDelete ? '<button type="button" aria-label="حذف" onclick="deletePhoto(\'' + assetId + '\', \'' + pth + '\')">×</button>' : '');
     strip.appendChild(d);
   }
 }
