@@ -474,12 +474,20 @@ export default {
           if (!['hotel_admin','manager','engineer'].includes(access.role)) return bad('role_forbidden',403);
           const taskId=String(b?.taskId||''), status=['open','in_progress','blocked','completed','cancelled'].includes(b?.status)?b.status:null;
           if(!taskId||!status) return bad('task_id_and_valid_status_required');
-          const task=await db.prepare('SELECT id FROM saas_tasks WHERE id=? AND hotel_id=?').bind(taskId,hotelId).first();
+          const task=await db.prepare('SELECT id,status,assigned_user_id FROM saas_tasks WHERE id=? AND hotel_id=?').bind(taskId,hotelId).first();
           if(!task) return bad('task_not_found',404);
           const assigned=b?.assignedUserId===undefined?undefined:(b.assignedUserId?String(b.assignedUserId):null);
           if(assigned){const member=await db.prepare('SELECT id FROM saas_memberships WHERE user_id=? AND hotel_id=? AND status=?').bind(assigned,hotelId,'active').first();if(!member)return bad('assignee_not_hotel_member',400);}
-          if(assigned!==undefined) await db.prepare('UPDATE saas_tasks SET status=?,assigned_user_id=?,updated_at=? WHERE id=? AND hotel_id=?').bind(status,assigned,Date.now(),taskId,hotelId).run();
-          else await db.prepare('UPDATE saas_tasks SET status=?,updated_at=? WHERE id=? AND hotel_id=?').bind(status,Date.now(),taskId,hotelId).run();
+          const now=Date.now();
+          const update=assigned!==undefined
+            ? db.prepare('UPDATE saas_tasks SET status=?,assigned_user_id=?,updated_at=? WHERE id=? AND hotel_id=?').bind(status,assigned,now,taskId,hotelId)
+            : db.prepare('UPDATE saas_tasks SET status=?,updated_at=? WHERE id=? AND hotel_id=?').bind(status,now,taskId,hotelId);
+          const metadata={previousStatus:task.status,status,previousAssigneeId:task.assigned_user_id||null,assigneeId:assigned===undefined?(task.assigned_user_id||null):assigned};
+          await db.batch([
+            update,
+            db.prepare('INSERT INTO saas_audit_events(id,organization_id,hotel_id,actor_user_id,action,entity_type,entity_id,metadata_json,created_at) VALUES(?,?,?,?,?,?,?,?,?)')
+              .bind(crypto.randomUUID(),access.organization_id,hotelId,a.user.user_id,'task.updated','task',taskId,JSON.stringify(metadata),now)
+          ]);
           return json({ok:true});
         }
         if (req.method === 'GET') {
@@ -515,6 +523,8 @@ export default {
         await db.prepare(
           'INSERT INTO saas_tasks(id,hotel_id,title,description,priority,status,assigned_user_id,due_at,related_asset_id,created_by,created_at,updated_at) VALUES(?,?,?,?,?,?,?,?,?,?,?,?)'
         ).bind(id,hotelId,title,cleanText(b?.description,2000),priority,'open',assigned,Number.isFinite(dueAt)?dueAt:null,cleanText(b?.relatedAssetId,100),a.user.user_id,now,now).run();
+        await db.prepare('INSERT INTO saas_audit_events(id,organization_id,hotel_id,actor_user_id,action,entity_type,entity_id,metadata_json,created_at) VALUES(?,?,?,?,?,?,?,?,?)')
+          .bind(crypto.randomUUID(),access.organization_id,hotelId,a.user.user_id,'task.created','task',id,JSON.stringify({priority,assignedUserId:assigned,dueAt:Number.isFinite(dueAt)?dueAt:null}),now).run();
         return json({ok:true,task:{id,hotelId,title,priority,status:'open',assignedUserId:assigned,dueAt:Number.isFinite(dueAt)?dueAt:null}});
       }
 
