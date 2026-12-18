@@ -428,6 +428,72 @@ tbody tr.clickable{cursor:pointer}
 @media (prefers-reduced-motion:reduce){
   *,*::before,*::after{animation-duration:.01ms!important;transition-duration:.01ms!important}
 }
+
+/* ===== UI pass: KPI bars, sticky heads, menus, pager, progress, bottom nav ===== */
+.kpi{position:relative;overflow:hidden}
+.kpi::before{content:'';position:absolute;inset-inline-start:0;top:0;bottom:0;width:3px;background:var(--border)}
+.kpi.kpi-ok::before{background:#2D7A3F}
+.kpi.kpi-warn::before{background:#A3701A}
+.kpi.kpi-danger::before{background:#C0331F}
+.kpi.kpi-muted::before{background:#555A6B}
+.kpi-val{font-size:36px}
+thead th{position:sticky;top:64px;background:#F0F4EC;z-index:3}
+.table-foot{display:flex;align-items:center;justify-content:space-between;gap:12px;
+  padding:12px 16px;border-top:1px solid var(--border);font-size:12px;color:var(--muted);flex-wrap:wrap}
+.pager{display:flex;align-items:center;gap:8px}
+.pager-btn{min-height:32px;padding:4px 12px;border-radius:8px;border:1px solid var(--border);
+  background:var(--white);font-family:inherit;font-size:12px;font-weight:600;color:var(--text);cursor:pointer}
+.pager-btn:disabled{opacity:.45;cursor:default}
+.pager-num{font-size:12px;color:var(--muted)}
+.row-menu{position:relative;display:inline-block}
+.row-menu-btn{width:32px;height:32px;border-radius:8px;border:1px solid var(--border);
+  background:var(--white);color:var(--muted);font-size:16px;line-height:1;cursor:pointer;
+  display:inline-flex;align-items:center;justify-content:center;font-family:inherit}
+.row-menu-btn:hover{background:var(--green-light);border-color:var(--green);color:var(--green-dark)}
+.row-menu-pop{display:none;position:absolute;z-index:30;inset-inline-start:0;top:calc(100% + 6px);
+  min-width:168px;background:var(--white);border:1px solid var(--border);border-radius:10px;
+  box-shadow:var(--shadow-hover);padding:6px;text-align:right}
+.row-menu.open .row-menu-pop{display:block}
+.row-menu-pop button{display:block;width:100%;text-align:right;border:none;background:none;
+  font-family:inherit;font-size:13px;color:var(--text);padding:9px 10px;border-radius:8px;cursor:pointer}
+.row-menu-pop button:hover{background:var(--green-light)}
+.progress-card{background:var(--white);border-radius:var(--radius);box-shadow:var(--shadow);
+  padding:16px 20px;margin-bottom:20px}
+.progress-head{display:flex;align-items:center;justify-content:space-between;font-size:13px;font-weight:600;margin-bottom:10px}
+.progress-head strong{font-size:14px;color:var(--green-dark)}
+.progress-track{height:8px;border-radius:999px;background:#EDF2E8;overflow:hidden}
+.progress-fill{height:100%;border-radius:999px;background:var(--green);transition:width 300ms ease}
+.upgrade-btn{margin-top:12px;position:relative;z-index:3;min-height:36px;padding:8px 16px;border-radius:8px;
+  border:none;background:var(--green);color:var(--green-dark);font-family:inherit;font-size:13px;
+  font-weight:700;cursor:pointer}
+.upgrade-btn:hover{filter:brightness(.96)}
+.empty .es-cta{margin-top:14px}
+.es-cta{min-height:36px;padding:8px 18px;border-radius:8px;border:1px solid var(--green);
+  background:var(--green-light);color:var(--green-dark);font-family:inherit;font-size:13px;font-weight:700;cursor:pointer}
+.es-cta:hover{background:var(--green)}
+#loadError{display:none;margin:16px 0 0;padding:14px 18px;border-radius:var(--radius);
+  background:#FDE0DC;color:#8C2415;border:1px solid #F3C6BF;font-size:13px;
+  align-items:center;justify-content:space-between;gap:12px}
+#loadError.show{display:flex}
+#loadError button{min-height:32px;padding:6px 14px;border-radius:8px;border:1px solid #C0331F;
+  background:#fff;color:#8C2415;font-family:inherit;font-size:12px;font-weight:700;cursor:pointer}
+.bottom-nav{display:none}
+@media(max-width:600px){
+  .kpi-val{font-size:30px}
+  thead th{top:56px}
+  .bottom-nav{display:flex;position:fixed;bottom:0;left:0;right:0;height:62px;background:var(--white);
+    border-top:1px solid var(--border);z-index:120;box-shadow:0 -2px 10px rgba(31,61,43,.06)}
+  .bottom-nav button{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;
+    gap:3px;border:none;background:none;font-family:inherit;font-size:11px;color:var(--muted);
+    min-height:44px;padding:6px 2px;cursor:pointer}
+  .bottom-nav button svg{width:20px;height:20px}
+  .bottom-nav button.active{color:var(--green-dark);font-weight:700}
+  .main{padding-bottom:78px}
+  .fab{bottom:78px}
+  .mini-btn,.row-menu-btn,.select,.search-input,.icon-btn,.nav-item{min-height:44px}
+  .row-menu-btn{width:44px;height:44px}
+  .table-foot{padding:10px 12px}
+}
 </style>
 
 <style id="rh-auth-css">
@@ -573,6 +639,7 @@ tbody tr.clickable{cursor:pointer}
 
 <!-- ============ MAIN ============ -->
 <main class="main">
+  <div id="loadError"><span></span><button type="button" onclick="retryLoad()">إعادة المحاولة</button></div>
 
   <!-- ===== HOME ===== -->
   <section class="page active" id="page-home">
@@ -584,28 +651,28 @@ tbody tr.clickable{cursor:pointer}
     </div>
 
     <div class="kpi-grid">
-      <button class="kpi" onclick="filterFromKpi('all')">
+      <button class="kpi kpi-ok" onclick="filterFromKpi('all')">
         <div class="kpi-ico" style="background:#E3F5D8;color:#2D7A3F">
           <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 8V6a2 2 0 0 0-2-2H5a2 2 0 0 0-2 2v2"/><rect x="3" y="8" width="18" height="13" rx="2"/></svg>
         </div>
         <div class="kpi-val" data-count="248">0</div>
         <div class="kpi-lbl">إجمالي اللافتات</div>
       </button>
-      <button class="kpi" onclick="filterFromKpi('missing')">
+      <button class="kpi kpi-warn" onclick="filterFromKpi('missing')">
         <div class="kpi-ico" style="background:#FDF0D5;color:#A3701A">
           <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><line x1="12" y1="8" x2="12" y2="12"/><line x1="12" y1="16" x2="12.01" y2="16"/></svg>
         </div>
         <div class="kpi-val" data-count="12">0</div>
         <div class="kpi-lbl">ناقصة</div>
       </button>
-      <button class="kpi" onclick="filterFromKpi('damaged')">
+      <button class="kpi kpi-danger" onclick="filterFromKpi('damaged')">
         <div class="kpi-ico" style="background:#FDE0DC;color:#C0331F">
           <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M10.3 3.7 1.8 18a2 2 0 0 0 1.7 3h17a2 2 0 0 0 1.7-3L13.7 3.7a2 2 0 0 0-3.4 0Z"/><line x1="12" y1="9" x2="12" y2="13"/><line x1="12" y1="17" x2="12.01" y2="17"/></svg>
         </div>
         <div class="kpi-val" data-count="8">0</div>
         <div class="kpi-lbl">تالفة</div>
       </button>
-      <button class="kpi" onclick="filterFromKpi('replace')">
+      <button class="kpi kpi-muted" onclick="filterFromKpi('replace')">
         <div class="kpi-ico" style="background:#E8E8ED;color:#555A6B">
           <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12a9 9 0 1 1-9-9c2.5 0 4.8 1 6.4 2.6"/><polyline points="21 3 21 9 15 9"/></svg>
         </div>
@@ -671,6 +738,7 @@ tbody tr.clickable{cursor:pointer}
       </div>
     </div>
 
+    <div id="surveyProgress"></div>
     <div class="filters">
       <select class="select" data-filter="survey" data-key="area">
         <option value="">كل المناطق</option>
@@ -1127,6 +1195,7 @@ window.showToast = toast;
    PAGE SWITCHING
 ================================================================ */
 function showPage(name){
+  if(typeof syncBottomNav === 'function') setTimeout(()=>syncBottomNav(name),0);
   state.page = name;
   $$('.page').forEach(p=>p.classList.remove('active'));
   $$('.nav-item').forEach(n=>n.classList.remove('active'));
@@ -1212,6 +1281,9 @@ function skeletonHTML(){
 ================================================================ */
 function renderSurvey(){
   const f = state.surveyFilters;
+  const surveyed = DATA.survey.filter(x=>x.status==='معتمد').length, totalSigns = DATA.survey.length;
+  const pct = totalSigns ? Math.round(surveyed/totalSigns*100) : 0;
+  if($('#surveyProgress')) $('#surveyProgress').innerHTML = `<div class="progress-card"><div class="progress-head"><span>تم جرد ${surveyed} من ${totalSigns} لافتة</span><strong>${pct}%</strong></div><div class="progress-track"><div class="progress-fill" style="width:${pct}%"></div></div></div>`;
   const s = state.surveySearch.trim();
   let rows = DATA.survey.filter(r=>{
     if(f.area && r.area !== f.area) return false;
@@ -1224,8 +1296,9 @@ function renderSurvey(){
 
   $('#surveyCount').innerHTML = `عرض <strong>${rows.length}</strong> من ${DATA.survey.length} لافتة`;
 
+  const pg = paginate('survey', rows); rows = pg.slice;
   if(rows.length === 0){
-    $('#surveyTable').innerHTML = emptyHTML('لا توجد لافتات مطابقة','جرّب تغيير الفلاتر أو البحث بكلمة أخرى.');
+    $('#surveyTable').innerHTML = emptyHTML('مفيش لافتات بالفلتر ده','غيّر المنطقة أو الحالة، أو أضف لافتة جديدة من الويزارد.','إضافة لافتة جديدة','openWizard()');
     return;
   }
 
@@ -1254,6 +1327,7 @@ function renderSurvey(){
         `).join('')}
       </tbody>
     </table>
+      ${pg.foot}
   `;
 }
 
@@ -1272,8 +1346,9 @@ function renderAssets(){
 
   $('#assetsCount').innerHTML = `عرض <strong>${rows.length}</strong> من ${DATA.assets.length} أصل`;
 
+  const pg = paginate('assets', rows); rows = pg.slice;
   if(rows.length === 0){
-    $('#assetsTable').innerHTML = emptyHTML('لا توجد أصول مطابقة','جرّب تغيير الفلاتر.');
+    $('#assetsTable').innerHTML = emptyHTML('مفيش أصول مسجلة هنا','لسه مفيش لافتة متسجلة في المنطقة دي. ابدأ بالحصر الميداني.','ابدأ الحصر','showPage(\'survey\')');
     return;
   }
 
@@ -1300,6 +1375,7 @@ function renderAssets(){
         `).join('')}
       </tbody>
     </table>
+      ${pg.foot}
   `;
 }
 
@@ -1314,8 +1390,9 @@ function renderTasks(){
     return true;
   });
 
+  const pg = paginate('tasks', rows); rows = pg.slice;
   if(rows.length === 0){
-    $('#tasksTable').innerHTML = emptyHTML('لا توجد مهام مطابقة','جرّب تغيير الفلاتر.');
+    $('#tasksTable').innerHTML = emptyHTML('مفيش مهام بالفلتر ده','كل المهام المطابقة خلصت أو الفلتر ضيّق. جرّب حالة تانية.','اعرض كل المهام','resetFilters()');
     return;
   }
 
@@ -1341,6 +1418,7 @@ function renderTasks(){
         `).join('')}
       </tbody>
     </table>
+      ${pg.foot}
   `;
 }
 
@@ -1354,8 +1432,9 @@ function renderMaintenance(){
     return true;
   });
 
+  const pg = paginate('maintenance', rows); rows = pg.slice;
   if(rows.length === 0){
-    $('#maintenanceTable').innerHTML = emptyHTML('لا توجد طلبات صيانة','جرّب تغيير الفلتر.');
+    $('#maintenanceTable').innerHTML = emptyHTML('مفيش طلبات صيانة مفتوحة','تمام، مفيش أعطال مسجلة. لو فيه لافتة محتاجة صيانة سجّلها من هنا.','طلب صيانة جديد','openMaintenanceModal()');
     return;
   }
 
@@ -1375,11 +1454,16 @@ function renderMaintenance(){
             <td data-label="الموقع">${r.location}</td>
             <td data-label="الحالة"><span class="badge ${badgeClass(r.status)}"><span class="dot"></span>${r.status}</span></td>
             <td data-label="الأولوية">${r.priority}</td>
-            <td data-label="إجراء"><button class="mini-btn" onclick="toast('تم فتح الطلب ${r.id}')">عرض</button></td>
+            <td data-label="إجراء">${rowMenu([
+              {label:'عرض التفاصيل', action:`toast('تم فتح الطلب ${r.id}')`},
+              {label:'تحديث الحالة', action:`toast('تم إرسال تحديث الحالة')`},
+              {label:'نسخ رقم الطلب', action:`toast('تم نسخ رقم الطلب')`}
+            ])}</td>
           </tr>
         `).join('')}
       </tbody>
     </table>
+      ${pg.foot}
   `;
 }
 
@@ -1409,6 +1493,7 @@ function renderPurchase(){
         `).join('')}
       </tbody>
     </table>
+      ${pg.foot}
   `;
 }
 
@@ -1471,7 +1556,9 @@ function renderReportChart(){
 /* ================================================================
    EMPTY STATE
 ================================================================ */
-function emptyHTML(title, desc){
+function emptyHTML(title, desc, ctaLabel, ctaAction){
+  const label = ctaLabel || 'إعادة تعيين الفلاتر';
+  const action = ctaAction || 'resetFilters()';
   return `
     <div class="empty">
       <div class="empty-ico">
@@ -1481,9 +1568,102 @@ function emptyHTML(title, desc){
       </div>
       <div class="empty-title">${title}</div>
       <div class="empty-desc">${desc}</div>
-      <button class="btn-primary" onclick="resetFilters()">إعادة تعيين الفلاتر</button>
+      <button class="es-cta" onclick="${action}">${label}</button>
     </div>
   `;
+}
+
+/* ============ PAGINATION (real counts) ============ */
+const PG = {survey:1, assets:1, tasks:1, maintenance:1, purchase:1};
+const PG_PER = 8;
+function paginate(key, rows){
+  const total = rows.length;
+  const pages = Math.max(1, Math.ceil(total / PG_PER));
+  let p = Math.min(PG[key] || 1, pages);
+  PG[key] = p;
+  const start = (p - 1) * PG_PER;
+  const slice = rows.slice(start, start + PG_PER);
+  const from = total ? start + 1 : 0;
+  const to = start + slice.length;
+  const foot = `<div class="table-foot">
+    <span>عرض ${from}–${to} من ${total}</span>
+    <div class="pager">
+      <button class="pager-btn" ${p <= 1 ? 'disabled' : ''} onclick="setPage('${key}',${p - 1})">السابق</button>
+      <span class="pager-num">${p} / ${pages}</span>
+      <button class="pager-btn" ${p >= pages ? 'disabled' : ''} onclick="setPage('${key}',${p + 1})">التالي</button>
+    </div>
+  </div>`;
+  return {slice, foot};
+}
+function setPage(key, p){
+  PG[key] = p;
+  const map = {survey:renderSurvey, assets:renderAssets, tasks:renderTasks, maintenance:renderMaintenance, purchase:renderPurchase};
+  if(map[key]) map[key]();
+}
+
+/* ============ ROW ACTIONS MENU ============ */
+function closeRowMenus(){ document.querySelectorAll('.row-menu.open').forEach(n=>n.classList.remove('open')); }
+document.addEventListener('click', closeRowMenus);
+function rowMenu(items){
+  return `<div class="row-menu">
+    <button class="row-menu-btn" type="button" aria-label="إجراءات" onclick="event.stopPropagation(); const o=this.parentNode.classList.contains('open'); closeRowMenus(); if(!o) this.parentNode.classList.add('open');">&#8943;</button>
+    <div class="row-menu-pop">${items.map(i=>`<button type="button" onclick="event.stopPropagation(); closeRowMenus(); ${i.action}">${i.label}</button>`).join('')}</div>
+  </div>`;
+}
+
+/* ============ LOAD ERROR STATE ============ */
+function showLoadError(msg){
+  const el = document.getElementById('loadError');
+  if(!el) return;
+  el.querySelector('span').textContent = msg || 'تعذر تحميل البيانات. تأكد من الاتصال وحاول تاني.';
+  el.classList.add('show');
+}
+function hideLoadError(){
+  const el = document.getElementById('loadError');
+  if(el) el.classList.remove('show');
+}
+async function retryLoad(){
+  hideLoadError();
+  try{
+    await rhLoadLive();
+    rhApplyIdentity();
+    if(typeof renderPage === 'function') renderPage(state.page);
+    toast('تم تحديث البيانات');
+  }catch(e){
+    showLoadError('لسه مفيش اتصال بقاعدة البيانات. جرّب تاني بعد شوية.');
+  }
+}
+
+/* ============ BOTTOM NAV (mobile) ============ */
+const BOTTOM_NAV = [
+  {page:'home', label:'الرئيسية', icon:'<path d="M3 9.5 12 3l9 6.5V20a1 1 0 0 1-1 1h-5v-7h-6v7H4a1 1 0 0 1-1-1V9.5Z"/>', roles:['owner','manager','engineer','technician']},
+  {page:'survey', label:'الحصر', icon:'<rect x="8" y="2" width="8" height="4" rx="1"/><path d="M16 4h2a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2h2"/>', roles:['owner','manager','engineer']},
+  {page:'tasks', label:'المهام', icon:'<path d="m9 12 2 2 4-4"/><rect x="3" y="3" width="18" height="18" rx="2"/>', roles:['owner','manager','engineer','technician']},
+  {page:'maintenance', label:'الصيانة', icon:'<path d="M14.7 6.3a4 4 0 0 0-5.4 5.4L3 18l3 3 6.3-6.3a4 4 0 0 0 5.4-5.4l-2.3 2.3-2.1-2.1 2.4-2.2Z"/>', roles:['owner','manager','technician']}
+];
+function renderBottomNav(role){
+  const nav = document.getElementById('bottomNav');
+  if(!nav) return;
+  nav.innerHTML = BOTTOM_NAV.filter(i=>i.roles.indexOf(role) !== -1).map(i=>
+    `<button type="button" data-page="${i.page}" onclick="showPage('${i.page}')">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">${i.icon}</svg>
+      <span>${i.label}</span>
+    </button>`).join('');
+  syncBottomNav(state.page);
+}
+function syncBottomNav(page){
+  document.querySelectorAll('#bottomNav button').forEach(b=>b.classList.toggle('active', b.dataset.page === page));
+}
+function addUpgradeButtons(){
+  document.querySelectorAll('.block.locked').forEach(b=>{
+    if(b.querySelector('.upgrade-btn')) return;
+    const btn = document.createElement('button');
+    btn.type = 'button';
+    btn.className = 'upgrade-btn';
+    btn.textContent = 'ترقية الباقة';
+    btn.onclick = function(ev){ ev.stopPropagation(); if(typeof upgradePlan === 'function') upgradePlan(); };
+    b.appendChild(btn);
+  });
 }
 
 function resetFilters(){
@@ -2250,7 +2430,10 @@ function closeNotif(){
   document.getElementById('notifDropdown')?.classList.remove('open');
 }
 
+window.addEventListener('offline', ()=>showLoadError('النت فصل. البيانات المعروضة ممكن تكون قديمة.'));
+window.addEventListener('online', ()=>{ hideLoadError(); retryLoad(); });
 document.addEventListener('DOMContentLoaded', ()=>{
+  setTimeout(()=>{ addUpgradeButtons(); }, 300);
   const btn = document.getElementById('notifBtn');
   if(!btn) return;
   btn.addEventListener('click', e=>{
@@ -2274,6 +2457,7 @@ const roleData = {
 
 function applyRole(role){
   state.role = role;
+  if(typeof renderBottomNav === 'function') renderBottomNav(role);
   $$('.nav-item').forEach(item=>{
     const roles = (item.dataset.roles || '').split(',');
     if(roles.includes(role)) item.classList.remove('hidden');
@@ -2538,6 +2722,7 @@ async function rhBoot(){
     RH.session = null;
     rhShowLogin();
     const e = $('#rhErr'); if(e){ e.textContent = (err && err.message) || 'تعذر تحميل البيانات'; e.classList.add('show'); }
+    showLoadError('تعذر تحميل البيانات من قاعدة البيانات. جرّب «إعادة المحاولة».');
   }
 }
 document.addEventListener('DOMContentLoaded', ()=>{
@@ -2575,5 +2760,6 @@ document.addEventListener('DOMContentLoaded', ()=>{
   rhBoot();
 });
 </script>
+<nav class="bottom-nav" id="bottomNav" aria-label="التنقل السريع"></nav>
 </body>
 </html>
