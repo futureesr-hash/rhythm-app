@@ -1849,16 +1849,15 @@ async function wizardSubmit(){
   const newId = `G-${String(Math.floor(Math.random()*900)+100)}`;
   if(RH.live && RH.canWrite){
     try{
-      const z = (DATA.survey.find(s=>s.area === d.area) || {});
       await rhPost('assets', {
         hotel_id: RH.hotelId,
-        zone_id: (RH.zoneByName || {})[d.area] || null,
+        zone_id: (RH.zoneByName || {})[d.area] || RH.firstZoneId || null,
         code: newId,
         name: d.name,
         category: d.type || 'إرشادية',
         location: d.area || null,
         status: 'active',
-        notes: 'أولوية: ' + (d.priority || '—')
+        notes: 'أولوية: ' + (d.priority || 'متوسطة')
       });
       await rhLoadLive();
       closeModal();
@@ -2363,7 +2362,7 @@ window.addEventListener('load',()=>{
 const RH = {
   url: 'https://ekmaaahsqnxdwszdxjjw.supabase.co',
   key: 'sb_publishable_Xvhqn-AxKQtpyGrNGyYvKg_N309TnG_',
-  session: null, profile: null, hotelId: null, live: false, canWrite: false, assetByCode: {}
+  session: null, profile: null, hotelId: null, live: false, canWrite: false, assetByCode: {}, firstZoneId: null
 };
 const RH_ROLE = {platform_operator:'owner', hotel_manager:'manager', survey_engineer:'engineer', installation_technician:'technician'};
 const RH_ROLE_AR = {platform_operator:'مشغّل المنصة', hotel_manager:'مدير الفندق', survey_engineer:'مهندس الحصر', installation_technician:'فني التركيب'};
@@ -2453,6 +2452,7 @@ async function rhLoadLive(){
     rhGet('profiles?select=*' + (RH.hotelId ? '&hotel_id=eq.' + RH.hotelId : '') + '&order=full_name')
   ]);
   const zoneName = {}; RH.zoneByName = {}; zones.forEach(z=>{ zoneName[z.id]=z.name; RH.zoneByName[z.name]=z.id; });
+  RH.firstZoneId = zones.length ? zones[0].id : null;
   const assetName = {}; assets.forEach(a=>assetName[a.id]=a.code + ' — ' + a.name);
   const memName = {}; team.forEach(m=>memName[m.id]=m.full_name || m.email || '—');
 
