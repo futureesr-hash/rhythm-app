@@ -558,8 +558,8 @@ export default {
           const page=Math.max(1,Number.parseInt(url.searchParams.get('page')||'1',10)||1);
           const pageSize=Math.min(100,Math.max(1,Number.parseInt(url.searchParams.get('pageSize')||'50',10)||50));
           const offset=(page-1)*pageSize, q=cleanText(url.searchParams.get('q'),100), like='%'+q+'%';
-          const where='r.hotel_id=? AND (?=\'\' OR r.request_number LIKE ? OR r.status LIKE ? OR r.reason LIKE ? OR EXISTS (SELECT 1 FROM saas_purchase_request_items i WHERE i.request_id=r.id AND i.description LIKE ?))';
-          const params=[hotelId,q,like,like,like,like];
+          const where='r.hotel_id=? AND (?=\'\' OR r.request_number LIKE ? OR r.status LIKE ? OR r.reason LIKE ? OR r.supplier LIKE ? OR EXISTS (SELECT 1 FROM saas_purchase_request_items i WHERE i.request_id=r.id AND i.description LIKE ?))';
+          const params=[hotelId,q,like,like,like,like,like];
           const totalRow=await db.prepare('SELECT COUNT(*) AS n FROM saas_purchase_requests r WHERE '+where).bind(...params).first();
           const rows = await db.prepare('SELECT r.* FROM saas_purchase_requests r WHERE '+where+' ORDER BY r.created_at DESC LIMIT ? OFFSET ?').bind(...params,pageSize,offset).all();
           const requests=rows.results||[];
@@ -593,8 +593,8 @@ export default {
         const count = await db.prepare('SELECT COUNT(*) AS n FROM saas_purchase_requests WHERE hotel_id=?').bind(hotelId).first();
         const requestNumber = 'PR-' + String(Number(count?.n||0)+1).padStart(5,'0');
         const id=crypto.randomUUID(),now=Date.now();
-        const statements=[db.prepare('INSERT INTO saas_purchase_requests(id,hotel_id,request_number,status,priority,reason,requested_by,created_at,updated_at) VALUES(?,?,?,?,?,?,?,?,?)')
-          .bind(id,hotelId,requestNumber,'submitted',['low','normal','high','urgent'].includes(b?.priority)?b.priority:'normal',cleanText(b?.reason,1000),a.user.user_id,now,now)];
+        const statements=[db.prepare('INSERT INTO saas_purchase_requests(id,hotel_id,request_number,status,priority,supplier,reason,requested_by,created_at,updated_at) VALUES(?,?,?,?,?,?,?,?,?,?)')
+          .bind(id,hotelId,requestNumber,'submitted',['low','normal','high','urgent'].includes(b?.priority)?b.priority:'normal',cleanText(b?.supplier,160),cleanText(b?.reason,1000),a.user.user_id,now,now)];
         for (const item of valid) statements.push(db.prepare('INSERT INTO saas_purchase_request_items(id,request_id,description,quantity,unit,estimated_unit_price_minor,related_asset_id) VALUES(?,?,?,?,?,?,?)')
           .bind(crypto.randomUUID(),id,item.description,item.quantity,item.unit,item.price,item.asset));
         statements.push(db.prepare('INSERT INTO saas_audit_events(id,organization_id,hotel_id,actor_user_id,action,entity_type,entity_id,metadata_json,created_at) VALUES(?,?,?,?,?,?,?,?,?)')
