@@ -1844,9 +1844,32 @@ function wizardBack(){
   renderWizard();
 }
 
-function wizardSubmit(){
+async function wizardSubmit(){
   const d = state.wizardData;
   const newId = `G-${String(Math.floor(Math.random()*900)+100)}`;
+  if(RH.live && RH.canWrite){
+    try{
+      const z = (DATA.survey.find(s=>s.area === d.area) || {});
+      await rhPost('assets', {
+        hotel_id: RH.hotelId,
+        zone_id: (RH.zoneByName || {})[d.area] || null,
+        code: newId,
+        name: d.name,
+        category: d.type || 'إرشادية',
+        location: d.area || null,
+        status: 'active',
+        notes: 'أولوية: ' + (d.priority || '—')
+      });
+      await rhLoadLive();
+      closeModal();
+      toast('تمت إضافة اللافتة ' + newId);
+      showPage('survey');
+      return;
+    }catch(e){
+      toast('تعذر إضافة اللافتة: ' + (e.message || 'خطأ'));
+      return;
+    }
+  }
   DATA.survey.push({
     id:newId, name:d.name, area:d.area, status:'غير مبدوء',
     priority:d.priority, type:d.type,
@@ -1909,7 +1932,7 @@ function openMaintenanceModal(signId){
   });
 }
 
-function submitMaintenance(){
+async function submitMaintenance(){
   const sign = $('#mSign').value;
   const desc = $('#mDesc').value.trim();
   const prio = $('input[name="mP"]:checked')?.value || 'عادية';
@@ -1917,6 +1940,25 @@ function submitMaintenance(){
   if(!sign){ $('#mSign').closest('.field').classList.add('error'); ok=false; }
   if(!desc){ $('#mDesc').closest('.field').classList.add('error'); ok=false; }
   if(!ok) return;
+
+  if(RH.live && RH.canWrite){
+    try{
+      await rhPost('maintenance', {
+        hotel_id: RH.hotelId,
+        asset_id: (RH.assetByCode || {})[sign] || null,
+        status: 'open',
+        notes: desc + ' — أولوية: ' + prio
+      });
+      await rhLoadLive();
+      closeModal();
+      toast('تم إنشاء طلب الصيانة');
+      showPage('maintenance');
+      return;
+    }catch(e){
+      toast('تعذر إنشاء الطلب: ' + (e.message || 'خطأ'));
+      return;
+    }
+  }
 
   const newId = `#${String(Math.floor(Math.random()*900)+100)}`;
   DATA.maintenance.unshift({
@@ -2321,7 +2363,7 @@ window.addEventListener('load',()=>{
 const RH = {
   url: 'https://ekmaaahsqnxdwszdxjjw.supabase.co',
   key: 'sb_publishable_Xvhqn-AxKQtpyGrNGyYvKg_N309TnG_',
-  session: null, profile: null, hotelId: null, live: false, canWrite: false
+  session: null, profile: null, hotelId: null, live: false, canWrite: false, assetByCode: {}
 };
 const RH_ROLE = {platform_operator:'owner', hotel_manager:'manager', survey_engineer:'engineer', installation_technician:'technician'};
 const RH_ROLE_AR = {platform_operator:'مشغّل المنصة', hotel_manager:'مدير الفندق', survey_engineer:'مهندس الحصر', installation_technician:'فني التركيب'};
@@ -2367,6 +2409,14 @@ async function rhPatch(path, body, retry){
   if(!r.ok){ const j = await r.json().catch(()=>({})); throw new Error(j.message || ('HTTP ' + r.status)); }
   return await r.json().catch(()=>[]);
 }
+async function rhPost(path, body, retry){
+  const tok = RH.session && RH.session.access_token;
+  const h = rhHdr(tok); h['Prefer'] = 'return=representation';
+  const r = await fetch(RH.url + '/rest/v1/' + path, {method:'POST', headers:h, body: JSON.stringify(body)});
+  if(r.status === 401 && !retry){ await rhRefresh(); return rhPost(path, body, true); }
+  if(!r.ok){ const j = await r.json().catch(()=>({})); throw new Error(j.message || ('HTTP ' + r.status)); }
+  return await r.json().catch(()=>[]);
+}
 async function rhSetTaskStatus(id, status){
   try{
     await rhPatch('tasks?id=eq.' + id, {status: status});
@@ -2402,7 +2452,7 @@ async function rhLoadLive(){
     rhGet('reports?select=*' + hid + '&order=created_at.desc&limit=50'),
     rhGet('profiles?select=*' + (RH.hotelId ? '&hotel_id=eq.' + RH.hotelId : '') + '&order=full_name')
   ]);
-  const zoneName = {}; zones.forEach(z=>zoneName[z.id]=z.name);
+  const zoneName = {}; RH.zoneByName = {}; zones.forEach(z=>{ zoneName[z.id]=z.name; RH.zoneByName[z.name]=z.id; });
   const assetName = {}; assets.forEach(a=>assetName[a.id]=a.code + ' — ' + a.name);
   const memName = {}; team.forEach(m=>memName[m.id]=m.full_name || m.email || '—');
 
@@ -2411,6 +2461,7 @@ async function rhLoadLive(){
     status: RH_ASSET_STATUS[a.status] || a.status, priority: 'متوسطة',
     type: a.category || 'إرشادية', updated: rhDate(a.updated_at || a.created_at)
   }));
+  RH.assetByCode = {}; assets.forEach(a=>{ RH.assetByCode[a.code] = a.id; });
   DATA.assets = assets.map(a=>({
     id: a.code, name: a.name, location: zoneName[a.zone_id] || a.location || '—',
     condition: RH_ASSET_COND[a.status] || a.status, last: rhDate(a.updated_at || a.created_at)
