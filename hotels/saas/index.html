@@ -512,11 +512,12 @@ async function loadSurveyRecords(){
  const params=new URLSearchParams({hotelId,page:String(listPages.surveyRecords||1),pageSize:'50'});
  if($('surveyZoneFilter').value)params.set('zoneId',$('surveyZoneFilter').value);
  if($('surveyStatusFilter').value)params.set('status',$('surveyStatusFilter').value);
+ if($('surveyPriorityFilter').value)params.set('priority',$('surveyPriorityFilter').value);
  const query=String($('surveyQuickSearch')?.value||'').trim();if(query)params.set('q',query);
  const d=await call('/api/saas/survey-records?'+params.toString());const rows=d.records||[];
  $('surveyRecordCount').textContent=Number(d.pagination?.total??rows.length);
  $('surveyPendingCount').textContent=rows.filter(x=>x.status==='draft'||x.status==='submitted').length;
- const filtered=rows.filter(x=>!$('surveyPriorityFilter').value||x.priority===$('surveyPriorityFilter').value);
+ const filtered=rows;
  const count=$('surveyVisibleCount');if(count)count.textContent='عرض '+filtered.length+' من '+Number(d.pagination?.total??rows.length)+' سجل مطابق للبحث';
  const canReview=['hotel_admin','manager'].includes(currentRole);
  surveyRecordCache=new Map(filtered.map(x=>[x.id,x]));
