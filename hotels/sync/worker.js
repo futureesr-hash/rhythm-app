@@ -548,8 +548,22 @@ export default {
           const params=[hotelId,q,like,like,like,like];
           const totalRow=await db.prepare('SELECT COUNT(*) AS n FROM saas_purchase_requests r WHERE '+where).bind(...params).first();
           const rows = await db.prepare('SELECT r.* FROM saas_purchase_requests r WHERE '+where+' ORDER BY r.created_at DESC LIMIT ? OFFSET ?').bind(...params,pageSize,offset).all();
+          const requests=rows.results||[];
+          const requestIds=requests.map(r=>r.id);
+          let requestItems=[];
+          if(requestIds.length){
+            const marks=requestIds.map(()=>'?').join(',');
+            const itemRows=await db.prepare('SELECT id,request_id,description,quantity,unit,estimated_unit_price_minor,related_asset_id FROM saas_purchase_request_items WHERE request_id IN ('+marks+') ORDER BY request_id,id').bind(...requestIds).all();
+            requestItems=itemRows.results||[];
+          }
+          const itemsByRequest={};
+          for(const item of requestItems){
+            if(!itemsByRequest[item.request_id])itemsByRequest[item.request_id]=[];
+            itemsByRequest[item.request_id].push(item);
+          }
+          for(const request of requests)request.items=itemsByRequest[request.id]||[];
           const total=Number(totalRow?.n||0);
-          return json({ok:true,requests:rows.results||[],pagination:{page,pageSize,total,totalPages:Math.ceil(total/pageSize)}});
+          return json({ok:true,requests,pagination:{page,pageSize,total,totalPages:Math.ceil(total/pageSize)}});
         }
         if (!['hotel_admin','manager','engineer'].includes(access.role)) return bad('role_forbidden',403);
         const items = Array.isArray(b?.items) ? b.items.slice(0,100) : [];
