@@ -8,7 +8,8 @@ This runbook is for a **new, isolated Cloudflare D1 database only**. It must nev
 - Existing production database ID is already stored in `wrangler.toml`.
 - Do not edit `wrangler.toml`, run migrations against it, or deploy the production Worker as part of staging setup.
 - The SaaS API has not been verified against a live D1 database. A passing migration smoke test is not an API or production-readiness test.
-- The current Worker CORS policy is permissive (`Access-Control-Allow-Origin: *`). Use synthetic test data only. Do not invite real hotel users or place real customer information in staging until an origin allowlist is implemented and verified.
+- The hardening branch now requires `CORS_ORIGINS`, a comma-separated list of exact allowed origins. Configure it for the staging portal and any intended legacy client before browser testing; an unlisted origin receives no CORS permission. Until this is configured and verified on the deployed staging Worker, use synthetic test data only.
+- The plan-change endpoint is disabled unless the Worker has a server-side `SAAS_BILLING_ADMIN_TOKEN`; never put this value in browser code or send it through a customer-facing portal. Configure it only for controlled staging tests after the billing/admin flow is approved.
 
 ## 1. Create the isolated database
 
@@ -86,16 +87,20 @@ Use synthetic records and a dedicated test email address. Verify:
 5. Invitations are single-use, expire, and can only be accepted by a matching signed-in email.
 6. A user from another hotel cannot be assigned to a task or maintenance record.
 7. Purchase approval transitions follow the allowed state sequence.
-8. Expired subscriptions and plan asset limits are enforced.
-9. The three migrations can be applied to an empty staging database and the smoke test workflow remains green.
+8. Expired subscriptions keep read endpoints available but block operational writes, membership changes, invitation creation and invitation acceptance; pending invitations can still be cancelled. Export endpoints still require implementation and verification.
+9. Asset limits are enforced across the entire organization, not separately per hotel.
+10. Assets, tasks, purchase requests, warranties, maintenance, members and invitations return pagination metadata (`page`, `pageSize`, `total`, `totalPages`).
+11. Search each paginated list using `q`; confirm returned rows and `pagination.total` reflect the same filter and empty results are handled. Search values are parameterized; `%` and `_` currently retain SQLite `LIKE` wildcard behavior.
+12. The four migrations can be applied to an empty staging database and the smoke test workflow remains green.
+13. Downgrade an organization with synthetic excess hotels/users: verify all records remain readable during the 30-day grace period, writes to excess hotels and by excess users are rejected after the grace deadline, and upgrading clears the grace restriction. Verify the audit event records the plan change and grace end.
 
 Do not treat the GitHub migration smoke test as a substitute for these live API tests.
 
 ## 7. Release blockers before real customer data
 
-- Replace wildcard CORS with an explicit allowlist for the intended portal origins.
+- Set and verify `CORS_ORIGINS` with exact portal/client origins; do not use wildcard origins.
 - Add email verification and password recovery.
-- Complete plan enforcement for hotel/user limits and feature entitlements.
+- Complete feature entitlement enforcement and validate downgrade grace behavior with live D1/API tests.
 - Add comprehensive audit-event writes for every sensitive mutation.
 - Run browser/mobile end-to-end tests and tenant-isolation tests.
 - Confirm backup and recovery procedures.

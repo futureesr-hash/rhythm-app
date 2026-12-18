@@ -227,6 +227,11 @@ CREATE TABLE IF NOT EXISTS saas_purchase_request_items (
   related_asset_id TEXT
 );
 CREATE INDEX IF NOT EXISTS saas_purchase_items_request ON saas_purchase_request_items(request_id);
+CREATE TABLE IF NOT EXISTS saas_purchase_request_details (
+  request_id TEXT PRIMARY KEY,
+  supplier TEXT,
+  FOREIGN KEY (request_id) REFERENCES saas_purchase_requests(id) ON DELETE CASCADE
+);
 
 CREATE TABLE IF NOT EXISTS saas_maintenance (
   id TEXT PRIMARY KEY,
@@ -251,3 +256,18 @@ CREATE TABLE IF NOT EXISTS saas_registration_attempts (
 );
 CREATE INDEX IF NOT EXISTS saas_registration_ip_time ON saas_registration_attempts(ip_hash,attempted_at);
 
+
+-- Plan downgrade grace tracking.
+
+CREATE TABLE IF NOT EXISTS saas_limit_graces (
+  organization_id TEXT NOT NULL,
+  dimension TEXT NOT NULL CHECK (dimension IN ('hotels','users')),
+  limit_value INTEGER NOT NULL CHECK (limit_value > 0),
+  started_at INTEGER NOT NULL,
+  ends_at INTEGER NOT NULL,
+  source_subscription_id TEXT NOT NULL,
+  created_at INTEGER NOT NULL,
+  updated_at INTEGER NOT NULL,
+  PRIMARY KEY (organization_id, dimension)
+);
+CREATE INDEX IF NOT EXISTS saas_limit_graces_expiry ON saas_limit_graces(ends_at);

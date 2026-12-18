@@ -4,14 +4,17 @@ on:
   pull_request:
     paths:
       - "hotels/sync/worker.js"
+      - "hotels/saas/index.html"
       - "hotels/sync/migrations/**"
       - "hotels/sync/tests/**"
       - ".github/workflows/saas-preflight.yml"
   push:
     branches:
       - feature/saas-foundation
+      - fix/saas-staging-hardening
     paths:
       - "hotels/sync/worker.js"
+      - "hotels/saas/index.html"
       - "hotels/sync/migrations/**"
       - "hotels/sync/tests/**"
       - ".github/workflows/saas-preflight.yml"
@@ -27,7 +30,22 @@ jobs:
         uses: actions/checkout@v4
       - name: Check Worker JavaScript syntax
         run: node --check hotels/sync/worker.js
+      - name: Check portal JavaScript syntax
+        run: |
+          python - <<'PY'
+          from pathlib import Path
+          import re
+          html = Path('hotels/saas/index.html').read_text(encoding='utf-8')
+          scripts = re.findall(r'<script>([\s\S]*?)</script>', html)
+          assert scripts, 'Portal script not found'
+          Path('/tmp/rhythm-portal.js').write_text('\n'.join(scripts), encoding='utf-8')
+          PY
+          node --check /tmp/rhythm-portal.js
       - name: Check D1 migration SQL
         run: python hotels/sync/tests/migration_smoke.py
       - name: Check subscription hotel limits
         run: python hotels/sync/tests/hotel_limit_smoke.py
+      # Includes downgrade grace, invitation seat accounting, billing authorization, and per-endpoint search smoke assertions.
+      # Portal syntax is checked after the paginated lookup and invitation-management UI changes.
+      - name: Check SaaS security and pagination policies
+        run: python hotels/sync/tests/saas_policy_smoke.py

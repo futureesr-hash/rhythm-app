@@ -19,6 +19,256 @@ button.secondary{background:#eaf2ec;color:var(--green)}button.ghost{background:t
 .item{padding:13px 0;border-bottom:1px solid var(--line)}.item:last-child{border:0}.item strong{display:block;margin-bottom:5px}.pill{display:inline-block;border-radius:30px;padding:4px 9px;background:#edf4ef;color:var(--green);font-size:12px;margin-inline-start:6px}
 .topline{display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap}.stats{display:grid;grid-template-columns:repeat(3,1fr);gap:10px}.stat{background:#f5f8f5;border-radius:12px;padding:14px}.stat b{display:block;font-size:23px;color:var(--green);margin-bottom:4px}
 small{color:var(--muted)}@media(max-width:650px){main{margin:12px auto}.grid,.stats{grid-template-columns:1fr}.card{padding:14px}header{padding:14px}.brand{font-size:18px}}
+
+/* RHYTHM SaaS dashboard navigation */
+.app-layout{display:grid;grid-template-columns:224px minmax(0,1fr);gap:14px;align-items:start}
+.app-layout>.tabs{display:flex;flex-direction:column;position:sticky;top:12px;overflow:visible;background:#fff;border:1px solid var(--line);border-radius:16px;padding:10px;margin:0}
+.app-layout>.tabs button{text-align:right;width:100%;justify-content:flex-start;background:transparent;color:var(--ink);border:1px solid transparent}
+.app-layout>.tabs button.active{background:#eaf2ec;color:var(--green);border-color:#d5e5d8}
+.app-content{min-width:0}
+.section-kicker{font-size:12px;color:var(--muted);margin:0 0 12px}
+.settings-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+.settings-value{background:#f5f8f5;border:1px solid var(--line);border-radius:10px;padding:12px;min-width:0;overflow-wrap:anywhere}
+.settings-value small{display:block;margin-bottom:5px}
+.settings-value strong{font-size:14px}
+@media(max-width:760px){.app-layout{grid-template-columns:1fr}.app-layout>.tabs{position:static;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:6px}.app-layout>.tabs button{font-size:13px;padding:10px 8px}.settings-grid{grid-template-columns:1fr}}
+
+/* RHYTHM Hotels dashboard visual refresh */
+:root{--green:#287a4b;--green2:#1d6540;--bg:#f5f8f5;--card:#fff;--line:#e1e9e2;--ink:#1f3026;--muted:#748278;--red:#b42318;--gold:#d6b66b;--shadow:0 8px 26px rgba(28,66,42,.055)}
+body{background:linear-gradient(180deg,#f0f6f1 0,#f7f9f7 230px,#f5f8f5 100%);color:var(--ink)}
+header{min-height:76px;background:linear-gradient(110deg,#174d35,#287a4b);box-shadow:0 4px 18px rgba(18,61,39,.16);position:relative}
+.brand{font-size:21px;letter-spacing:.5px}.brand:before{content:"";display:inline-block;width:7px;height:27px;border-radius:8px;background:var(--gold);vertical-align:middle;margin-inline-end:11px}
+.brand small{font-size:11px;letter-spacing:1.2px}
+main{max-width:1240px;margin:26px auto;padding:0 20px}
+.card{border-color:#e5ece6;border-radius:18px;padding:20px;box-shadow:var(--shadow);margin-bottom:16px}
+h1{font-size:25px;letter-spacing:-.35px}h2{font-size:18px;font-weight:800}
+p{line-height:1.8}
+button{background:var(--green);border-radius:11px;transition:background .18s ease,transform .18s ease,box-shadow .18s ease;box-shadow:0 2px 5px rgba(30,100,60,.08)}
+button:hover{background:var(--green2);box-shadow:0 5px 12px rgba(30,100,60,.14)}
+button:active{transform:translateY(1px)}
+button.secondary{background:#edf5ef;color:#246642;border:1px solid #dceade;box-shadow:none}
+button.secondary:hover{background:#e2efe5}
+input,select,textarea{border-color:#dce6dd;border-radius:11px;transition:border-color .15s,box-shadow .15s}
+input:focus,select:focus,textarea:focus{outline:none;border-color:#58a477;box-shadow:0 0 0 3px rgba(65,151,99,.12)}
+.app-layout{grid-template-columns:236px minmax(0,1fr);gap:18px}
+.app-layout>.tabs{border-radius:16px;border-color:#e4ebe5;box-shadow:var(--shadow);padding:9px}
+.app-layout>.tabs button{border-radius:10px;padding:12px 13px;font-weight:700;min-height:44px}
+.app-layout>.tabs button.active{background:#eaf4ed;border-color:#d9e9dd;color:#1e6a42;box-shadow:inset -3px 0 #318354}
+.app-content>.pane{min-height:330px}
+.stats{gap:13px;margin-top:20px}
+.stat{background:linear-gradient(145deg,#f5faf6,#edf5ef);border:1px solid #e1ece3;border-radius:15px;padding:17px 18px;position:relative;overflow:hidden}
+.stat:after{content:"";position:absolute;inset-inline-end:-17px;bottom:-27px;width:82px;height:82px;border-radius:50%;background:rgba(74,151,99,.07)}
+.stat b{font-size:28px;line-height:1.2;color:#267448}
+.pill{background:#edf5ef;color:#286b45;border:1px solid #dceade;font-weight:700}
+.status{border:1px solid #dceade;background:#f0f7f1;border-radius:12px}
+.status.error{border-color:#f4d7d4}
+.item{padding:15px 2px;border-color:#edf1ed}
+.settings-value{background:#f8faf8;border-color:#e6ece7;border-radius:12px}
+.section-kicker{line-height:1.7}
+#app>.card:first-child{background:linear-gradient(135deg,#fff 0%,#f7fbf7 100%);border-color:#e0ebe2}
+#app>.card:first-child>.card{background:#fff;border-color:#e8eee9;box-shadow:none}
+#app .topline{row-gap:9px}
+#app .field label{color:#354b3c}
+@media(max-width:760px){
+ main{margin:14px auto;padding:0 12px}
+ header{min-height:66px;padding:13px 16px}
+ .app-layout{gap:12px}
+ .app-layout>.tabs{grid-template-columns:repeat(2,minmax(0,1fr));padding:8px}
+ .app-layout>.tabs button{min-height:42px;padding:9px 7px;font-size:12px}
+ .card{padding:15px;border-radius:15px}
+ .stats{grid-template-columns:repeat(3,minmax(0,1fr));gap:7px}
+ .stat{padding:12px 9px;text-align:center}
+ .stat b{font-size:22px}
+ .stat small{font-size:10px;line-height:1.4;display:block}
+ h1{font-size:21px}
+}
+@media(max-width:390px){.stats{grid-template-columns:1fr}.stat{text-align:right}.stat b{font-size:24px}}
+
+
+/* Dashboard overview additions */
+.stats{grid-template-columns:repeat(5,minmax(0,1fr))}
+#app>.card:first-child>.actions{gap:8px}
+#app>.card:first-child>.actions button{font-size:13px}
+@media(max-width:900px){.stats{grid-template-columns:repeat(3,minmax(0,1fr))}}
+@media(max-width:650px){.stats{grid-template-columns:repeat(2,minmax(0,1fr))}#app>.card:first-child>.actions button{flex:1 1 calc(50% - 8px)}}
+
+
+/* Purchase and maintenance workflow cards */
+.workflow-card{border:1px solid var(--line);border-radius:14px;padding:16px;margin:12px 0;background:#fff}
+.workflow-head{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap}
+.workflow-head>strong{font-size:16px;color:var(--ink)}
+.workflow-meta{display:flex;gap:8px 18px;flex-wrap:wrap;margin-top:9px;color:var(--muted);font-size:12px}
+.workflow-description{margin:12px 0 7px;color:var(--ink)}
+.workflow-note{margin-top:12px;padding:9px 11px;border-radius:10px;background:#f7f8f7;color:#68766c;font-size:12px}
+.workflow-actions{display:grid;gap:8px;margin-top:13px}
+.workflow-actions .actions{display:flex;gap:8px;flex-wrap:wrap}
+.workflow-actions select{min-width:150px;flex:1}
+.workflow-actions input{width:100%}
+.empty-state{padding:16px;color:var(--muted)}
+@media(max-width:600px){.workflow-card{padding:13px}.workflow-meta{display:grid;gap:5px}.workflow-actions .actions>*{flex:1;min-width:0}}
+
+.purchase-items{margin-top:13px;padding-top:11px;border-top:1px solid var(--line)}
+.purchase-items>b{font-size:13px;color:var(--ink)}
+.purchase-items ul{list-style:none;padding:0;margin:8px 0 0;display:grid;gap:7px}
+.purchase-items li{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:9px 11px;border-radius:9px;background:#f7f9f7;flex-wrap:wrap}
+.purchase-items li span{font-weight:600;color:var(--ink)}
+.purchase-items li strong{font-size:13px;color:#3c7c36;white-space:nowrap}
+.purchase-items li small{width:100%;color:var(--muted);font-size:11px}
+
+/* Mobile-first usability pass: RHYTHM Hotels */
+@media (max-width:760px){
+  html,body{width:100%;max-width:100%;overflow-x:hidden}
+  header{padding:12px 14px;min-height:62px;gap:10px}
+  .brand{font-size:18px;line-height:1.25}
+  .brand small{font-size:10px;letter-spacing:.35px}
+  header #logout{padding:9px 11px;min-height:40px;font-size:12px}
+  main{width:100%;max-width:100%;margin:12px auto;padding:0 10px}
+  #app,.app-layout,.app-content,.pane{min-width:0;width:100%}
+  .app-layout{display:flex;flex-direction:column;gap:10px}
+  .app-layout>.tabs{
+    position:sticky;top:0;z-index:20;
+    display:flex;flex-direction:row;flex-wrap:nowrap;gap:7px;
+    width:100%;max-width:100%;overflow-x:auto;overflow-y:hidden;
+    padding:7px;margin:0;border-radius:13px;
+    background:rgba(255,255,255,.97);backdrop-filter:blur(10px);
+    -webkit-overflow-scrolling:touch;scrollbar-width:none;
+    box-shadow:0 4px 14px rgba(28,66,42,.08)
+  }
+  .app-layout>.tabs::-webkit-scrollbar{display:none}
+  .app-layout>.tabs button{
+    flex:0 0 auto;width:auto;min-width:max-content;min-height:42px;
+    padding:9px 13px;font-size:12px;white-space:nowrap;
+    border-radius:10px;text-align:center
+  }
+  .app-layout>.tabs button.active{box-shadow:0 2px 8px rgba(30,100,60,.10)}
+  .app-content>.pane{min-height:0;margin-bottom:12px}
+  .card{padding:14px;border-radius:15px;margin-bottom:12px}
+  #app>.card:first-child{padding:14px}
+  #app>.card:first-child>.card{padding:12px;margin:12px 0}
+  .topline{align-items:flex-start;gap:9px}
+  .topline>div{min-width:0;max-width:100%}
+  h1{font-size:20px;line-height:1.4}
+  h2{font-size:17px;line-height:1.45}
+  p{font-size:13px;line-height:1.7}
+  .grid,.settings-grid{grid-template-columns:minmax(0,1fr);gap:0}
+  .field{min-width:0}
+  input,select,textarea{min-width:0;max-width:100%;font-size:16px}
+  button{min-height:44px;padding:11px 13px;font-size:13px}
+  .actions{gap:7px}
+  .actions>*{min-width:0}
+  form.actions{display:flex;flex-wrap:wrap;gap:7px}
+  form.actions input{flex:1 1 100%;width:100%;min-width:0}
+  form.actions button{flex:1 1 calc(50% - 7px)}
+  .stats{grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;margin-top:14px}
+  .stat{min-width:0;padding:12px 10px;text-align:right;border-radius:12px}
+  .stat b{font-size:23px;line-height:1.2}
+  .stat small{font-size:11px;line-height:1.4;display:block;overflow-wrap:anywhere}
+  #app>.card:first-child>.actions button{flex:1 1 calc(50% - 7px);min-width:0}
+  .workflow-card{padding:12px;margin:10px 0}
+  .workflow-head{align-items:flex-start;gap:7px}
+  .workflow-head>strong{min-width:0;overflow-wrap:anywhere;font-size:14px}
+  .workflow-meta{display:grid;grid-template-columns:minmax(0,1fr);gap:5px;font-size:11px}
+  .workflow-description{overflow-wrap:anywhere}
+  .workflow-actions .actions{display:grid;grid-template-columns:minmax(0,1fr)}
+  .workflow-actions select,.workflow-actions button{width:100%;min-width:0}
+  .purchase-items li{align-items:flex-start}
+  .item{min-width:0;overflow-wrap:anywhere}
+  .settings-value{min-width:0}
+  .settings-value strong{overflow-wrap:anywhere}
+  #hotelSwitcher{width:100%}
+}
+@media (max-width:390px){
+  main{padding:0 8px}
+  header{padding:10px 11px}
+  .brand{font-size:16px}
+  .brand:before{height:22px;margin-inline-end:7px}
+  .card{padding:12px}
+  .stats{gap:6px}
+  .stat{padding:10px 8px}
+  .stat b{font-size:21px}
+  .app-layout>.tabs{gap:5px;padding:6px}
+  .app-layout>.tabs button{padding:8px 10px;font-size:11px}
+  #app>.card:first-child>.actions button{font-size:12px}
+}
+
+
+/* Dashboard hierarchy: overview first, group management second */
+.dashboard-section-title{display:flex;align-items:baseline;justify-content:space-between;gap:10px;margin:18px 2px 0}
+.dashboard-section-title h2{margin:0;font-size:18px}
+#app>.card:first-child .stats{margin-top:12px}
+#app>.card:first-child>.actions{margin-top:14px}
+@media(max-width:760px){.dashboard-section-title{display:block;margin-top:12px}.dashboard-section-title .muted{display:block;margin-top:3px}}
+
+/* RHYTHM Wayfinding-inspired visual system — Staging */
+:root{
+ --green:#76bc21;--green2:#5b9d18;--bg:#f3f6f3;--card:#fff;
+ --line:#e1e8e1;--ink:#26332b;--muted:#78847b;--gold:#d8b765;
+ --shadow:0 5px 18px rgba(35,55,39,.055)
+}
+html{scroll-behavior:smooth}
+body{background:#f2f5f2;color:var(--ink);font-family:"Cairo",Tahoma,Arial,sans-serif}
+header{background:#fff;color:#26332b;min-height:72px;padding:12px max(16px,calc((100% - 1360px)/2));border-bottom:1px solid #e4eae4;box-shadow:0 2px 10px rgba(30,50,34,.035)}
+.brand{font-size:21px;font-weight:900;letter-spacing:.35px;color:#26332b}
+.brand:before{background:var(--green);height:29px}
+.brand small{color:#7a867d;opacity:1;letter-spacing:.2px;font-weight:500}
+header #logout{background:#f1f5ef;color:#426b2a;border:1px solid #e0e9dc;box-shadow:none}
+main{max-width:1360px;margin:22px auto;padding:0 22px}
+.card{border:1px solid #e4eae4;border-radius:15px;padding:20px;box-shadow:var(--shadow);background:#fff}
+h1,h2,h3{color:#29372e}
+h1{font-size:24px;font-weight:900}
+h2{font-size:18px;font-weight:850}
+p{color:#77837a}
+button{background:#76bc21;color:#172414;border-radius:9px;font-weight:800;box-shadow:none}
+button:hover{background:#67a91b;box-shadow:0 4px 10px rgba(91,157,24,.15)}
+button.secondary{background:#f0f5ed;color:#456b2b;border:1px solid #e1eadb}
+button.secondary:hover{background:#e8f1e2}
+input,select,textarea{border:1px solid #dfe7df;border-radius:9px;background:#fff}
+input:focus,select:focus,textarea:focus{border-color:#8fc64d;box-shadow:0 0 0 3px rgba(118,188,33,.13)}
+.app-layout{grid-template-columns:245px minmax(0,1fr);gap:18px}
+.app-layout>.tabs{top:14px;border:1px solid #e3e9e3;border-radius:14px;padding:9px;background:#fff;box-shadow:var(--shadow)}
+.app-layout>.tabs button{border-radius:9px;padding:12px 13px;min-height:45px}
+.app-layout>.tabs button.active{background:#eef6e8;border-color:#e0edcf;color:#4c7d20;box-shadow:inset -3px 0 #76bc21}
+.app-content>.pane{border-radius:15px}
+#app>.card:first-child{background:linear-gradient(120deg,#fff 0%,#f7faf4 100%);border-color:#e1e9dc;padding:23px}
+#app>.card:first-child .topline{align-items:center}
+#app>.card:first-child .topline h1{margin-bottom:4px}
+#app>.card:first-child .topline .pill{background:#eff7e8;border-color:#e0edcf;color:#4c7d20}
+.dashboard-section-title{margin-top:22px;padding-top:17px;border-top:1px solid #e8eee6}
+.dashboard-section-title h2{font-size:17px}
+.stats{gap:11px;margin-top:15px}
+.stat{background:#fff;border:1px solid #e5ece3;border-radius:12px;padding:16px 15px;box-shadow:0 2px 8px rgba(35,55,39,.025)}
+.stat:after{width:5px;height:34px;inset-inline-end:0;bottom:14px;border-radius:5px;background:#76bc21;opacity:.85}
+.stat b{font-size:27px;color:#5a9821}
+.stat small{font-size:12px;color:#78847b;font-weight:700}
+#app>.card:nth-child(2){background:#fff}
+#app>.card:nth-child(2) h2{font-size:17px}
+#hotelSwitcher{background:#f8faf7}
+.workflow-card{border-radius:12px;border-color:#e4ebe3;box-shadow:0 2px 8px rgba(35,55,39,.025)}
+.pill{background:#eff6e9;color:#4d7e21;border-color:#e0ebd5}
+.status{background:#f0f7e9;border-color:#e0edcf;color:#4b7626}
+.item{border-color:#edf1eb}
+@media(max-width:760px){
+ header{min-height:62px;padding:10px 13px}
+ .brand{font-size:18px}
+ main{margin:13px auto;padding:0 11px}
+ .card{padding:15px;border-radius:13px}
+ .app-layout{gap:10px}
+ .app-layout>.tabs{border-radius:12px;padding:6px;gap:6px}
+ .app-layout>.tabs button{border-radius:8px;min-height:40px;padding:8px 11px}
+ #app>.card:first-child{padding:16px}
+ .stats{gap:8px}
+ .stat{padding:13px 11px;border-radius:10px}
+ .stat b{font-size:23px}
+ .dashboard-section-title{padding-top:13px;margin-top:15px}
+}
+@media(max-width:390px){
+ main{padding:0 8px}
+ .brand{font-size:16px}
+ .card{padding:12px}
+ .stat{padding:11px 9px}
+ .stat b{font-size:21px}
+}
+
 </style></head>
 <body>
 <header><div class="brand">RHYTHM Hotels<small>إدارة اللافتات والأصول الفندقية</small></div><button id="logout" class="ghost hidden">تسجيل الخروج</button></header>
@@ -46,26 +296,46 @@ small{color:var(--muted)}@media(max-width:650px){main{margin:12px auto}.grid,.st
 <section id="app" class="hidden">
 <div class="card">
 <div class="topline"><div><h1 id="welcome">لوحة الفندق</h1><div id="hotelName" class="muted"></div></div><span class="pill">تجربة أولية</span></div>
+<div class="dashboard-section-title"><h2>نظرة عامة على الفندق</h2><span class="muted">ملخص سريع لأهم مؤشرات التشغيل</span></div>
+<div class="stats"><div class="stat"><b id="taskCount">0</b><small>إجمالي المهام</small></div><div class="stat"><b id="requestCount">0</b><small>طلبات الشراء</small></div><div class="stat"><b id="maintenanceCount">0</b><small>بلاغات الصيانة</small></div><div class="stat"><b id="assetCount">0</b><small>الأصول المسجلة</small></div><div class="stat"><b id="warrantyCount">0</b><small>الضمانات</small></div></div><div class="actions" style="margin-top:14px"><button type="button" class="secondary" data-shortcut="tasks">عرض المهام</button><button type="button" class="secondary" data-shortcut="assets">جرد الأصول</button><button type="button" class="secondary" data-shortcut="maintenance">بلاغات الصيانة</button><button type="button" class="secondary" data-shortcut="purchase">طلبات الشراء</button></div>
+</div>
+
 <div class="card">
 <div class="topline"><div><h2>إدارة فنادق المجموعة</h2><div class="muted">اختار الفندق اللي هتشتغل عليه أو أضف فندق جديد حسب باقتك.</div></div></div>
 <div class="field"><label for="hotelSwitcher">الفندق الحالي</label><select id="hotelSwitcher"></select></div>
 <form id="createHotelForm" class="hidden"><div class="field"><label>اسم الفندق الجديد</label><input name="name" maxlength="120" required placeholder="مثال: RHYTHM Resort"></div><button>إضافة فندق للمجموعة</button></form>
 <div id="hotelMsg" class="status hidden"></div>
 </div>
-<div class="stats"><div class="stat"><b id="taskCount">0</b><small>إجمالي المهام</small></div><div class="stat"><b id="requestCount">0</b><small>طلبات الشراء</small></div><div class="stat"><b id="maintenanceCount">0</b><small>بلاغات الصيانة</small></div></div>
-</div>
-<div class="tabs"><button class="active" data-tab="tasks">المهام</button><button class="secondary" data-tab="purchase">طلبات الشراء</button><button class="secondary" data-tab="maintenance">الصيانة</button><button class="secondary" data-tab="team">فريق الفندق</button><button class="secondary" data-tab="assets">الأصول والضمان</button></div>
+
+<div class="app-layout"><aside class="tabs"><button class="active" data-tab="tasks">المهام</button><button class="secondary" data-tab="hotelProfile">ملف الفندق</button><button class="secondary" data-tab="purchase">طلبات الشراء</button><button class="secondary" data-tab="maintenance">الصيانة</button><button class="secondary" data-tab="team">فريق الفندق</button><button class="secondary" data-tab="assets">الأصول والضمان</button><button class="secondary" data-tab="audit" id="auditTab">سجل العمليات</button><button class="secondary" data-tab="subscription">الباقة والاشتراك</button><button class="secondary" data-tab="settings">إعدادات الحساب</button></aside><div class="app-content">
+<section id="hotelProfile" class="card pane hidden"><div class="topline"><div><h2>ملف الفندق الحالي</h2><p class="section-kicker">بيانات الفندق وعضويته داخل مجموعة الفنادق.</p></div><span class="pill" id="profileHotelCount">0 فنادق</span></div><div class="settings-grid"><div class="settings-value"><small>اسم الفندق</small><strong id="profileHotelName">—</strong></div><div class="settings-value"><small>المؤسسة / المجموعة</small><strong id="profileOrganization">—</strong></div><div class="settings-value"><small>صلاحيتك في الفندق</small><strong id="profileRole">—</strong></div><div class="settings-value"><small>حالة الاختيار</small><strong>الفندق النشط حاليًا</strong></div></div><div class="divider" style="border-top:1px solid var(--line);margin:18px 0"></div><h2>فنادق المجموعة</h2><p class="section-kicker">اختار فندقًا لفتح بياناته ووحداته. الصلاحيات تظل مرتبطة بعضويتك في كل فندق.</p><div id="hotelProfileList"></div></section>
+<section id="audit" class="card pane hidden">
+<div class="topline"><div><h2>سجل العمليات</h2><p class="section-kicker">متابعة التعديلات والاعتمادات التي تمت داخل الفندق.</p></div><button type="button" class="secondary" id="reloadAudit">تحديث</button></div>
+<form id="auditSearch" class="actions"><input name="q" placeholder="ابحث باسم المستخدم أو نوع العملية أو السجل" aria-label="بحث في سجل العمليات"><button type="submit" class="secondary">بحث</button><button type="button" class="secondary" data-clear-audit>مسح</button></form>
+<div id="auditList"></div>
+</section>
 <section id="tasks" class="card pane"><div class="topline"><h2>مهام الفندق</h2><button class="secondary" id="reloadTasks">تحديث</button></div>
-<form id="taskForm"><div class="grid"><div class="field"><label>عنوان المهمة</label><input name="title" required maxlength="160"></div><div class="field"><label>الأولوية</label><select name="priority"><option value="normal">عادية</option><option value="high">عالية</option><option value="urgent">عاجلة</option><option value="low">منخفضة</option></select></div></div><div class="field"><label>تفاصيل المهمة</label><textarea name="description"></textarea></div><div class="field"><label>إسناد المهمة إلى</label><select name="assignedUserId" id="taskAssignee"><option value="">بدون مسؤول محدد</option></select></div><button>إضافة مهمة</button></form><div id="taskList"></div></section>
+<form id="taskForm"><div class="grid"><div class="field"><label>عنوان المهمة</label><input name="title" required maxlength="160"></div><div class="field"><label>الأولوية</label><select name="priority"><option value="normal">عادية</option><option value="high">عالية</option><option value="urgent">عاجلة</option><option value="low">منخفضة</option></select></div></div><div class="field"><label>تفاصيل المهمة</label><textarea name="description"></textarea></div><div class="field"><label>إسناد المهمة إلى</label><select name="assignedUserId" id="taskAssignee"><option value="">بدون مسؤول محدد</option></select></div><button>إضافة مهمة</button></form><form id="taskSearch" class="actions" style="margin-top:14px"><input name="q" placeholder="ابحث بعنوان أو تفاصيل أو حالة المهمة" aria-label="بحث في المهام"><button type="submit" class="secondary">بحث</button><button type="button" class="secondary" data-clear-search>مسح</button></form><div id="taskList"></div></section>
 <section id="purchase" class="card pane hidden"><h2>طلب شراء جديد</h2>
-<form id="purchaseForm"><div class="grid"><div class="field"><label>الصنف المطلوب</label><input name="description" required></div><div class="field"><label>الكمية</label><input name="quantity" type="number" min=".01" step=".01" value="1" required></div></div><div class="field"><label>سبب الطلب</label><textarea name="reason"></textarea></div><button>إرسال طلب الشراء</button></form><div id="purchaseList"></div></section>
+<form id="purchaseForm">
+<div class="grid">
+<div class="field"><label>المورد المقترح</label><input name="supplier" maxlength="160" placeholder="اسم المورد (اختياري)"></div>
+<div class="field"><label>الأولوية</label><select name="priority"><option value="normal">عادية</option><option value="high">عالية</option><option value="urgent">عاجلة</option><option value="low">منخفضة</option></select></div>
+<div class="field"><label>الصنف المطلوب</label><input name="description" required maxlength="240"></div>
+<div class="field"><label>الكمية</label><input name="quantity" type="number" min=".01" step=".01" value="1" required></div>
+<div class="field"><label>الوحدة</label><input name="unit" maxlength="30" placeholder="قطعة / متر / لتر"></div>
+<div class="field"><label>سعر الوحدة التقديري (جنيه)</label><input name="estimatedUnitPrice" type="number" min="0" step=".01" placeholder="اختياري"></div>
+<div class="field"><label>ربط الصنف بأصل مسجل</label><select name="relatedAssetId" id="purchaseAsset"><option value="">بدون ربط بأصل</option></select></div>
+</div>
+<div class="field"><label>سبب الطلب</label><textarea name="reason" maxlength="1000"></textarea></div>
+<button>إرسال طلب الشراء</button></form><form id="purchaseSearch" class="actions" style="margin-top:14px"><input name="q" placeholder="ابحث برقم الطلب أو الصنف أو السبب" aria-label="بحث في طلبات الشراء"><button type="submit" class="secondary">بحث</button><button type="button" class="secondary" data-clear-search>مسح</button></form><div id="purchaseList"></div></section>
 <section id="team" class="card pane hidden">
 <div class="topline"><h2>فريق الفندق</h2><button class="secondary" id="reloadMembers">تحديث</button></div>
 <form id="inviteForm"><div class="grid">
 <div class="field"><label>البريد الإلكتروني للموظف</label><input name="email" type="email" required></div>
 <div class="field"><label>الصلاحية</label><select name="role"><option value="manager">مدير</option><option value="engineer">مهندس</option><option value="technician">فني</option><option value="viewer">مشاهدة فقط</option></select></div>
 </div><button>إنشاء دعوة موظف</button></form>
-<div id="inviteMsg" class="status hidden"></div><div id="memberList"></div>
+<div id="inviteMsg" class="status hidden"></div><form id="invitationSearch" class="actions" style="margin-top:14px"><input name="q" placeholder="ابحث في الدعوات بالبريد أو الصلاحية أو الحالة" aria-label="بحث في الدعوات"><button type="submit" class="secondary">بحث</button><button type="button" class="secondary" data-clear-search>مسح</button></form><div id="invitationList"></div><form id="memberSearch" class="actions" style="margin-top:14px"><input name="q" placeholder="ابحث بالاسم أو البريد أو الصلاحية" aria-label="بحث في أعضاء الفندق"><button type="submit" class="secondary">بحث</button><button type="button" class="secondary" data-clear-search>مسح</button></form><div id="memberList"></div>
 </section>
 <section id="assets" class="card pane hidden">
 <h2>جرد الأصول واللافتات</h2>
@@ -75,24 +345,48 @@ small{color:var(--muted)}@media(max-width:650px){main{margin:12px auto}.grid,.st
 <div class="field"><label>التصنيف</label><input name="category" placeholder="إرشادية، تعريفية، ديكورية..."></div>
 <div class="field"><label>الموقع داخل الفندق</label><input name="location" placeholder="اللوبي، المطعم، الشاطئ..."></div>
 </div><div class="field"><label>ملاحظات</label><textarea name="notes"></textarea></div><button>إضافة أصل للجرد</button></form>
-<div id="assetList"></div>
+<form id="assetSearch" class="actions" style="margin-top:14px"><input name="q" placeholder="ابحث بكود الأصل أو الاسم أو الموقع" aria-label="بحث في الأصول"><button type="submit" class="secondary">بحث</button><button type="button" class="secondary" data-clear-search>مسح</button></form><div id="assetList"></div>
 <div class="divider" style="border-top:1px solid var(--line);margin:18px 0"></div>
 <h2>تسجيل ضمان</h2>
-<form id="warrantyForm"><div class="field"><label>الأصل</label><select name="assetId" id="warrantyAsset" required><option value="">اختار الأصل</option></select></div>
+<form id="warrantyForm"><div class="field"><label>الأصل</label><input id="warrantyAssetSearch" list="warrantyAssetOptions" placeholder="اكتب كود الأصل أو اسمه واختر من الاقتراحات" autocomplete="off" required><datalist id="warrantyAssetOptions"></datalist><input type="hidden" name="assetId" id="warrantyAsset"></div>
 <div class="grid"><div class="field"><label>المورد</label><input name="supplier"></div><div class="field"><label>رقم شهادة / عقد الضمان</label><input name="referenceNumber"></div>
 <div class="field"><label>بداية الضمان</label><input name="startsAt" type="date"></div><div class="field"><label>نهاية الضمان</label><input name="expiresAt" type="date"></div></div>
 <div class="field"><label>ملاحظات</label><textarea name="notes"></textarea></div><button>حفظ بيانات الضمان</button></form>
-<div id="warrantyList"></div>
+<form id="warrantySearch" class="actions" style="margin-top:14px"><input name="q" placeholder="ابحث بالأصل أو المورد أو رقم الضمان" aria-label="بحث في الضمانات"><button type="submit" class="secondary">بحث</button><button type="button" class="secondary" data-clear-search>مسح</button></form><div id="warrantyList"></div>
 </section>
 <section id="maintenance" class="card pane hidden"><h2>تسجيل بلاغ صيانة</h2>
-<form id="maintenanceForm"><div class="grid"><div class="field"><label>اختيار الأصل / اللافتة</label><select name="assetId" id="maintenanceAsset" required><option value="">اختار الأصل من الجرد</option></select></div><div class="field"><label>نوع الصيانة</label><select name="maintenanceType"><option value="corrective">تصحيح عطل</option><option value="preventive">وقائية</option><option value="inspection">فحص</option></select></div></div><div class="field"><label>وصف المشكلة</label><textarea name="issueDescription" required></textarea></div><button>تسجيل البلاغ</button></form><div id="maintenanceList"></div></section>
+<form id="maintenanceForm"><div class="grid"><div class="field"><label>اختيار الأصل / اللافتة</label><div><input id="maintenanceAssetSearch" list="maintenanceAssetOptions" placeholder="اكتب كود الأصل أو اسمه واختر من الاقتراحات" autocomplete="off" required><datalist id="maintenanceAssetOptions"></datalist><input type="hidden" name="assetId" id="maintenanceAsset"></div></div><div class="field"><label>نوع الصيانة</label><select name="maintenanceType"><option value="corrective">تصحيح عطل</option><option value="preventive">وقائية</option><option value="inspection">فحص</option></select></div></div><div class="field"><label>وصف المشكلة</label><textarea name="issueDescription" required></textarea></div><button>تسجيل البلاغ</button></form><form id="maintenanceSearch" class="actions" style="margin-top:14px"><input name="q" placeholder="ابحث بالأصل أو وصف العطل أو الحالة" aria-label="بحث في الصيانة"><button type="submit" class="secondary">بحث</button><button type="button" class="secondary" data-clear-search>مسح</button></form><div id="maintenanceList"></div></section>
+
+<section id="subscription" class="card pane hidden">
+<h2>الباقة والاشتراك</h2><p class="section-kicker">ملخص حدود الاستخدام المتاحة للمؤسسة.</p>
+<div class="status">حاليًا واجهة الخدمة لا ترجع تفاصيل الباقة وفترة الاشتراك من واجهة الحساب. لذلك لن نعرض اسم باقة أو حدودًا غير مؤكدة.</div>
+<p>تم التأكد من أن النظام يطبق حد عدد الفنادق من إعدادات الاشتراك على الخادم. تفاصيل الباقة وإدارة الترقية تحتاج ربط شاشة الاشتراك بواجهة API مخصصة قبل إتاحتها.</p>
+</section>
+<section id="settings" class="card pane hidden">
+<h2>إعدادات الحساب</h2><p class="section-kicker">بيانات الحساب والمؤسسة والفندق الحالي.</p>
+<div class="settings-grid">
+<div class="settings-value"><small>اسم المسؤول</small><strong id="settingsName">—</strong></div>
+<div class="settings-value"><small>البريد الإلكتروني</small><strong id="settingsEmail">—</strong></div>
+<div class="settings-value"><small>المؤسسة</small><strong id="settingsOrganization">—</strong></div>
+<div class="settings-value"><small>الفندق الحالي</small><strong id="settingsHotel">—</strong></div>
+<div class="settings-value"><small>الصلاحية</small><strong id="settingsRole">—</strong></div>
+<div class="settings-value"><small>حالة الاتصال</small><strong>متصل بخدمة Staging</strong></div>
+</div>
+<div class="actions" style="margin-top:14px"><button type="button" class="secondary" id="settingsReload">تحديث البيانات</button></div>
+</section>
+</div></div>
 </section>
 <div id="globalMsg" class="status hidden"></div>
 </main>
 <script>
 (function(){
 const $=id=>document.getElementById(id);
-let api=localStorage.getItem('rhythmSaasApi')||'', token=sessionStorage.getItem('rhythmSaasToken')||'', hotelId='', currentRole='', members=[], hotels=[];
+let api=localStorage.getItem('rhythmSaasApi')||'https://rhythm-hotels-sync-staging.kareem-wahba.workers.dev', token=sessionStorage.getItem('rhythmSaasToken')||'', hotelId='', currentRole='', members=[], hotels=[];
+const listPages={tasks:1,purchase:1,maintenance:1,assets:1,warranties:1,members:1,invitations:1,audit:1};
+const listSearch={tasks:'',purchase:'',maintenance:'',assets:'',warranties:'',members:'',invitations:'',audit:''};
+const LIST_PAGE_SIZE=20;
+function listUrl(path,key){return path+'?hotelId='+encodeURIComponent(hotelId)+'&page='+listPages[key]+'&pageSize='+LIST_PAGE_SIZE+'&q='+encodeURIComponent(listSearch[key]||'')}
+function renderPager(id,key,meta,loader){let el=$(id+'Pager');if(!el){el=document.createElement('div');el.id=id+'Pager';el.className='actions';el.style.cssText='justify-content:space-between;align-items:center;margin:12px 0';$(id).insertAdjacentElement('afterend',el)}const total=Number(meta?.total||0),pages=Math.max(1,Number(meta?.totalPages||0));el.innerHTML='<small>صفحة '+listPages[key]+' من '+pages+' · إجمالي '+total+' سجل</small><div class="actions"><button type="button" class="secondary" data-page="prev" '+(listPages[key]<=1?'disabled':'')+'>السابق</button><button type="button" class="secondary" data-page="next" '+(listPages[key]>=pages?'disabled':'')+'>التالي</button></div>';el.querySelectorAll('[data-page]').forEach(b=>b.onclick=()=>{const next=listPages[key]+(b.dataset.page==='next'?1:-1);if(next<1||next>pages)return;listPages[key]=next;loader().catch(e=>message('globalMsg',e.message,true))})}
 $('api').value=api;
 function message(id,text,error){const el=$(id);el.textContent=text;el.classList.remove('hidden','error');if(error)el.classList.add('error');}
 function clearMessage(id){$(id).classList.add('hidden');}
@@ -110,75 +404,164 @@ async function call(path,method='GET',body=null){
  }
  return data;
 }
-function showAuth(){ $('setup').classList.remove('hidden');$('auth').classList.remove('hidden');$('app').classList.add('hidden');$('logout').classList.add('hidden');}
+function showAuth(){ $('setup').classList.toggle('hidden',!!api);$('auth').classList.toggle('hidden',!api);$('app').classList.add('hidden');$('logout').classList.add('hidden');}
 function showApp(){ $('setup').classList.add('hidden');$('auth').classList.add('hidden');$('app').classList.remove('hidden');$('logout').classList.remove('hidden');}
 function tab(name){document.querySelectorAll('[data-tab]').forEach(b=>{b.classList.toggle('active',b.dataset.tab===name);b.classList.toggle('secondary',b.dataset.tab!==name)});document.querySelectorAll('.pane').forEach(p=>p.classList.toggle('hidden',p.id!==name));}
 document.querySelectorAll('[data-tab]').forEach(b=>b.onclick=()=>tab(b.dataset.tab));
-$('saveApi').onclick=()=>{try{const u=new URL($('api').value.trim());if(!/^https:$/.test(u.protocol))throw Error();api=u.origin+u.pathname.replace(/\/$/,'');localStorage.setItem('rhythmSaasApi',api);message('setupMsg','تم حفظ رابط الخدمة.');$('auth').classList.remove('hidden')}catch(e){message('setupMsg','اكتب رابط HTTPS صحيح للخدمة.',true)}};
+document.querySelectorAll('[data-shortcut]').forEach(b=>b.onclick=()=>tab(b.dataset.shortcut));
+$('saveApi').onclick=()=>{try{const u=new URL($('api').value.trim());if(!/^https:$/.test(u.protocol))throw Error();api=u.origin+u.pathname.replace(/\/$/,'');localStorage.setItem('rhythmSaasApi',api);message('setupMsg','تم حفظ رابط الخدمة.');showAuth()}catch(e){message('setupMsg','اكتب رابط HTTPS صحيح للخدمة.',true)}};
 $('loginTab').onclick=()=>{$('loginForm').classList.remove('hidden');$('registerForm').classList.add('hidden');$('loginTab').classList.add('active');$('registerTab').classList.remove('active')};
 $('registerTab').onclick=()=>{$('registerForm').classList.remove('hidden');$('loginForm').classList.add('hidden');$('registerTab').classList.add('active');$('loginTab').classList.remove('active')};
-async function authenticate(form,path){clearMessage('authMsg');const body=Object.fromEntries(new FormData(form).entries());try{const d=await call(path,'POST',body);token=d.token;sessionStorage.setItem('rhythmSaasToken',token);await loadMe()}catch(e){message('authMsg',e.message,true)}}
+function authError(error){const messages={invalid_credentials:'البريد الإلكتروني أو كلمة المرور غير صحيحة. لو دي أول مرة تستخدم البرنامج، اختار «إنشاء حساب فندق».',email_already_registered:'البريد الإلكتروني مسجل بالفعل. ارجع لتبويب الدخول واستخدم كلمة المرور التي أنشأتها.',too_many_attempts:'تم تجاوز عدد محاولات الدخول. استنى 15 دقيقة وجرب تاني.',registration_rate_limited:'تم تجاوز عدد محاولات إنشاء الحساب. استنى ساعة وجرب تاني.',password_10_to_200_chars:'كلمة المرور لازم تكون من 10 أحرف على الأقل.'};return messages[error]||error||'تعذر تسجيل الدخول. حاول مرة تانية.';}
+async function authenticate(form,path){clearMessage('authMsg');const body=Object.fromEntries(new FormData(form).entries());try{const d=await call(path,'POST',body);if(!d.token)throw Error('لم يرجع الخادم جلسة دخول صالحة.');token=d.token;sessionStorage.setItem('rhythmSaasToken',token);await loadMe()}catch(e){message('authMsg',authError(e.message),true)}}
 $('loginForm').onsubmit=e=>{e.preventDefault();authenticate(e.currentTarget,'/api/saas/login')};
 $('registerForm').onsubmit=e=>{e.preventDefault();authenticate(e.currentTarget,'/api/saas/register')};
 async function loadWorkspace(){
- await loadMembers();
+ await Promise.all([loadMembers(),loadInvitations()]);
  await Promise.all([loadTasks(),loadPurchases(),loadMaintenance(),loadAssets()]);
+ if(['hotel_admin','manager'].includes(currentRole))await loadAudit();
 }
 function renderHotels(){
  $('hotelSwitcher').innerHTML=hotels.map(h=>'<option value="'+esc(h.hotel_id)+'">'+esc(h.hotel_name)+'</option>').join('');
  $('hotelSwitcher').value=hotelId;
  const isAdmin=hotels.some(h=>h.hotel_id===hotelId&&h.role==='hotel_admin');
  $('createHotelForm').classList.toggle('hidden',!isAdmin);
+ renderHotelProfile();
+ $('auditTab').classList.toggle('hidden',!['hotel_admin','manager'].includes(currentRole));
+}
+function roleName(role){return ({hotel_admin:'مسؤول الفندق',manager:'مدير',engineer:'مهندس',technician:'فني',viewer:'مشاهدة فقط'})[role]||role||'—'}
+function renderHotelProfile(){
+ const selected=hotels.find(h=>h.hotel_id===hotelId);if(!selected)return;
+ $('profileHotelName').textContent=selected.hotel_name||'—';
+ $('profileOrganization').textContent=selected.organization_name||'—';
+ $('profileRole').textContent=roleName(selected.role);
+ $('profileHotelCount').textContent=new Intl.NumberFormat('ar-EG').format(hotels.length)+' فنادق';
+ $('hotelProfileList').innerHTML=hotels.map(h=>'<div class="item" style="display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap"><div><strong>'+esc(h.hotel_name)+' '+(h.hotel_id===hotelId?'<span class="pill">الفندق الحالي</span>':'')+'</strong><small>'+esc(h.organization_name||'المؤسسة')+' · '+esc(roleName(h.role))+'</small></div><button type="button" class="'+(h.hotel_id===hotelId?'secondary':'')+'" data-profile-hotel="'+esc(h.hotel_id)+'" '+(h.hotel_id===hotelId?'disabled':'')+'>'+(h.hotel_id===hotelId?'محدد حاليًا':'فتح الفندق')+'</button></div>').join('')||'<p>لا توجد فنادق متاحة لهذا الحساب.</p>';
 }
 async function loadMe(){
- try{
-  const d=await call('/api/saas/me');hotels=d.hotels||[];
-  if(!hotels.length)throw Error('الحساب لا يملك فندقاً مفعلاً.');
-  hotelId=hotels[0].hotel_id;currentRole=hotels[0].role;
-  $('welcome').textContent='أهلاً '+d.user.displayName;
-  $('hotelName').textContent=hotels[0].organization_name||'مجموعة الفنادق';
-  renderHotels();showApp();await loadWorkspace();
- }catch(e){token='';sessionStorage.removeItem('rhythmSaasToken');showAuth();message('authMsg',e.message,true)}
+ let d;
+ try{d=await call('/api/saas/me')}catch(e){token='';sessionStorage.removeItem('rhythmSaasToken');showAuth();message('authMsg',authError(e.message),true);return}
+ hotels=d.hotels||[];
+ if(!hotels.length){showAuth();message('authMsg','تم تسجيل الدخول، لكن الحساب لا يملك فندقاً نشطاً. تواصل مع مسؤول النظام.',true);return}
+ hotelId=hotels[0].hotel_id;currentRole=hotels[0].role;Object.keys(listPages).forEach(k=>listPages[k]=1);
+ $('welcome').textContent='أهلاً '+d.user.displayName;$('settingsName').textContent=d.user.displayName||'—';$('settingsEmail').textContent=d.user.email||'—';$('settingsOrganization').textContent=hotels[0].organization_name||'—';$('settingsHotel').textContent=hotels[0].hotel_name||'—';$('settingsRole').textContent=hotels[0].role||'—';
+ $('hotelName').textContent=hotels[0].organization_name||'مجموعة الفنادق';
+ renderHotels();showApp();
+ try{await loadWorkspace()}catch(e){message('globalMsg','تم تسجيل الدخول، لكن تعذر تحميل بعض بيانات الفندق: '+e.message,true)}
 }
-$('hotelSwitcher').onchange=async()=>{
- const selected=hotels.find(h=>h.hotel_id===$('hotelSwitcher').value);if(!selected)return;
- hotelId=selected.hotel_id;currentRole=selected.role;renderHotels();
+async function selectHotel(id){
+ const selected=hotels.find(h=>h.hotel_id===id);if(!selected)return;
+ hotelId=selected.hotel_id;currentRole=selected.role;Object.keys(listPages).forEach(k=>listPages[k]=1);renderHotels();$('hotelSwitcher').value=hotelId;$('settingsHotel').textContent=selected.hotel_name||'—';$('settingsRole').textContent=roleName(selected.role);
  try{await loadWorkspace();message('globalMsg','تم التبديل للفندق: '+selected.hotel_name)}catch(e){message('globalMsg',e.message,true)}
-};
+}
+$('hotelSwitcher').onchange=()=>selectHotel($('hotelSwitcher').value);
+$('hotelProfileList').addEventListener('click',e=>{const b=e.target.closest('[data-profile-hotel]');if(b)selectHotel(b.dataset.profileHotel)});
 $('createHotelForm').onsubmit=async e=>{
- e.preventDefault();const name=new FormData(e.currentTarget).get('name');
+ e.preventDefault();const form=e.currentTarget;const name=new FormData(form).get('name');
  const organizationId=hotels.find(h=>h.hotel_id===hotelId)?.organization_id;if(!organizationId){message('hotelMsg','تعذر تحديد المؤسسة.',true);return}
  try{
   const d=await call('/api/saas/hotels','POST',{name,organizationId});
-  message('hotelMsg','تم إنشاء الفندق بنجاح.');e.currentTarget.reset();
+  message('hotelMsg','تم إنشاء الفندق بنجاح.');form.reset();
   const me=await call('/api/saas/me');hotels=me.hotels||[];
   hotelId=d.hotel.id;currentRole='hotel_admin';renderHotels();await loadWorkspace();
  }catch(x){message('hotelMsg',x.message,true)}
 };
 const statusLabel={open:'مفتوحة',in_progress:'جاري التنفيذ',blocked:'متوقفة',completed:'مكتملة',cancelled:'ملغاة',submitted:'بانتظار الموافقة',approved:'تمت الموافقة',rejected:'مرفوض',ordered:'تم الطلب',received:'تم الاستلام',scheduled:'مجدولة'};
 function options(values,current){return values.map(v=>'<option value="'+v+'" '+(v===current?'selected':'')+'>'+(statusLabel[v]||v)+'</option>').join('')}
-function renderList(id,items,kind){
- const box=$(id);if(!items.length){box.innerHTML='<p>لا توجد سجلات حتى الآن.</p>';return}
- if(kind==='task')box.innerHTML=items.map(x=>'<div class="item" data-task="'+esc(x.id)+'"><strong>'+esc(x.title)+' <span class="pill">'+esc(x.priority)+'</span></strong><small>'+esc(statusLabel[x.status]||x.status)+' · '+esc(x.description||'')+'</small><div class="actions" style="margin-top:8px"><select data-task-status>'+options(['open','in_progress','blocked','completed','cancelled'],x.status)+'</select><select data-task-assignee><option value="">بدون مسؤول</option>'+members.map(m=>'<option value="'+esc(m.user_id)+'" '+(m.user_id===x.assigned_user_id?'selected':'')+'>'+esc(m.display_name)+' — '+esc(m.role)+'</option>').join('')+'</select><button class="secondary" data-task-save>حفظ التحديث</button></div></div>').join('');
- else if(kind==='purchase')box.innerHTML=items.map(x=>{const next=x.status==='submitted'?['approved','rejected']:x.status==='approved'?['ordered']:x.status==='ordered'?['received']:[];return '<div class="item" data-purchase="'+esc(x.id)+'"><strong>'+esc(x.request_number)+' <span class="pill">'+esc(statusLabel[x.status]||x.status)+'</span></strong><small>'+esc(x.reason||'طلب شراء')+'</small>'+(next.length&&['hotel_admin','manager'].includes(currentRole)?'<div class="actions" style="margin-top:8px"><select data-purchase-status>'+options(next,next[0])+'</select><button class="secondary" data-purchase-save>تحديث الطلب</button></div>':'')+'</div>'}).join('');
- else box.innerHTML=items.map(x=>'<div class="item" data-maintenance="'+esc(x.id)+'"><strong>'+esc(x.asset_id)+' <span class="pill">'+esc(statusLabel[x.status]||x.status)+'</span></strong><small>'+esc(x.issue_description||'')+'</small><div class="field" style="margin-top:8px"><label>الإجراء المنفذ / ملاحظات الفني</label><input data-maintenance-action placeholder="اكتب الإجراء المنفذ"></div><div class="actions"><select data-maintenance-status>'+options(['open','scheduled','in_progress','completed','cancelled'],x.status)+'</select><button class="secondary" data-maintenance-save>حفظ تحديث الصيانة</button></div></div>').join('');
+function dateLabel(value){
+ if(value===null||value===undefined||value==='')return '—';
+ const n=typeof value==='number'?value:Number(value);
+ const d=new Date(Number.isFinite(n)?n:value);
+ return Number.isNaN(d.getTime())?'—':d.toLocaleString('ar-EG',{dateStyle:'medium',timeStyle:'short'});
 }
-async function loadTasks(){const d=await call('/api/saas/tasks?hotelId='+encodeURIComponent(hotelId));renderList('taskList',d.tasks||[],'task');$('taskCount').textContent=(d.tasks||[]).length}
-async function loadPurchases(){const d=await call('/api/saas/purchase-requests?hotelId='+encodeURIComponent(hotelId));renderList('purchaseList',d.requests||[],'purchase');$('requestCount').textContent=(d.requests||[]).length}
-async function loadMaintenance(){const d=await call('/api/saas/maintenance?hotelId='+encodeURIComponent(hotelId));renderList('maintenanceList',d.records||[],'maintenance');$('maintenanceCount').textContent=(d.records||[]).length}
+const priorityLabel={low:'منخفضة',normal:'عادية',high:'عالية',urgent:'عاجلة'};
+const maintenanceTypeLabel={corrective:'تصحيح عطل',preventive:'صيانة وقائية',inspection:'فحص'};
+function renderList(id,items,kind,assetLookup={}){
+ const box=$(id);
+ if(!items.length){box.innerHTML='<p class="empty-state">لا توجد سجلات حتى الآن.</p>';return}
+ if(kind==='task')box.innerHTML=items.map(x=>'<div class="item" data-task="'+esc(x.id)+'"><strong>'+esc(x.title)+' <span class="pill">'+esc(x.priority)+'</span></strong><small>'+esc(statusLabel[x.status]||x.status)+' · '+esc(x.description||'')+'</small>'+(['hotel_admin','manager','engineer'].includes(currentRole)?'<div class="actions" style="margin-top:8px"><select data-task-status>'+options(['open','in_progress','blocked','completed','cancelled'],x.status)+'</select><select data-task-assignee><option value="">بدون مسؤول</option>'+members.map(m=>'<option value="'+esc(m.user_id)+'" '+(m.user_id===x.assigned_user_id?'selected':'')+'>'+esc(m.display_name)+' — '+esc(m.role)+'</option>').join('')+'</select><button class="secondary" data-task-save>حفظ التحديث</button></div>':'')+'</div>').join('');
+ else if(kind==='purchase')box.innerHTML=items.map(x=>{
+  const next=x.status==='submitted'?['approved','rejected']:x.status==='approved'?['ordered']:x.status==='ordered'?['received']:[];
+  const canReview=['hotel_admin','manager'].includes(currentRole);
+  return '<article class="item workflow-card" data-purchase="'+esc(x.id)+'">'+
+   '<div class="workflow-head"><strong>'+esc(x.request_number||'طلب شراء')+'</strong><span class="pill">'+esc(statusLabel[x.status]||x.status||'—')+'</span></div>'+
+   '<div class="workflow-meta"><span>الأولوية: '+esc(priorityLabel[x.priority]||x.priority||'—')+'</span><span>تاريخ الطلب: '+esc(dateLabel(x.created_at))+'</span></div>'+
+   (x.supplier?'<p class="workflow-description"><b>المورد المقترح:</b> '+esc(x.supplier)+'</p>':'')+
+   '<p class="workflow-description"><b>سبب الطلب:</b> '+esc(x.reason||'غير محدد')+'</p>'+
+   '<div class="workflow-meta"><span>آخر تحديث: '+esc(dateLabel(x.updated_at))+'</span>'+(x.reviewed_at?'<span>تاريخ المراجعة: '+esc(dateLabel(x.reviewed_at))+'</span>':'')+'</div>'+
+   '<div class="purchase-items"><b>الأصناف المطلوبة</b>'+(Array.isArray(x.items)&&x.items.length?'<ul>'+x.items.map(item=>'<li><span>'+esc(item.description||'صنف')+'</span><strong>'+esc(item.quantity)+' '+esc(item.unit||'')+'</strong>'+(item.estimated_unit_price_minor!==null&&item.estimated_unit_price_minor!==undefined?'<small>سعر الوحدة التقديري: '+(Number(item.estimated_unit_price_minor)/100).toLocaleString('ar-EG',{minimumFractionDigits:2,maximumFractionDigits:2})+' ج.م</small>':'')+(item.related_asset_id?'<small>مرتبط بأصل مسجل</small>':'')+'</li>').join('')+'</ul>':'<p class="workflow-note">لا توجد أصناف مسجلة لهذا الطلب.</p>')+'</div>'+
+   (next.length&&canReview?'<div class="actions workflow-actions"><select aria-label="الحالة الجديدة" data-purchase-status>'+options(next,next[0])+'</select><button class="secondary" type="button" data-purchase-save>تحديث حالة الطلب</button></div>':'')+
+  '</article>';
+ }).join('');
+ else box.innerHTML=items.map(x=>{
+  const asset=assetLookup[x.asset_id]||{};
+  const canUpdate=['hotel_admin','manager','engineer','technician'].includes(currentRole);
+  return '<article class="item workflow-card" data-maintenance="'+esc(x.id)+'">'+
+   '<div class="workflow-head"><strong>'+(asset.asset_code?esc(asset.asset_code)+' — '+esc(asset.name):'الأصل: '+esc(x.asset_id))+'</strong><span class="pill">'+esc(statusLabel[x.status]||x.status||'—')+'</span></div>'+
+   '<div class="workflow-meta"><span>نوع البلاغ: '+esc(maintenanceTypeLabel[x.maintenance_type]||x.maintenance_type||'—')+'</span><span>تاريخ التسجيل: '+esc(dateLabel(x.created_at))+'</span></div>'+
+   '<p class="workflow-description"><b>وصف العطل:</b> '+esc(x.issue_description||'—')+'</p>'+
+   '<div class="workflow-meta"><span>آخر تحديث: '+esc(dateLabel(x.updated_at))+'</span>'+(x.completed_at?'<span>تاريخ الإغلاق: '+esc(dateLabel(x.completed_at))+'</span>':'')+'</div>'+
+   (x.action_taken?'<p class="workflow-description"><b>الإجراء المنفذ:</b> '+esc(x.action_taken)+'</p>':'')+
+   (canUpdate?'<div class="workflow-actions"><label>الإجراء المنفذ / ملاحظات الفني</label><input data-maintenance-action value="'+esc(x.action_taken||'')+'" placeholder="اكتب الإجراء المنفذ"><div class="actions"><select aria-label="حالة بلاغ الصيانة" data-maintenance-status>'+options(['open','scheduled','in_progress','completed','cancelled'],x.status)+'</select><button class="secondary" type="button" data-maintenance-save>حفظ تحديث الصيانة</button></div></div>':'')+
+  '</article>';
+ }).join('');
+}
+async function loadTasks(){const d=await call(listUrl('/api/saas/tasks','tasks'));renderList('taskList',d.tasks||[],'task');$('taskCount').textContent=Number(d.pagination?.total??(d.tasks||[]).length);renderPager('taskList','tasks',d.pagination,loadTasks)}
+async function loadPurchases(){const d=await call(listUrl('/api/saas/purchase-requests','purchase'));renderList('purchaseList',d.requests||[],'purchase');$('requestCount').textContent=Number(d.pagination?.total??(d.requests||[]).length);renderPager('purchaseList','purchase',d.pagination,loadPurchases)}
+async function loadMaintenance(){const [d,a]=await Promise.all([call(listUrl('/api/saas/maintenance','maintenance')),call('/api/saas/assets?hotelId='+encodeURIComponent(hotelId)+'&page=1&pageSize=100')]);const lookup=Object.fromEntries((a.assets||[]).map(x=>[x.id,x]));renderList('maintenanceList',d.records||[],'maintenance',lookup);$('maintenanceCount').textContent=Number(d.pagination?.total??(d.records||[]).length);renderPager('maintenanceList','maintenance',d.pagination,loadMaintenance)}
 function dateMs(value){if(!value)return null;const n=Date.parse(value+'T00:00:00Z');return Number.isFinite(n)?n:null}
+function dateInput(value){
+ if(!value)return '';
+ const d=new Date(Number(value));
+ return Number.isNaN(d.getTime())?'':d.toISOString().slice(0,10);
+}
 async function loadAssets(){
- const [a,w]=await Promise.all([call('/api/saas/assets?hotelId='+encodeURIComponent(hotelId)),call('/api/saas/warranties?hotelId='+encodeURIComponent(hotelId))]);
- const assets=a.assets||[],warranties=w.warranties||[];
- $('assetList').innerHTML=assets.length?assets.map(x=>'<div class="item"><strong>'+esc(x.asset_code)+' — '+esc(x.name)+'</strong><small>'+esc(x.category||'بدون تصنيف')+' · '+esc(x.location||'الموقع غير محدد')+' · '+esc(x.status)+'</small></div>').join(''):'<p>لسه مفيش أصول مسجلة.</p>';
- $('warrantyAsset').innerHTML='<option value="">اختار الأصل</option>'+assets.map(x=>'<option value="'+esc(x.id)+'">'+esc(x.asset_code)+' — '+esc(x.name)+'</option>').join('');
- $('maintenanceAsset').innerHTML='<option value="">اختار الأصل من الجرد</option>'+assets.map(x=>'<option value="'+esc(x.id)+'">'+esc(x.asset_code)+' — '+esc(x.name)+'</option>').join('');
- $('warrantyList').innerHTML=warranties.length?warranties.map(x=>'<div class="item"><strong>'+esc(x.asset_code)+' — '+esc(x.asset_name)+'</strong><small>'+esc(x.supplier||'')+' · '+(x.expires_at?new Date(Number(x.expires_at)).toLocaleDateString('ar-EG'):'تاريخ انتهاء غير محدد')+' · '+esc(x.reference_number||'')+'</small></div>').join(''):'<p>لا توجد شهادات ضمان مسجلة.</p>';
+ const [a,w]=await Promise.all([call(listUrl('/api/saas/assets','assets')),call(listUrl('/api/saas/warranties','warranties'))]);
+ const assets=a.assets||[],warranties=w.warranties||[];$('assetCount').textContent=Number(a.pagination?.total??assets.length);$('warrantyCount').textContent=Number(w.pagination?.total??warranties.length);
+ const purchaseAsset=$('purchaseAsset');if(purchaseAsset){const selected=purchaseAsset.value;purchaseAsset.innerHTML='<option value="">بدون ربط بأصل</option>'+assets.map(x=>'<option value="'+esc(x.id)+'">'+esc(x.asset_code)+' — '+esc(x.name)+'</option>').join('');purchaseAsset.value=selected}
+ const canEditAssets=['hotel_admin','manager','engineer'].includes(currentRole);
+ renderPager('assetList','assets',a.pagination,loadAssets);
+ renderPager('warrantyList','warranties',w.pagination,loadAssets);
+ $('assetList').innerHTML=assets.length?assets.map(x=>'<div class="item" data-asset="'+esc(x.id)+'"><strong>'+esc(x.asset_code)+' — '+esc(x.name)+'</strong><div class="grid" style="margin-top:8px"><div class="field"><label>كود الأصل</label><input data-asset-code value="'+esc(x.asset_code)+'" maxlength="80" '+(canEditAssets?'':'disabled')+'></div><div class="field"><label>اسم الأصل</label><input data-asset-name value="'+esc(x.name)+'" maxlength="160" '+(canEditAssets?'':'disabled')+'></div><div class="field"><label>التصنيف</label><input data-asset-category value="'+esc(x.category||'')+'" maxlength="80" '+(canEditAssets?'':'disabled')+'></div><div class="field"><label>الموقع</label><input data-asset-location value="'+esc(x.location||'')+'" maxlength="160" '+(canEditAssets?'':'disabled')+'></div><div class="field"><label>الحالة</label><select data-asset-status '+(canEditAssets?'':'disabled')+'>'+options(['active','damaged','under_maintenance','retired'],x.status)+'</select></div><div class="field"><label>ملاحظات</label><input data-asset-notes value="'+esc(x.notes||'')+'" maxlength="1000" '+(canEditAssets?'':'disabled')+'></div></div>'+(canEditAssets?'<button type="button" class="secondary" data-asset-save>حفظ تعديلات الأصل</button>':'')+'</div>').join(''):'<p>لسه مفيش أصول مسجلة.</p>';
+ $('warrantyList').innerHTML=warranties.length?warranties.map(x=>'<div class="item" data-warranty="'+esc(x.id)+'"><strong>'+esc(x.asset_code)+' — '+esc(x.asset_name)+'</strong><div class="grid" style="margin-top:8px"><div class="field"><label>المورد</label><input data-warranty-supplier value="'+esc(x.supplier||'')+'" maxlength="160" '+(canEditAssets?'':'disabled')+'></div><div class="field"><label>رقم شهادة / عقد الضمان</label><input data-warranty-reference value="'+esc(x.reference_number||'')+'" maxlength="120" '+(canEditAssets?'':'disabled')+'></div><div class="field"><label>بداية الضمان</label><input type="date" data-warranty-start value="'+dateInput(x.starts_at)+'" '+(canEditAssets?'':'disabled')+'></div><div class="field"><label>نهاية الضمان</label><input type="date" data-warranty-expiry value="'+dateInput(x.expires_at)+'" '+(canEditAssets?'':'disabled')+'></div><div class="field"><label>ملاحظات</label><input data-warranty-notes value="'+esc(x.notes||'')+'" maxlength="1000" '+(canEditAssets?'':'disabled')+'></div></div>'+(canEditAssets?'<button type="button" class="secondary" data-warranty-save>حفظ تعديلات الضمان</button>':'')+'</div>').join(''):'<p>لا توجد شهادات ضمان مسجلة.</p>';
 }
 
+async function loadMemberLookup(){
+ const first=await call('/api/saas/members?hotelId='+encodeURIComponent(hotelId)+'&page=1&pageSize=100');
+ const all=[...(first.members||[])],pages=Number(first.pagination?.totalPages||1);
+ for(let page=2;page<=pages;page++){
+  const next=await call('/api/saas/members?hotelId='+encodeURIComponent(hotelId)+'&page='+page+'&pageSize=100');
+  all.push(...(next.members||[]));
+ }
+ return all.filter(m=>m.status==='active');
+}
+async function loadInvitations(){
+ const box=$('invitationList');
+ if(currentRole!=='hotel_admin'){box.innerHTML='';const pager=$('invitationListPager');if(pager)pager.remove();return}
+ const d=await call(listUrl('/api/saas/invitations','invitations'));
+ const rows=d.invitations||[];renderPager('invitationList','invitations',d.pagination,loadInvitations);
+ box.innerHTML=rows.length?rows.map(i=>{
+  const status=i.accepted_at?'مقبولة':Number(i.expires_at)<=Date.now()?'منتهية':'معلقة';
+  return '<div class="item"><strong>'+esc(i.email)+' <span class="pill">'+status+'</span></strong><small>'+esc(i.role)+' · تنتهي: '+new Date(Number(i.expires_at)).toLocaleDateString('ar-EG')+'</small>'+(status==='معلقة'?'<div class="actions"><button type="button" class="secondary" data-invitation-cancel="'+esc(i.id)+'">إلغاء الدعوة</button></div>':'')+'</div>';
+ }).join(''):'<p>لا توجد دعوات مسجلة.</p>';
+}
+async function loadAudit(){
+ const d=await call(listUrl('/api/saas/audit-events','audit'));
+ const rows=d.events||[];
+ const labels={'hotel.created':'إنشاء فندق','asset.created':'إضافة أصل','asset.updated':'تعديل أصل','warranty.created':'إضافة ضمان','warranty.updated':'تعديل ضمان','task.created':'إنشاء مهمة','task.updated':'تحديث مهمة','purchase_request.created':'إنشاء طلب شراء','purchase_request.status_changed':'تغيير حالة طلب شراء','maintenance.created':'إنشاء بلاغ صيانة','maintenance.updated':'تحديث صيانة','invitation.cancelled':'إلغاء دعوة'};
+ $('auditList').innerHTML=rows.length?rows.map(x=>{
+  let meta={};try{meta=JSON.parse(x.metadata_json||'{}')}catch(e){}
+  const detail=Object.entries(meta).filter(([k,v])=>v!==null&&v!==''&&typeof v!=='object').map(([k,v])=>esc(k)+': '+esc(v)).join(' · ');
+  return '<div class="item"><strong>'+esc(labels[x.action]||x.action||'عملية')+'</strong><small>'+esc(x.actor_name||x.actor_email||'النظام')+' · '+esc(x.entity_type||'')+' · '+esc(dateLabel(x.created_at))+'</small>'+(detail?'<p class="section-kicker" style="margin:6px 0 0">'+detail+'</p>':'')+'</div>';
+ }).join(''):'<p class="empty-state">لا توجد عمليات مسجلة لهذا الفندق حتى الآن.</p>';
+ renderPager('auditList','audit',d.pagination,loadAudit);
+}
+$('reloadAudit').onclick=()=>loadAudit().catch(e=>message('globalMsg',e.message,true));
+$('auditSearch').onsubmit=e=>{e.preventDefault();listSearch.audit=new FormData(e.currentTarget).get('q')||'';listPages.audit=1;loadAudit().catch(x=>message('globalMsg',x.message,true))};
+document.querySelector('[data-clear-audit]').onclick=()=>{$('auditSearch').reset();listSearch.audit='';listPages.audit=1;loadAudit().catch(e=>message('globalMsg',e.message,true))};
 async function loadMembers(){
- const d=await call('/api/saas/members?hotelId='+encodeURIComponent(hotelId));
- const box=$('memberList'),rows=d.members||[];members=rows.filter(m=>m.status==='active');
+ const [d,lookupMembers]=await Promise.all([call(listUrl('/api/saas/members','members')),loadMemberLookup()]);
+ const box=$('memberList'),rows=d.members||[];members=lookupMembers;renderPager('memberList','members',d.pagination,loadMembers);
  $('taskAssignee').innerHTML='<option value="">بدون مسؤول محدد</option>'+members.map(m=>'<option value="'+esc(m.user_id)+'">'+esc(m.display_name)+' — '+esc(m.role)+'</option>').join('');
  if(!rows.length){box.innerHTML='<p>لا يوجد أعضاء بعد.</p>';return}
  box.innerHTML=rows.map(m=>'<div class="item"><strong>'+esc(m.display_name)+' <span class="pill">'+esc(m.role)+'</span></strong><small>'+esc(m.email)+' · '+esc(m.status)+'</small>'+(m.role==='hotel_admin'?'':'<div class="actions" style="margin-top:8px"><select aria-label="صلاحية العضو" data-role="'+esc(m.membership_id)+'"><option value="manager">مدير</option><option value="engineer">مهندس</option><option value="technician">فني</option><option value="viewer">مشاهدة فقط</option></select><button class="secondary" data-save-role="'+esc(m.membership_id)+'">حفظ الصلاحية</button><button class="secondary" data-member-status="'+esc(m.membership_id)+'" data-next="'+(m.status==='active'?'suspend':'activate')+'">'+(m.status==='active'?'إيقاف العضو':'تفعيل العضو')+'</button></div>')+'</div>').join('');
@@ -187,19 +570,69 @@ async function loadMembers(){
  box.querySelectorAll('[data-member-status]').forEach(btn=>btn.onclick=async()=>{try{await call('/api/saas/members','POST',{hotelId,membershipId:btn.dataset.memberStatus,action:btn.dataset.next});await loadMembers();message('globalMsg','تم تحديث حالة العضو.')}catch(e){message('globalMsg',e.message,true)}});
 }
 
+function bindSearch(formId,key,loader){
+ const form=$(formId);if(!form)return;
+ form.onsubmit=e=>{e.preventDefault();listSearch[key]=String(new FormData(form).get('q')||'').trim().slice(0,100);listPages[key]=1;loader().catch(x=>message('globalMsg',x.message,true))};
+ const clear=form.querySelector('[data-clear-search]');if(clear)clear.onclick=()=>{form.reset();listSearch[key]='';listPages[key]=1;loader().catch(x=>message('globalMsg',x.message,true))};
+}
+bindSearch('taskSearch','tasks',loadTasks);
+bindSearch('purchaseSearch','purchase',loadPurchases);
+bindSearch('maintenanceSearch','maintenance',loadMaintenance);
+bindSearch('memberSearch','members',loadMembers);
+bindSearch('invitationSearch','invitations',loadInvitations);
+bindSearch('assetSearch','assets',loadAssets);
+bindSearch('warrantySearch','warranties',loadAssets);
+
+function bindAssetLookup(inputId,listId,hiddenId){
+ const input=$(inputId),list=$(listId),hidden=$(hiddenId),matches=new Map();let request=0;
+ input.addEventListener('input',async()=>{
+  hidden.value='';const q=input.value.trim(),ticket=++request;
+  if(q.length<2){matches.clear();list.innerHTML='';return}
+  try{
+   const d=await call('/api/saas/assets?hotelId='+encodeURIComponent(hotelId)+'&page=1&pageSize=100&q='+encodeURIComponent(q));
+   if(ticket!==request)return;
+   matches.clear();list.innerHTML='';
+   (d.assets||[]).forEach(a=>{const label=a.asset_code+' — '+a.name+(a.location?' · '+a.location:'');matches.set(label,a.id);const option=document.createElement('option');option.value=label;list.appendChild(option)});
+  }catch(err){message('globalMsg',err.message,true)}
+ });
+ input.addEventListener('change',()=>{hidden.value=matches.get(input.value)||''});
+ input.addEventListener('blur',()=>{if(!matches.has(input.value))hidden.value=''});
+}
+bindAssetLookup('warrantyAssetSearch','warrantyAssetOptions','warrantyAsset');
+bindAssetLookup('maintenanceAssetSearch','maintenanceAssetOptions','maintenanceAsset');
+
 $('taskList').addEventListener('click',async e=>{const b=e.target.closest('[data-task-save]');if(!b)return;const row=b.closest('[data-task]');try{await call('/api/saas/tasks','PATCH',{hotelId,taskId:row.dataset.task,status:row.querySelector('[data-task-status]').value,assignedUserId:row.querySelector('[data-task-assignee]').value||null});await loadTasks();message('globalMsg','تم تحديث المهمة والمسؤول.')}catch(x){message('globalMsg',x.message,true)}});
 $('purchaseList').addEventListener('click',async e=>{const b=e.target.closest('[data-purchase-save]');if(!b)return;const row=b.closest('[data-purchase]');try{await call('/api/saas/purchase-requests','PATCH',{hotelId,requestId:row.dataset.purchase,status:row.querySelector('[data-purchase-status]').value});await loadPurchases();message('globalMsg','تم تحديث حالة طلب الشراء.')}catch(x){message('globalMsg',x.message,true)}});
 $('maintenanceList').addEventListener('click',async e=>{const b=e.target.closest('[data-maintenance-save]');if(!b)return;const row=b.closest('[data-maintenance]');try{await call('/api/saas/maintenance','PATCH',{hotelId,recordId:row.dataset.maintenance,status:row.querySelector('[data-maintenance-status]').value,actionTaken:row.querySelector('[data-maintenance-action]').value});await loadMaintenance();message('globalMsg','تم تحديث بلاغ الصيانة.')}catch(x){message('globalMsg',x.message,true)}});
 $('reloadTasks').onclick=()=>loadTasks().catch(e=>message('globalMsg',e.message,true));
-$('reloadMembers').onclick=()=>loadMembers().catch(e=>message('globalMsg',e.message,true));
-$('assetForm').onsubmit=async e=>{e.preventDefault();const f=Object.fromEntries(new FormData(e.currentTarget).entries());try{await call('/api/saas/assets','POST',{hotelId,...f});e.currentTarget.reset();await loadAssets();message('globalMsg','تمت إضافة الأصل للجرد.')}catch(x){message('globalMsg',x.message,true)}};
-$('warrantyForm').onsubmit=async e=>{e.preventDefault();const f=Object.fromEntries(new FormData(e.currentTarget).entries());try{await call('/api/saas/warranties','POST',{hotelId,...f,startsAt:dateMs(f.startsAt),expiresAt:dateMs(f.expiresAt)});e.currentTarget.reset();await loadAssets();message('globalMsg','تم حفظ بيانات الضمان.')}catch(x){message('globalMsg',x.message,true)}};
+$('reloadMembers').onclick=()=>Promise.all([loadMembers(),loadInvitations()]).catch(e=>message('globalMsg',e.message,true));$('settingsReload').onclick=()=>loadMe();
+$('invitationList').addEventListener('click',async e=>{const b=e.target.closest('[data-invitation-cancel]');if(!b)return;try{await call('/api/saas/invitations','DELETE',{hotelId,invitationId:b.dataset.invitationCancel});await loadInvitations();message('globalMsg','تم إلغاء الدعوة وتحرير المقعد.')}catch(x){message('globalMsg',x.message,true)}});
+$('assetList').addEventListener('click',async e=>{
+ const b=e.target.closest('[data-asset-save]');if(!b)return;
+ const row=b.closest('[data-asset]');if(!row)return;
+ const value=selector=>row.querySelector(selector).value;
+ try{
+  await call('/api/saas/assets','PATCH',{hotelId,assetId:row.dataset.asset,assetCode:value('[data-asset-code]'),name:value('[data-asset-name]'),category:value('[data-asset-category]'),location:value('[data-asset-location]'),status:value('[data-asset-status]'),notes:value('[data-asset-notes]')});
+  await loadAssets();message('globalMsg','تم حفظ تعديلات الأصل وحالته.');
+ }catch(x){message('globalMsg',x.message,true)}
+});
+$('warrantyList').addEventListener('click',async e=>{
+ const b=e.target.closest('[data-warranty-save]');if(!b)return;
+ const row=b.closest('[data-warranty]');if(!row)return;
+ const value=selector=>row.querySelector(selector).value;
+ try{
+  await call('/api/saas/warranties','PATCH',{hotelId,warrantyId:row.dataset.warranty,supplier:value('[data-warranty-supplier]'),referenceNumber:value('[data-warranty-reference]'),startsAt:dateMs(value('[data-warranty-start]')),expiresAt:dateMs(value('[data-warranty-expiry]')),notes:value('[data-warranty-notes]')});
+  await loadAssets();message('globalMsg','تم حفظ تعديلات الضمان.');
+ }catch(x){message('globalMsg',x.message,true)}
+});
+$('assetForm').onsubmit=async e=>{e.preventDefault();const form=e.currentTarget;const f=Object.fromEntries(new FormData(form).entries());try{await call('/api/saas/assets','POST',{hotelId,...f});form.reset();await loadAssets();message('globalMsg','تمت إضافة الأصل للجرد.')}catch(x){message('globalMsg',x.message,true)}};
+$('warrantyForm').onsubmit=async e=>{e.preventDefault();const form=e.currentTarget;const f=Object.fromEntries(new FormData(form).entries());if(!f.assetId){message('globalMsg','اختار أصلًا من اقتراحات البحث أولًا.',true);return}try{await call('/api/saas/warranties','POST',{hotelId,...f,startsAt:dateMs(f.startsAt),expiresAt:dateMs(f.expiresAt)});form.reset();$('warrantyAssetSearch').value='';await loadAssets();message('globalMsg','تم حفظ بيانات الضمان.')}catch(x){message('globalMsg',x.message,true)}};
 
-$('inviteForm').onsubmit=async e=>{e.preventDefault();const f=Object.fromEntries(new FormData(e.currentTarget).entries());try{const d=await call('/api/saas/invitations','POST',{hotelId,...f});$('inviteMsg').textContent='تم إنشاء الدعوة. رمز الدعوة (يظهر مرة واحدة): '+d.invitation.token+' — أرسله للموظف عبر قناة آمنة.';$('inviteMsg').classList.remove('hidden','error');e.currentTarget.reset();await loadMembers()}catch(x){message('inviteMsg',x.message,true)}};
+$('inviteForm').onsubmit=async e=>{e.preventDefault();const form=e.currentTarget;const f=Object.fromEntries(new FormData(form).entries());try{const d=await call('/api/saas/invitations','POST',{hotelId,...f});$('inviteMsg').textContent='تم إنشاء الدعوة. رمز الدعوة (يظهر مرة واحدة): '+d.invitation.token+' — أرسله للموظف عبر قناة آمنة.';$('inviteMsg').classList.remove('hidden','error');form.reset();await Promise.all([loadMembers(),loadInvitations()])}catch(x){message('inviteMsg',x.message,true)}};
 
-$('taskForm').onsubmit=async e=>{e.preventDefault();const f=Object.fromEntries(new FormData(e.currentTarget).entries());try{await call('/api/saas/tasks','POST',{...f,hotelId,assignedUserId:f.assignedUserId||null});e.currentTarget.reset();await loadTasks();message('globalMsg','تمت إضافة المهمة.')}catch(x){message('globalMsg',x.message,true)}};
-$('purchaseForm').onsubmit=async e=>{e.preventDefault();const f=Object.fromEntries(new FormData(e.currentTarget).entries());try{await call('/api/saas/purchase-requests','POST',{hotelId,reason:f.reason,items:[{description:f.description,quantity:Number(f.quantity)}]});e.currentTarget.reset();await loadPurchases();message('globalMsg','تم إرسال طلب الشراء.')}catch(x){message('globalMsg',x.message,true)}};
-$('maintenanceForm').onsubmit=async e=>{e.preventDefault();const f=Object.fromEntries(new FormData(e.currentTarget).entries());try{await call('/api/saas/maintenance','POST',{...f,hotelId});e.currentTarget.reset();await loadMaintenance();message('globalMsg','تم تسجيل بلاغ الصيانة.')}catch(x){message('globalMsg',x.message,true)}};
+$('taskForm').onsubmit=async e=>{e.preventDefault();const form=e.currentTarget;const f=Object.fromEntries(new FormData(form).entries());try{await call('/api/saas/tasks','POST',{...f,hotelId,assignedUserId:f.assignedUserId||null});form.reset();await loadTasks();message('globalMsg','تمت إضافة المهمة.')}catch(x){message('globalMsg',x.message,true)}};
+$('purchaseForm').onsubmit=async e=>{e.preventDefault();const form=e.currentTarget;const f=Object.fromEntries(new FormData(form).entries());const price=f.estimatedUnitPrice===''?null:Math.round(Number(f.estimatedUnitPrice)*100);if(price!==null&&(!Number.isFinite(price)||price<0)){message('globalMsg','سعر الوحدة غير صحيح.',true);return}try{await call('/api/saas/purchase-requests','POST',{hotelId,supplier:f.supplier,priority:f.priority,reason:f.reason,items:[{description:f.description,quantity:Number(f.quantity),unit:f.unit,estimatedUnitPriceMinor:price,relatedAssetId:f.relatedAssetId||null}]});form.reset();await loadPurchases();message('globalMsg','تم إرسال طلب الشراء.')}catch(x){message('globalMsg',x.message,true)}};
+$('maintenanceForm').onsubmit=async e=>{e.preventDefault();const form=e.currentTarget;const f=Object.fromEntries(new FormData(form).entries());if(!f.assetId){message('globalMsg','اختار أصلًا من اقتراحات البحث أولًا.',true);return}try{await call('/api/saas/maintenance','POST',{...f,hotelId});form.reset();$('maintenanceAssetSearch').value='';await loadMaintenance();message('globalMsg','تم تسجيل بلاغ الصيانة.')}catch(x){message('globalMsg',x.message,true)}};
 $('logout').onclick=async()=>{try{await call('/api/saas/logout','POST',{})}catch(e){}token='';sessionStorage.removeItem('rhythmSaasToken');showAuth()};
 if(api){$('auth').classList.remove('hidden');if(token)loadMe();else showAuth()}else showAuth();
 })();
