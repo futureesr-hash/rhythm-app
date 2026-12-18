@@ -1244,9 +1244,7 @@ function renderSurvey(){
             <td data-label="صورة"><div class="thumb">${r.id}</div></td>
             <td data-label="اسم اللافتة">${r.name}</td>
             <td data-label="المنطقة">${r.area}</td>
-            <td data-label="الحالة">${(RH.live && RH.canWrite && r._id) ? `<select class="task-status" onchange="rhSetTaskStatus('${r._id}', this.value)">
-              ${Object.keys(RH_TASK_STATUS).map(k=>`<option value="${k}" ${k===r._status?'selected':''}>${RH_TASK_STATUS[k]}</option>`).join('')}
-            </select>` : `<span class="badge ${badgeClass(r.status)}"><span class="dot"></span>${r.status}</span>`}</td>
+            <td data-label="الحالة"><span class="badge ${badgeClass(r.status)}"><span class="dot"></span>${r.status}</span></td>
             <td data-label="الأولوية">${r.priority}</td>
             <td data-label="النوع">${r.type}</td>
           </tr>
@@ -1332,7 +1330,9 @@ function renderTasks(){
             <td data-label="المهمة">${r.name}</td>
             <td data-label="الموقع">${r.location}</td>
             <td data-label="المسؤول">${r.assignee}</td>
-            <td data-label="الحالة"><span class="badge ${badgeClass(r.status)}"><span class="dot"></span>${r.status}</span></td>
+            <td data-label="الحالة">${(RH.live && RH.canWrite && r._id) ? `<select class="task-status" onchange="rhSetTaskStatus('${r._id}', this.value)">
+              ${Object.keys(RH_TASK_STATUS).map(k=>`<option value="${k}" ${k===r._status?'selected':''}>${RH_TASK_STATUS[k]}</option>`).join('')}
+            </select>` : `<span class="badge ${badgeClass(r.status)}"><span class="dot"></span>${r.status}</span>`}</td>
             <td data-label="الاستحقاق">${r.due}</td>
           </tr>
         `).join('')}
