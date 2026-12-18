@@ -127,7 +127,8 @@ input:focus,select:focus,textarea:focus{outline:none;border-color:#58a477;box-sh
 </div>
 <div class="stats"><div class="stat"><b id="taskCount">0</b><small>إجمالي المهام</small></div><div class="stat"><b id="requestCount">0</b><small>طلبات الشراء</small></div><div class="stat"><b id="maintenanceCount">0</b><small>بلاغات الصيانة</small></div><div class="stat"><b id="assetCount">0</b><small>الأصول المسجلة</small></div><div class="stat"><b id="warrantyCount">0</b><small>الضمانات</small></div></div><div class="actions" style="margin-top:14px"><button type="button" class="secondary" data-shortcut="tasks">عرض المهام</button><button type="button" class="secondary" data-shortcut="assets">جرد الأصول</button><button type="button" class="secondary" data-shortcut="maintenance">بلاغات الصيانة</button><button type="button" class="secondary" data-shortcut="purchase">طلبات الشراء</button></div>
 </div>
-<div class="app-layout"><aside class="tabs"><button class="active" data-tab="tasks">المهام</button><button class="secondary" data-tab="purchase">طلبات الشراء</button><button class="secondary" data-tab="maintenance">الصيانة</button><button class="secondary" data-tab="team">فريق الفندق</button><button class="secondary" data-tab="assets">الأصول والضمان</button><button class="secondary" data-tab="subscription">الباقة والاشتراك</button><button class="secondary" data-tab="settings">إعدادات الحساب</button></aside><div class="app-content">
+<div class="app-layout"><aside class="tabs"><button class="active" data-tab="tasks">المهام</button><button class="secondary" data-tab="hotelProfile">ملف الفندق</button><button class="secondary" data-tab="purchase">طلبات الشراء</button><button class="secondary" data-tab="maintenance">الصيانة</button><button class="secondary" data-tab="team">فريق الفندق</button><button class="secondary" data-tab="assets">الأصول والضمان</button><button class="secondary" data-tab="subscription">الباقة والاشتراك</button><button class="secondary" data-tab="settings">إعدادات الحساب</button></aside><div class="app-content">
+<section id="hotelProfile" class="card pane hidden"><div class="topline"><div><h2>ملف الفندق الحالي</h2><p class="section-kicker">بيانات الفندق وعضويته داخل مجموعة الفنادق.</p></div><span class="pill" id="profileHotelCount">0 فنادق</span></div><div class="settings-grid"><div class="settings-value"><small>اسم الفندق</small><strong id="profileHotelName">—</strong></div><div class="settings-value"><small>المؤسسة / المجموعة</small><strong id="profileOrganization">—</strong></div><div class="settings-value"><small>صلاحيتك في الفندق</small><strong id="profileRole">—</strong></div><div class="settings-value"><small>حالة الاختيار</small><strong>الفندق النشط حاليًا</strong></div></div><div class="divider" style="border-top:1px solid var(--line);margin:18px 0"></div><h2>فنادق المجموعة</h2><p class="section-kicker">اختار فندقًا لفتح بياناته ووحداته. الصلاحيات تظل مرتبطة بعضويتك في كل فندق.</p><div id="hotelProfileList"></div></section>
 <section id="tasks" class="card pane"><div class="topline"><h2>مهام الفندق</h2><button class="secondary" id="reloadTasks">تحديث</button></div>
 <form id="taskForm"><div class="grid"><div class="field"><label>عنوان المهمة</label><input name="title" required maxlength="160"></div><div class="field"><label>الأولوية</label><select name="priority"><option value="normal">عادية</option><option value="high">عالية</option><option value="urgent">عاجلة</option><option value="low">منخفضة</option></select></div></div><div class="field"><label>تفاصيل المهمة</label><textarea name="description"></textarea></div><div class="field"><label>إسناد المهمة إلى</label><select name="assignedUserId" id="taskAssignee"><option value="">بدون مسؤول محدد</option></select></div><button>إضافة مهمة</button></form><form id="taskSearch" class="actions" style="margin-top:14px"><input name="q" placeholder="ابحث بعنوان أو تفاصيل أو حالة المهمة" aria-label="بحث في المهام"><button type="submit" class="secondary">بحث</button><button type="button" class="secondary" data-clear-search>مسح</button></form><div id="taskList"></div></section>
 <section id="purchase" class="card pane hidden"><h2>طلب شراء جديد</h2>
@@ -228,6 +229,16 @@ function renderHotels(){
  $('hotelSwitcher').value=hotelId;
  const isAdmin=hotels.some(h=>h.hotel_id===hotelId&&h.role==='hotel_admin');
  $('createHotelForm').classList.toggle('hidden',!isAdmin);
+ renderHotelProfile();
+}
+function roleName(role){return ({hotel_admin:'مسؤول الفندق',manager:'مدير',engineer:'مهندس',technician:'فني',viewer:'مشاهدة فقط'})[role]||role||'—'}
+function renderHotelProfile(){
+ const selected=hotels.find(h=>h.hotel_id===hotelId);if(!selected)return;
+ $('profileHotelName').textContent=selected.hotel_name||'—';
+ $('profileOrganization').textContent=selected.organization_name||'—';
+ $('profileRole').textContent=roleName(selected.role);
+ $('profileHotelCount').textContent=new Intl.NumberFormat('ar-EG').format(hotels.length)+' فنادق';
+ $('hotelProfileList').innerHTML=hotels.map(h=>'<div class="item" style="display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap"><div><strong>'+esc(h.hotel_name)+' '+(h.hotel_id===hotelId?'<span class="pill">الفندق الحالي</span>':'')+'</strong><small>'+esc(h.organization_name||'المؤسسة')+' · '+esc(roleName(h.role))+'</small></div><button type="button" class="'+(h.hotel_id===hotelId?'secondary':'')+'" data-profile-hotel="'+esc(h.hotel_id)+'" '+(h.hotel_id===hotelId?'disabled':'')+'>'+(h.hotel_id===hotelId?'محدد حاليًا':'فتح الفندق')+'</button></div>').join('')||'<p>لا توجد فنادق متاحة لهذا الحساب.</p>';
 }
 async function loadMe(){
  let d;
@@ -240,11 +251,13 @@ async function loadMe(){
  renderHotels();showApp();
  try{await loadWorkspace()}catch(e){message('globalMsg','تم تسجيل الدخول، لكن تعذر تحميل بعض بيانات الفندق: '+e.message,true)}
 }
-$('hotelSwitcher').onchange=async()=>{
- const selected=hotels.find(h=>h.hotel_id===$('hotelSwitcher').value);if(!selected)return;
- hotelId=selected.hotel_id;currentRole=selected.role;Object.keys(listPages).forEach(k=>listPages[k]=1);renderHotels();$('settingsHotel').textContent=selected.hotel_name||'—';$('settingsRole').textContent=selected.role||'—';
+async function selectHotel(id){
+ const selected=hotels.find(h=>h.hotel_id===id);if(!selected)return;
+ hotelId=selected.hotel_id;currentRole=selected.role;Object.keys(listPages).forEach(k=>listPages[k]=1);renderHotels();$('hotelSwitcher').value=hotelId;$('settingsHotel').textContent=selected.hotel_name||'—';$('settingsRole').textContent=roleName(selected.role);
  try{await loadWorkspace();message('globalMsg','تم التبديل للفندق: '+selected.hotel_name)}catch(e){message('globalMsg',e.message,true)}
-};
+}
+$('hotelSwitcher').onchange=()=>selectHotel($('hotelSwitcher').value);
+$('hotelProfileList').addEventListener('click',e=>{const b=e.target.closest('[data-profile-hotel]');if(b)selectHotel(b.dataset.profileHotel)});
 $('createHotelForm').onsubmit=async e=>{
  e.preventDefault();const form=e.currentTarget;const name=new FormData(form).get('name');
  const organizationId=hotels.find(h=>h.hotel_id===hotelId)?.organization_id;if(!organizationId){message('hotelMsg','تعذر تحديد المؤسسة.',true);return}
