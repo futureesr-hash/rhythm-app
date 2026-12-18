@@ -13,15 +13,15 @@ This runbook is for the isolated Cloudflare Staging Worker and D1 database only.
 - The hardening branch now requires `CORS_ORIGINS`, a comma-separated list of exact allowed origins. Configure it for the staging portal and any intended legacy client before browser testing; an unlisted origin receives no CORS permission. Until this is configured and verified on the deployed staging Worker, use synthetic test data only.
 - The plan-change endpoint is disabled unless the Worker has a server-side `SAAS_BILLING_ADMIN_TOKEN`; never put this value in browser code or send it through a customer-facing portal. Configure it only for controlled staging tests after the billing/admin flow is approved.
 
-## 1. Create the isolated database
+## 1. Verify the existing isolated database
 
-In Cloudflare Dashboard, open **Workers & Pages → D1 SQL Database → Create database** and create:
+The Staging D1 database is already provisioned. Do **not** create a duplicate database. In Cloudflare Dashboard, open **Workers & Pages → D1 SQL Database**, select `rhythm-hotels-staging`, and confirm its Database ID is exactly:
 
 ```text
-rhythm-hotels-staging
+1f7d80e1-29c9-4c75-b2cd-b25380b6f90a
 ```
 
-Copy its **Database ID**. Confirm the database name and ID belong to the newly created staging database, not the existing production database.
+Stop if the name or ID differs. Never select the production database `rhythm-hotels-sync`.
 
 ## 2. Add a staging-only Wrangler configuration
 
