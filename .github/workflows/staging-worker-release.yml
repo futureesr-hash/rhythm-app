@@ -40,7 +40,6 @@ jobs:
           grep -Fx 'name = "rhythm-hotels-sync-staging"' hotels/sync/wrangler.staging.toml
           grep -Fx 'database_name = "rhythm-hotels-staging"' hotels/sync/wrangler.staging.toml
           grep -Fx 'database_id = "1f7d80e1-29c9-4c75-b2cd-b25380b6f90a"' hotels/sync/wrangler.staging.toml
-          test ! -f hotels/sync/wrangler.toml || true
           echo "Staging target identity verified from committed config."
 
       - name: Export Staging D1 backup before writes
