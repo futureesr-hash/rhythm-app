@@ -388,7 +388,7 @@ input:focus,select:focus,textarea:focus{border-color:#8fc64d;box-shadow:0 0 0 3p
 <div class="field"><label>الإضاءة</label><select name="lighting"><option value="none">بدون</option><option value="internal">داخلية</option><option value="external">خارجية</option><option value="reflective">عاكسة</option><option value="other">أخرى</option></select></div>
 <div class="field"><label>نقطة الكهرباء</label><input name="powerPoint" maxlength="160"></div><div class="field"><label>مسافة الرؤية (متر)</label><input name="visibilityDistance" type="number" min="0" step="any"></div>
 <div class="field"><label>الأولوية</label><select name="priority"><option value="low">منخفضة</option><option value="normal">عادية</option><option value="high">عالية</option><option value="urgent">عاجلة</option></select></div>
-<div class="field"><label>معرّف المسؤول المعيّن</label><input name="assignedTo" maxlength="100" placeholder="اتركه فارغاً لإلغاء الإسناد"></div>
+<div class="field"><label>المسؤول المعيّن</label><select name="assignedTo"><option value="">بدون مسؤول محدد</option></select></div>
 <div class="field"><label>خط العرض GPS</label><input name="latitude" type="number" min="-90" max="90" step="any"></div><div class="field"><label>خط الطول GPS</label><input name="longitude" type="number" min="-180" max="180" step="any"></div>
 </div><div class="field"><label>ملاحظات المعاينة</label><textarea name="notes" maxlength="2000" rows="3"></textarea></div><div id="surveyEditMsg" class="status hidden"></div><div class="actions"><button type="submit">حفظ التعديلات</button><button type="button" class="secondary" id="surveyEditCancel">إلغاء</button></div></form></section></div>
 </section>
@@ -798,6 +798,7 @@ $('surveyPriorityFilter').onchange=()=>loadSurveyRecords().catch(e=>message('sur
 function showSurveyRecordEdit(record){
  const form=$('surveyRecordEditForm'),set=(name,value)=>{const el=form.elements.namedItem(name);if(el)el.value=value===null||value===undefined?'':String(value)};
  form.reset();form.elements.zoneId.innerHTML=surveyZones.filter(z=>z.status==='active').map(z=>'<option value="'+esc(z.id)+'">'+esc(z.zone_code)+' — '+esc(z.name)+'</option>').join('');
+ form.elements.assignedTo.innerHTML='<option value="">بدون مسؤول محدد</option>'+members.filter(m=>m.status==='active').map(m=>'<option value="'+esc(m.user_id)+'">'+esc(m.display_name)+' — '+esc(m.role)+'</option>').join('');
  set('signCode',record.sign_code);set('zoneId',record.zone_id);set('category',record.category);set('subcategory',record.subcategory);set('location',record.location);set('subLocation',record.sub_location);set('signPoint',record.sign_point);set('width',record.width);set('height',record.height);set('depth',record.depth);set('measurementUnit',record.measurement_unit||'cm');set('material',record.material);set('lighting',record.lighting||'none');set('powerPoint',record.power_point);set('visibilityDistance',record.visibility_distance);set('priority',record.priority||'normal');set('assignedTo',record.assigned_to);set('latitude',record.latitude);set('longitude',record.longitude);set('notes',record.notes);
  $('surveyDetailContent').classList.add('hidden');$('surveyDetailNotes').classList.add('hidden');form.classList.remove('hidden');form.dataset.recordId=record.id;form.dataset.record=JSON.stringify(record);$('surveyDetailEditButton').classList.add('hidden');
 }
