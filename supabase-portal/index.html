@@ -643,6 +643,10 @@ thead th{position:sticky;top:64px;background:#F0F4EC;z-index:3}
     <svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 3v18h18"/><rect x="7" y="12" width="3" height="6"/><rect x="12" y="8" width="3" height="10"/><rect x="17" y="4" width="3" height="14"/></svg>
     التقارير
   </button>
+  <button class="nav-item" data-page="activity" data-roles="owner,manager">
+    <svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 8v4l3 3"/><circle cx="12" cy="12" r="9"/></svg>
+    سجل العمليات
+  </button>
   <button class="nav-item" data-page="hotels" data-roles="owner">
     <svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 21h18"/><path d="M5 21V7l7-4 7 4v14"/><path d="M9 21v-6h6v6"/></svg>
     الفنادق
@@ -955,6 +959,23 @@ thead th{position:sticky;top:64px;background:#F0F4EC;z-index:3}
   </section>
 
   <!-- ===== TEAM ===== -->
+  <section class="page" id="page-activity">
+    <div class="page-header">
+      <div class="page-header-text">
+        <h1 class="page-title">سجل العمليات</h1>
+        <p class="page-desc">مين عمل إيه وامتى على بيانات الفندق.</p>
+      </div>
+      <select class="select" id="actFilter" onchange="renderActivity()">
+        <option value="">كل الجداول</option>
+        <option value="tasks">المهام</option>
+        <option value="assets">اللافتات</option>
+        <option value="maintenance">الصيانة</option>
+        <option value="profiles">المستخدمون</option>
+      </select>
+    </div>
+    <div class="table-card"><div id="activityTable"></div></div>
+  </section>
+
   <section class="page" id="page-hotels">
     <div class="page-header">
       <div class="page-header-text">
@@ -1303,6 +1324,7 @@ function renderPage(name){
   else if(name==='tasks') renderTasks();
   else if(name==='maintenance') renderMaintenance();
   else if(name==='purchase') renderPurchase();
+  else if(name==='activity') renderActivity();
   else if(name==='hotels') renderHotels();
   else if(name==='team') renderTeam();
   else if(name==='reports') renderReportChart();
@@ -1935,6 +1957,43 @@ async function submitUser(hotelId){
   }catch(e){ toast('تعذر إنشاء المستخدم: ' + (e.message || '')); }
 }
 
+
+/* ============ ACTIVITY LOG ============ */
+const ACT_LABEL = {insert:'إضافة', update:'تعديل', delete:'حذف'};
+const ACT_TABLE = {tasks:'المهام', assets:'اللافتات', maintenance:'الصيانة', profiles:'المستخدمون'};
+let ACT_ROWS = [];
+async function loadActivity(){
+  if(!RH.live || !RH.hotelId) return [];
+  const f = document.getElementById('actFilter');
+  const t = f ? f.value : '';
+  let path = 'activity_log?select=id,user_id,table_name,row_id,action,diff,created_at&hotel_id=eq.' + RH.hotelId + '&order=created_at.desc&limit=200';
+  if(t) path += '&table_name=eq.' + t;
+  try{ return await rhGet(path); }catch(e){ return []; }
+}
+async function renderActivity(){
+  const box = document.getElementById('activityTable');
+  if(!box) return;
+  box.innerHTML = skeletonHTML();
+  const rows = await loadActivity();
+  ACT_ROWS = rows;
+  if(!rows.length){
+    box.innerHTML = emptyHTML('مفيش عمليات مسجلة','أي تعديل على مهمة أو لافتة أو صيانة هيظهر هنا تلقائيًا.','اذهب للمهام','showPage(\'tasks\')');
+    return;
+  }
+  const names = {};
+  (DATA.team || []).forEach(m=>{ if(m._id) names[m._id] = m.name; });
+  const pg = paginate('activity', rows);
+  box.innerHTML = `<table><thead><tr><th>الوقت</th><th>المستخدم</th><th>العملية</th><th>الجدول</th><th>الصف</th></tr></thead><tbody>
+    ${pg.slice.map(r=>`<tr>
+      <td data-label="الوقت">${rhDate(r.created_at)}</td>
+      <td data-label="المستخدم">${names[r.user_id] || (r.user_id ? r.user_id.slice(0,8) : 'النظام')}</td>
+      <td data-label="العملية"><span class="badge ${r.action==='insert'?'b-green':r.action==='delete'?'b-red':'b-yellow'}"><span class="dot"></span>${ACT_LABEL[r.action] || r.action}</span></td>
+      <td data-label="الجدول">${ACT_TABLE[r.table_name] || r.table_name}</td>
+      <td data-label="الصف">${(r.row_id || '').slice(0,8)}</td>
+    </tr>`).join('')}
+  </tbody></table>${pg.foot}`;
+}
+
 /* ============ DAILY SNAPSHOTS + KPI TREND ============ */
 async function rhSnapshot(){
   if(!RH.live || !RH.hotelId || !RH.session) return;
@@ -1988,7 +2047,7 @@ function dateMatch(ts, page){
 }
 
 /* ============ PAGINATION (real counts) ============ */
-const PG = {survey:1, assets:1, tasks:1, maintenance:1, purchase:1};
+const PG = {survey:1, assets:1, tasks:1, maintenance:1, purchase:1, activity:1};
 const PG_PER = 8;
 function paginate(key, rows){
   const total = rows.length;
@@ -3121,6 +3180,7 @@ async function rhLoadLive(){
     vendor: '—', status: RH_PURCH_STATUS[p.status] || p.status, due: rhDate(p.created_at)
   }));
   DATA.team = team.map(m=>({
+    _id: m.id,
     name: m.full_name || m.email || '—', role: RH_ROLE_AR[m.role] || m.role,
     email: m.email || '—', status: m.active === false ? 'موقوف' : 'نشط',
     avatar: (m.full_name || m.email || '؟').trim().charAt(0)
