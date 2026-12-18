@@ -1732,12 +1732,12 @@ async function handleDrawerPhoto(input, assetId){
 }
 
 /* ============ QR SCANNER ============ */
-let QR_STREAM = null, QR_RAF = null, QR_LIB = null;
+let QR_STREAM = null, QR_RAF = null, QR_LIB = null, QR_TIMER = null;
 function openQrScanner(){
   openModal(`
     <div class="modal-head">
       <div class="modal-title">مسح كود اللافتة</div>
-      <button class="modal-close" onclick="closeQrScanner()" aria-label="إغلاق">×</button>
+      <button class="modal-close" type="button" onclick="closeModal()" aria-label="إغلاق">×</button>
     </div>
     <div class="modal-body">
       <div class="field">
@@ -1754,7 +1754,15 @@ function openQrScanner(){
 }
 function closeQrScanner(){
   if(QR_RAF){ cancelAnimationFrame(QR_RAF); QR_RAF = null; }
-  if(QR_STREAM){ QR_STREAM.getTracks().forEach(t=>t.stop()); QR_STREAM = null; }
+  if(QR_TIMER){ clearInterval(QR_TIMER); QR_TIMER = null; }
+  if(QR_STREAM){
+    try{ QR_STREAM.getTracks().forEach(t=>{ try{ t.stop(); }catch(e){} }); }catch(e){}
+    QR_STREAM = null;
+  }
+  const v = document.getElementById('qrVideo');
+  if(v){ try{ v.pause(); }catch(e){} v.srcObject = null; }
+  const wrap = document.getElementById('qrCamWrap');
+  if(wrap) wrap.style.display = 'none';
 }
 function submitQrCode(){
   const v = (document.getElementById('qrCode').value || '').trim().toUpperCase();
@@ -1783,6 +1791,7 @@ async function startQrCamera(){
   const video = document.getElementById('qrVideo');
   const hint = document.getElementById('qrHint');
   try{
+    closeQrScanner();
     QR_STREAM = await navigator.mediaDevices.getUserMedia({video:{facingMode:'environment'}});
     wrap.style.display = 'block';
     video.srcObject = QR_STREAM; await video.play();
@@ -2742,6 +2751,18 @@ window.addEventListener('offline', ()=>showLoadError('النت فصل. البي�
 window.addEventListener('online', ()=>{ hideLoadError(); retryLoad(); });
 document.addEventListener('DOMContentLoaded', ()=>{
   setTimeout(()=>{ addUpgradeButtons(); }, 300);
+/* the QR camera must die with the modal, the tab or the page */
+(function(){
+  const baseClose = closeModal;
+  closeModal = function(){
+    try{ closeQrScanner(); }catch(e){}
+    return baseClose.apply(this, arguments);
+  };
+  document.addEventListener('visibilitychange', function(){ if(document.hidden){ try{ closeQrScanner(); }catch(e){} } });
+  window.addEventListener('pagehide', function(){ try{ closeQrScanner(); }catch(e){} });
+  window.addEventListener('beforeunload', function(){ try{ closeQrScanner(); }catch(e){} });
+})();
+
 /* photo strip inside the sign drawer */
 (function(){
   const base = openDrawer;
