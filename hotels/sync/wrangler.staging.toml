@@ -8,3 +8,6 @@ database_name = "rhythm-hotels-staging"
 database_id = "1f7d80e1-29c9-4c75-b2cd-b25380b6f90a"
 
 # staging-only deploy config, used by Workers Builds on feature/saas-foundation
+
+[vars]
+CORS_ORIGINS = "https://rhythm-saas-portal-staging.pages.dev"
