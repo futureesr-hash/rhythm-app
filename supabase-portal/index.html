@@ -1659,6 +1659,31 @@ function emptyHTML(title, desc, ctaLabel, ctaAction){
 }
 
 
+
+/* ============ AUTH GUARD FOR WRITES ============ */
+function rhAuthed(){
+  return !!(RH.session && RH.session.access_token);
+}
+function rhNeedAuth(){
+  if(rhAuthed()) return false;
+  openModal(`
+    <div class="modal-head"><div class="modal-title">وضع العرض</div>
+      <button class="modal-close" type="button" onclick="closeModal()" aria-label="إغلاق">×</button></div>
+    <div class="modal-body">
+      <div style="font-size:14px;line-height:1.9">وضع العرض — سجّل دخول عشان تضيف أو تعدّل.</div>
+      <button class="btn-primary" type="button" style="margin-top:16px" onclick="closeModal(); rhLogout();">تسجيل الدخول</button>
+    </div>
+  `);
+  return true;
+}
+function rhFriendly(err){
+  const m = (err && err.message) || '';
+  if(/access_token|null/i.test(m)) return 'وضع العرض — سجّل دخول عشان تضيف أو تعدّل.';
+  if(/42501|forbidden|row-level security/i.test(m)) return 'مش مسموح لك تعمل العملية دي بدورك الحالي.';
+  if(/Failed to fetch|NetworkError|network/i.test(m)) return 'النت فصل. جرّب تاني.';
+  return m || 'تعذر تنفيذ العملية. جرّب تاني.';
+}
+
 /* ============ PHOTOS (compress + upload + delete) ============ */
 const WIZ_PHOTOS = [];
 function compressImage(file, maxSide, quality){
@@ -1714,6 +1739,7 @@ async function signedUrl(path){
   }catch(e){ return null; }
 }
 async function deletePhoto(assetId, path){
+  if(rhNeedAuth()) return;
   try{
     const r = await fetch(RH.url + '/storage/v1/object/sign-photos/' + path, {method:'DELETE', headers:{'apikey':RH.key,'Authorization':'Bearer '+RH.session.access_token}});
     if(!r.ok) throw new Error('HTTP ' + r.status);
@@ -1724,7 +1750,7 @@ async function deletePhoto(assetId, path){
     await rhLoadLive();
     if(currentDrawerSignId) openDrawer(currentDrawerSignId);
     renderSurvey();
-  }catch(e){ toast('تعذر حذف الصورة: ' + (e.message || 'خطأ')); }
+  }catch(e){ toast('تعذر حذف الصورة: ' + rhFriendly(e)); }
 }
 async function appendPhotoStrip(assetId){
   const body = document.getElementById('drawerBody');
@@ -1749,6 +1775,7 @@ async function appendPhotoStrip(assetId){
   }
 }
 async function handleDrawerPhoto(input, assetId){
+  if(rhNeedAuth()) return;
   const files = [...(input.files || [])].slice(0, 6);
   const paths = [];
   for(const f of files){
@@ -1868,6 +1895,7 @@ async function startQrCamera(){
 
 /* ============ HOTELS + USER CREATION (operator only) ============ */
 async function rhRpc(fn, body){
+  if(!rhAuthed()) throw new Error('demo-mode');
   const r = await fetch(RH.url + '/rest/v1/rpc/' + fn, {method:'POST', headers: rhHdr(RH.session.access_token), body: JSON.stringify(body || {})});
   const j = await r.json().catch(()=>({}));
   if(!r.ok) throw new Error(j.message || ('HTTP ' + r.status));
@@ -1906,6 +1934,7 @@ function openAddHotelModal(){
   `);
 }
 async function submitHotel(){
+  if(rhNeedAuth()) return;
   const name = (document.getElementById('hName').value || '').trim();
   if(!name){ toast('اكتب اسم الفندق'); return; }
   try{
@@ -1914,7 +1943,7 @@ async function submitHotel(){
     closeModal();
     toast('تم إنشاء الفندق');
     showPage('hotels');
-  }catch(e){ toast('تعذر إنشاء الفندق: ' + (e.message || '')); }
+  }catch(e){ toast('تعذر إنشاء الفندق: ' + rhFriendly(e)); }
 }
 function openAddUserModal(hotelId, hotelName){
   openModal(`
@@ -1936,6 +1965,7 @@ function openAddUserModal(hotelId, hotelName){
   `);
 }
 async function submitUser(hotelId){
+  if(rhNeedAuth()) return;
   const email = (document.getElementById('uEmail').value || '').trim();
   if(!email){ toast('اكتب البريد'); return; }
   try{
@@ -1956,7 +1986,7 @@ async function submitUser(hotelId){
         <div class="muted-small">الشاشة دي آخر مرة يظهر فيها الباسورد. سلّمه للمستخدم واطلب منه تغييره.</div>
       </div>
     `);
-  }catch(e){ toast('تعذر إنشاء المستخدم: ' + (e.message || '')); }
+  }catch(e){ toast('تعذر إنشاء المستخدم: ' + rhFriendly(e)); }
 }
 
 
@@ -2505,6 +2535,7 @@ function wizardBack(){
 }
 
 async function wizardSubmit(){
+  if(rhNeedAuth()) return;
   const d = state.wizardData;
   const newId = `G-${String(Math.floor(Math.random()*900)+100)}`;
   if(RH.live && RH.canWrite){
@@ -2531,7 +2562,7 @@ async function wizardSubmit(){
       showPage('survey');
       return;
     }catch(e){
-      toast('تعذر إضافة اللافتة: ' + (e.message || 'خطأ'));
+      toast('تعذر إضافة اللافتة: ' + rhFriendly(e));
       return;
     }
   }
@@ -2598,6 +2629,7 @@ function openMaintenanceModal(signId){
 }
 
 async function submitMaintenance(){
+  if(rhNeedAuth()) return;
   const sign = $('#mSign').value;
   const desc = $('#mDesc').value.trim();
   const prio = $('input[name="mP"]:checked')?.value || 'عادية';
@@ -2620,7 +2652,7 @@ async function submitMaintenance(){
       showPage('maintenance');
       return;
     }catch(e){
-      toast('تعذر إنشاء الطلب: ' + (e.message || 'خطأ'));
+      toast('تعذر إنشاء الطلب: ' + rhFriendly(e));
       return;
     }
   }
@@ -3097,6 +3129,7 @@ async function rhGet(path, retry){
   return r.json();
 }
 async function rhPatch(path, body, retry){
+  if(!rhAuthed()) throw new Error('demo-mode');
   const tok = RH.session && RH.session.access_token;
   const h = rhHdr(tok); h['Prefer'] = 'return=representation';
   const r = await fetch(RH.url + '/rest/v1/' + path, {method:'PATCH', headers:h, body: JSON.stringify(body)});
@@ -3105,6 +3138,7 @@ async function rhPatch(path, body, retry){
   return await r.json().catch(()=>[]);
 }
 async function rhPost(path, body, retry){
+  if(!rhAuthed()) throw new Error('demo-mode');
   const tok = RH.session && RH.session.access_token;
   const h = rhHdr(tok); h['Prefer'] = 'return=representation';
   const r = await fetch(RH.url + '/rest/v1/' + path, {method:'POST', headers:h, body: JSON.stringify(body)});
@@ -3113,6 +3147,7 @@ async function rhPost(path, body, retry){
   return await r.json().catch(()=>[]);
 }
 async function rhSetTaskStatus(id, status){
+  if(rhNeedAuth()){ renderTasks(); return; }
   try{
     await rhPatch('tasks?id=eq.' + id, {status: status});
     const t = DATA.tasks.find(x=>x._id === id);
@@ -3120,7 +3155,7 @@ async function rhSetTaskStatus(id, status){
     renderTasks();
     toast('تم تحديث حالة المهمة');
   }catch(e){
-    toast('تعذر تحديث المهمة: ' + (e.message || 'خطأ'));
+    toast('تعذر تحديث المهمة: ' + rhFriendly(e));
     renderTasks();
   }
 }
