@@ -1244,7 +1244,9 @@ function renderSurvey(){
             <td data-label="صورة"><div class="thumb">${r.id}</div></td>
             <td data-label="اسم اللافتة">${r.name}</td>
             <td data-label="المنطقة">${r.area}</td>
-            <td data-label="الحالة"><span class="badge ${badgeClass(r.status)}"><span class="dot"></span>${r.status}</span></td>
+            <td data-label="الحالة">${(RH.live && RH.canWrite && r._id) ? `<select class="task-status" onchange="rhSetTaskStatus('${r._id}', this.value)">
+              ${Object.keys(RH_TASK_STATUS).map(k=>`<option value="${k}" ${k===r._status?'selected':''}>${RH_TASK_STATUS[k]}</option>`).join('')}
+            </select>` : `<span class="badge ${badgeClass(r.status)}"><span class="dot"></span>${r.status}</span>`}</td>
             <td data-label="الأولوية">${r.priority}</td>
             <td data-label="النوع">${r.type}</td>
           </tr>
@@ -2319,7 +2321,7 @@ window.addEventListener('load',()=>{
 const RH = {
   url: 'https://ekmaaahsqnxdwszdxjjw.supabase.co',
   key: 'sb_publishable_Xvhqn-AxKQtpyGrNGyYvKg_N309TnG_',
-  session: null, profile: null, hotelId: null, live: false
+  session: null, profile: null, hotelId: null, live: false, canWrite: false
 };
 const RH_ROLE = {platform_operator:'owner', hotel_manager:'manager', survey_engineer:'engineer', installation_technician:'technician'};
 const RH_ROLE_AR = {platform_operator:'مشغّل المنصة', hotel_manager:'مدير الفندق', survey_engineer:'مهندس الحصر', installation_technician:'فني التركيب'};
@@ -2357,6 +2359,27 @@ async function rhGet(path, retry){
   if(!r.ok){ const t = await r.text().catch(()=> ''); throw new Error('قراءة البيانات فشلت (' + r.status + ')' + (t? ': ' + t.slice(0,120) : '')); }
   return r.json();
 }
+async function rhPatch(path, body, retry){
+  const tok = RH.session && RH.session.access_token;
+  const h = rhHdr(tok); h['Prefer'] = 'return=representation';
+  const r = await fetch(RH.url + '/rest/v1/' + path, {method:'PATCH', headers:h, body: JSON.stringify(body)});
+  if(r.status === 401 && !retry){ await rhRefresh(); return rhPatch(path, body, true); }
+  if(!r.ok){ const j = await r.json().catch(()=>({})); throw new Error(j.message || ('HTTP ' + r.status)); }
+  return await r.json().catch(()=>[]);
+}
+async function rhSetTaskStatus(id, status){
+  try{
+    await rhPatch('tasks?id=eq.' + id, {status: status});
+    const t = DATA.tasks.find(x=>x._id === id);
+    if(t){ t._status = status; t.status = RH_TASK_STATUS[status] || status; }
+    renderTasks();
+    toast('تم تحديث حالة المهمة');
+  }catch(e){
+    toast('تعذر تحديث المهمة: ' + (e.message || 'خطأ'));
+    renderTasks();
+  }
+}
+
 function rhDate(v){ if(!v) return '—'; try{ return new Date(v).toLocaleDateString('ar-EG-u-nu-latn'); }catch(e){ return '—'; } }
 const RH_ASSET_STATUS = {active:'معتمد', damaged:'تالف', under_maintenance:'معلق', retired:'غير مبدوء'};
 const RH_ASSET_COND = {active:'ممتازة', damaged:'تالفة', under_maintenance:'تحت الصيانة', retired:'مستبعدة'};
@@ -2393,6 +2416,7 @@ async function rhLoadLive(){
     condition: RH_ASSET_COND[a.status] || a.status, last: rhDate(a.updated_at || a.created_at)
   }));
   DATA.tasks = tasks.map(t=>({
+    _id: t.id, _status: t.status,
     name: t.title, location: t.related_asset_id ? (assetName[t.related_asset_id] || '—') : '—',
     assignee: t.assigned_to ? (memName[t.assigned_to] || '—') : 'بدون مسؤول',
     status: RH_TASK_STATUS[t.status] || t.status, due: t.due_at ? rhDate(t.due_at) : 'بدون ميعاد'
@@ -2417,6 +2441,7 @@ async function rhLoadLive(){
 }
 function rhApplyIdentity(){
   const role = RH_ROLE[RH.profile.role] || 'manager';
+  RH.canWrite = ['platform_operator','hotel_manager','survey_engineer'].indexOf(RH.profile.role) !== -1;
   const sel = $('#roleSelect');
   if(sel){ sel.value = role; sel.style.display = 'none'; }
   if(typeof applyRole === 'function') applyRole(role);
