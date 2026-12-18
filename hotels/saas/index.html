@@ -355,7 +355,8 @@ function renderHotels(){
  $('hotelSwitcher').value=hotelId;
  const isAdmin=hotels.some(h=>h.hotel_id===hotelId&&h.role==='hotel_admin');
  $('createHotelForm').classList.toggle('hidden',!isAdmin);
- renderHotelProfile();\n $('auditTab').classList.toggle('hidden',!['hotel_admin','manager'].includes(currentRole));
+ renderHotelProfile();
+ $('auditTab').classList.toggle('hidden',!['hotel_admin','manager'].includes(currentRole));
 }
 function roleName(role){return ({hotel_admin:'مسؤول الفندق',manager:'مدير',engineer:'مهندس',technician:'فني',viewer:'مشاهدة فقط'})[role]||role||'—'}
 function renderHotelProfile(){
