@@ -394,6 +394,200 @@ export default {
       }
 
 
+      /* ---------- SaaS: الحصر الميداني ---------- */
+      if (['/api/saas/survey-zones','/api/saas/survey-records'].includes(path) && ['GET','POST','PATCH'].includes(req.method)) {
+        const a = await saasAuth(req,db);
+        if (a.err) return bad(a.err.error,a.err.status);
+        const b = req.method === 'GET' ? null : await req.json().catch(() => null);
+        const hotelId = String(req.method === 'GET' ? url.searchParams.get('hotelId') || '' : b?.hotelId || '');
+        const access = await hotelAccess(db,a.user.user_id,hotelId);
+        if (!access) return bad('hotel_access_denied',403);
+        if (req.method !== 'GET' && !(await subscriptionIsActive(db,access.organization_id))) return bad('subscription_inactive',402);
+        if (req.method !== 'GET') {
+          const entitlement = await organizationWriteEntitlement(db,access.organization_id,a.user.user_id,hotelId);
+          if (!entitlement.allowed) return bad(entitlement.reason,403,{dimension:entitlement.dimension});
+        }
+        const isZones = path.endsWith('survey-zones');
+        const canSurvey = ['hotel_admin','manager','engineer','technician'].includes(access.role);
+        const canReview = ['hotel_admin','manager'].includes(access.role);
+        if (req.method === 'GET') {
+          if (isZones) {
+            const rows = await db.prepare(
+              'SELECT id,hotel_id,zone_code,name,description,sort_order,status,created_by,created_at,updated_at '+
+              'FROM saas_survey_zones WHERE hotel_id=? ORDER BY sort_order,name'
+            ).bind(hotelId).all();
+            return json({ok:true,zones:rows.results||[]});
+          }
+          if (url.searchParams.get('summary') === '1') {
+            const row = await db.prepare(
+              'SELECT COUNT(*) AS total,'+
+              "SUM(CASE WHEN status='draft' THEN 1 ELSE 0 END) AS draft,"+
+              "SUM(CASE WHEN status='submitted' THEN 1 ELSE 0 END) AS submitted,"+
+              "SUM(CASE WHEN status='reviewed' THEN 1 ELSE 0 END) AS reviewed,"+
+              "SUM(CASE WHEN status='approved' THEN 1 ELSE 0 END) AS approved,"+
+              "SUM(CASE WHEN status='changes_requested' THEN 1 ELSE 0 END) AS changes_requested,"+
+              "SUM(CASE WHEN priority='urgent' THEN 1 ELSE 0 END) AS urgent "+
+              'FROM saas_survey_records WHERE hotel_id=?'
+            ).bind(hotelId).first();
+            const total = Number(row?.total || 0);
+            return json({ok:true,summary:{
+              total,draft:Number(row?.draft||0),submitted:Number(row?.submitted||0),
+              reviewed:Number(row?.reviewed||0),approved:Number(row?.approved||0),
+              changes_requested:Number(row?.changes_requested||0),urgent:Number(row?.urgent||0)
+            }});
+          }
+          const zoneId = String(url.searchParams.get('zoneId')||'');
+          const status = String(url.searchParams.get('status')||'');
+          const priority = String(url.searchParams.get('priority')||'');
+          const search = String(url.searchParams.get('q')||'').trim().slice(0,120);
+          const page = Math.max(1,Number.parseInt(url.searchParams.get('page')||'1',10)||1);
+          const pageSize = Math.min(100,Math.max(1,Number.parseInt(url.searchParams.get('pageSize')||'50',10)||50));
+          const clauses = ['r.hotel_id=?'], params = [hotelId];
+          if (zoneId) { clauses.push('r.zone_id=?'); params.push(zoneId); }
+          if (['draft','submitted','reviewed','changes_requested','approved'].includes(status)) { clauses.push('r.status=?'); params.push(status); }
+          if (['low','normal','high','urgent'].includes(priority)) { clauses.push('r.priority=?'); params.push(priority); }
+          if (search) {
+            clauses.push('(instr(lower(COALESCE(r.sign_code,\'\')),lower(?))>0 OR instr(lower(COALESCE(r.category,\'\')),lower(?))>0 OR instr(lower(COALESCE(r.subcategory,\'\')),lower(?))>0 OR instr(lower(COALESCE(z.name,\'\')),lower(?))>0 OR instr(lower(COALESCE(r.location,\'\')),lower(?))>0 OR instr(lower(COALESCE(r.sub_location,\'\')),lower(?))>0 OR instr(lower(COALESCE(r.material,\'\')),lower(?))>0 OR instr(lower(COALESCE(r.notes,\'\')),lower(?))>0)');
+            params.push(...Array(8).fill(search));
+          }
+          const where = clauses.join(' AND ');
+          const totalRow = await db.prepare('SELECT COUNT(*) AS n FROM saas_survey_records r JOIN saas_survey_zones z ON z.id=r.zone_id AND z.hotel_id=r.hotel_id WHERE '+where).bind(...params).first();
+          const rows = await db.prepare(
+            'SELECT r.id,r.hotel_id,r.zone_id,z.name AS zone_name,r.sign_code,r.category,r.subcategory,r.location,r.sub_location,r.sign_point,'+
+            'r.width,r.height,r.depth,r.measurement_unit,r.material,r.lighting,r.power_point,r.visibility_distance,r.priority,r.status,'+
+            'r.assigned_to,r.notes,r.latitude,r.longitude,r.created_by,r.created_at,r.updated_at '+
+            'FROM saas_survey_records r JOIN saas_survey_zones z ON z.id=r.zone_id AND z.hotel_id=r.hotel_id '+
+            'WHERE '+where+' ORDER BY CASE r.priority WHEN \'urgent\' THEN 0 WHEN \'high\' THEN 1 WHEN \'normal\' THEN 2 ELSE 3 END,r.sign_code LIMIT ? OFFSET ?'
+          ).bind(...params,pageSize,(page-1)*pageSize).all();
+          const records=rows.results||[];
+          if(records.length){
+            const recordIds=records.map(record=>record.id);
+            const photoRows=await db.prepare(
+              'SELECT survey_record_id,photo_type,caption,created_at FROM saas_survey_photos WHERE hotel_id=? AND survey_record_id IN ('+recordIds.map(()=>'?').join(',')+') ORDER BY created_at'
+            ).bind(hotelId,...recordIds).all();
+            const photosByRecord=new Map();
+            for(const photo of photoRows.results||[]){
+              if(!photosByRecord.has(photo.survey_record_id))photosByRecord.set(photo.survey_record_id,[]);
+              photosByRecord.get(photo.survey_record_id).push(photo);
+            }
+            for(const record of records)record.photos=photosByRecord.get(record.id)||[];
+          }
+          return json({ok:true,records,pagination:{page,pageSize,total:Number(totalRow?.n||0),totalPages:Math.ceil(Number(totalRow?.n||0)/pageSize)}});
+        }
+        if (isZones) {
+          if (req.method !== 'POST' || !canSurvey) return bad('role_forbidden',403);
+          const zoneCode=cleanText(b?.zoneCode,40), name=cleanText(b?.name,120);
+          if (!zoneCode || !name) return bad('zone_code_and_name_required');
+          const id=crypto.randomUUID(), now=Date.now();
+          try {
+            await db.prepare('INSERT INTO saas_survey_zones(id,hotel_id,zone_code,name,description,sort_order,status,created_by,created_at,updated_at) VALUES(?,?,?,?,?,?,?, ?,?,?)')
+              .bind(id,hotelId,zoneCode,name,cleanText(b?.description,1000),Math.max(0,Number(b?.sortOrder)||0),'active',a.user.user_id,now,now).run();
+          } catch(e) {
+            if (String(e?.message||'').toLowerCase().includes('unique')) return bad('zone_code_already_exists',409);
+            throw e;
+          }
+          await db.prepare('INSERT INTO saas_audit_events(id,organization_id,hotel_id,actor_user_id,action,entity_type,entity_id,metadata_json,created_at) VALUES(?,?,?,?,?,?,?,?,?)')
+            .bind(crypto.randomUUID(),access.organization_id,hotelId,a.user.user_id,'survey_zone.created','survey_zone',id,JSON.stringify({zoneCode,name}),now).run();
+          return json({ok:true,zone:{id,hotelId,zoneCode,name,status:'active'}},201);
+        }
+        if (req.method === 'PATCH' && b?.status === undefined) {
+          if (!canSurvey) return bad('role_forbidden',403);
+          const recordId=String(b?.recordId||'');
+          if (!recordId) return bad('record_id_required');
+          const current=await db.prepare(
+            'SELECT id,zone_id,sign_code,category,subcategory,location,sub_location,sign_point,width,height,depth,measurement_unit,material,lighting,power_point,visibility_distance,priority,assigned_to,notes,latitude,longitude '+
+            'FROM saas_survey_records WHERE id=? AND hotel_id=?'
+          ).bind(recordId,hotelId).first();
+          if (!current) return bad('survey_record_not_found',404);
+          const zoneId=b?.zoneId===undefined?current.zone_id:String(b.zoneId||'');
+          if (!zoneId) return bad('survey_zone_required');
+          if (b?.zoneId!==undefined) {
+            const zone=await db.prepare('SELECT id FROM saas_survey_zones WHERE id=? AND hotel_id=? AND status=?').bind(zoneId,hotelId,'active').first();
+            if (!zone) return bad('survey_zone_not_found',404);
+          }
+          const value=(key,old,max)=>b?.[key]===undefined?old:cleanText(b[key],max);
+          const signCode=value('signCode',current.sign_code,80);
+          const category=value('category',current.category,80);
+          const location=value('location',current.location,180);
+          if (!signCode || !category || !location) return bad('sign_code_category_and_location_required');
+          const assigned=b?.assignedTo===undefined?current.assigned_to:(b.assignedTo?String(b.assignedTo):null);
+          if (assigned) {
+            const member=await db.prepare('SELECT user_id FROM saas_memberships WHERE user_id=? AND hotel_id=? AND status=?').bind(assigned,hotelId,'active').first();
+            if (!member) return bad('assignee_not_hotel_member',400);
+          }
+          const numeric=(v,old)=>v===undefined?old:(v===null||v===''?null:Number(v));
+          const width=numeric(b?.width,current.width),height=numeric(b?.height,current.height),depth=numeric(b?.depth,current.depth),visibility=numeric(b?.visibilityDistance,current.visibility_distance);
+          const latitude=numeric(b?.latitude,current.latitude),longitude=numeric(b?.longitude,current.longitude);
+          if ([width,height,depth].some(v=>v!==null&&(!Number.isFinite(v)||v<=0)) ||
+              (visibility!==null&&(!Number.isFinite(visibility)||visibility<0)) ||
+              [latitude,longitude].some(v=>v!==null&&!Number.isFinite(v)) ||
+              (latitude!==null&&(latitude < -90 || latitude > 90)) ||
+              (longitude!==null&&(longitude < -180 || longitude > 180))) return bad('invalid_measurements_or_coordinates');
+          const lighting=b?.lighting===undefined?current.lighting:(['none','internal','external','reflective','other'].includes(b.lighting)?b.lighting:null);
+          const priority=b?.priority===undefined?current.priority:(['low','normal','high','urgent'].includes(b.priority)?b.priority:null);
+          const unit=b?.measurementUnit===undefined?current.measurement_unit:(['mm','cm','m'].includes(b.measurementUnit)?b.measurementUnit:null);
+          if (!priority || !unit) return bad('invalid_priority_or_measurement_unit');
+          const next={
+            zone_id:zoneId,sign_code:signCode,category,subcategory:value('subcategory',current.subcategory,80),
+            location,sub_location:value('subLocation',current.sub_location,160),sign_point:value('signPoint',current.sign_point,160),
+            width,height,depth,measurement_unit:unit,material:value('material',current.material,120),lighting,
+            power_point:value('powerPoint',current.power_point,160),visibility_distance:visibility,priority,
+            assigned_to:assigned,notes:value('notes',current.notes,2000),latitude,longitude
+          };
+          const changed=Object.keys(next).filter(k=>String(next[k]??'')!==String(current[k]??''));
+          if (!changed.length) return json({ok:true,recordId,updated:false});
+          try {
+            await db.prepare('UPDATE saas_survey_records SET zone_id=?,sign_code=?,category=?,subcategory=?,location=?,sub_location=?,sign_point=?,width=?,height=?,depth=?,measurement_unit=?,material=?,lighting=?,power_point=?,visibility_distance=?,priority=?,assigned_to=?,notes=?,latitude=?,longitude=?,updated_at=? WHERE id=? AND hotel_id=?')
+              .bind(next.zone_id,next.sign_code,next.category,next.subcategory,next.location,next.sub_location,next.sign_point,next.width,next.height,next.depth,next.measurement_unit,next.material,next.lighting,next.power_point,next.visibility_distance,next.priority,next.assigned_to,next.notes,next.latitude,next.longitude,Date.now(),recordId,hotelId).run();
+          } catch(e) {
+            if (String(e?.message||'').toLowerCase().includes('unique')) return bad('sign_code_already_exists',409);
+            throw e;
+          }
+          await db.prepare('INSERT INTO saas_audit_events(id,organization_id,hotel_id,actor_user_id,action,entity_type,entity_id,metadata_json,created_at) VALUES(?,?,?,?,?,?,?,?,?)')
+            .bind(crypto.randomUUID(),access.organization_id,hotelId,a.user.user_id,'survey_record.updated','survey_record',recordId,JSON.stringify({changedFields:changed}),Date.now()).run();
+          return json({ok:true,recordId,updated:true,changedFields:changed});
+        }
+        if (req.method === 'PATCH') {
+          if (!canReview) return bad('role_forbidden',403);
+          const recordId=String(b?.recordId||''), status=['draft','submitted','reviewed','changes_requested','approved'].includes(b?.status)?b.status:null;
+          if (!recordId || !status) return bad('record_id_and_valid_status_required');
+          const current=await db.prepare('SELECT id,status FROM saas_survey_records WHERE id=? AND hotel_id=?').bind(recordId,hotelId).first();
+          if (!current) return bad('survey_record_not_found',404);
+          await db.batch([
+            db.prepare('UPDATE saas_survey_records SET status=?,updated_at=? WHERE id=? AND hotel_id=?').bind(status,Date.now(),recordId,hotelId),
+            db.prepare('INSERT INTO saas_audit_events(id,organization_id,hotel_id,actor_user_id,action,entity_type,entity_id,metadata_json,created_at) VALUES(?,?,?,?,?,?,?,?,?)')
+              .bind(crypto.randomUUID(),access.organization_id,hotelId,a.user.user_id,'survey_record.status_changed','survey_record',recordId,JSON.stringify({previousStatus:current.status,status}),Date.now())
+          ]);
+          return json({ok:true,status});
+        }
+        if (!canSurvey) return bad('role_forbidden',403);
+        const zoneId=String(b?.zoneId||''), signCode=cleanText(b?.signCode,80), category=cleanText(b?.category,80), location=cleanText(b?.location,180);
+        if (!zoneId || !signCode || !category || !location) return bad('zone_sign_code_category_and_location_required');
+        const zone=await db.prepare('SELECT id FROM saas_survey_zones WHERE id=? AND hotel_id=? AND status=?').bind(zoneId,hotelId,'active').first();
+        if (!zone) return bad('survey_zone_not_found',404);
+        const assigned=b?.assignedTo?String(b.assignedTo):null;
+        if (assigned) {
+          const member=await db.prepare('SELECT user_id FROM saas_memberships WHERE user_id=? AND hotel_id=? AND status=?').bind(assigned,hotelId,'active').first();
+          if (!member) return bad('assignee_not_hotel_member',400);
+        }
+        const numeric=(v)=>v===undefined||v===null||v===''?null:Number(v);
+        const width=numeric(b?.width), height=numeric(b?.height), depth=numeric(b?.depth), visibility=numeric(b?.visibilityDistance);
+        if ([width,height,depth].some(v=>v!==null&&(!Number.isFinite(v)||v<=0)) || (visibility!==null&&(!Number.isFinite(visibility)||visibility<0))) return bad('invalid_measurements');
+        const lighting=['none','internal','external','reflective','other'].includes(b?.lighting)?b.lighting:null;
+        const priority=['low','normal','high','urgent'].includes(b?.priority)?b.priority:'normal';
+        const id=crypto.randomUUID(), now=Date.now();
+        try {
+          await db.prepare('INSERT INTO saas_survey_records(id,hotel_id,zone_id,sign_code,category,subcategory,location,sub_location,sign_point,width,height,depth,measurement_unit,material,lighting,power_point,visibility_distance,priority,status,assigned_to,notes,latitude,longitude,created_by,created_at,updated_at) VALUES(?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?)')
+            .bind(id,hotelId,zoneId,signCode,category,cleanText(b?.subcategory,80),location,cleanText(b?.subLocation,160),cleanText(b?.signPoint,160),width,height,depth,['mm','cm','m'].includes(b?.measurementUnit)?b.measurementUnit:'cm',cleanText(b?.material,120),lighting,cleanText(b?.powerPoint,160),visibility,priority,'draft',assigned,cleanText(b?.notes,2000),numeric(b?.latitude),numeric(b?.longitude),a.user.user_id,now,now).run();
+        } catch(e) {
+          if (String(e?.message||'').toLowerCase().includes('unique')) return bad('sign_code_already_exists',409);
+          throw e;
+        }
+        await db.prepare('INSERT INTO saas_audit_events(id,organization_id,hotel_id,actor_user_id,action,entity_type,entity_id,metadata_json,created_at) VALUES(?,?,?,?,?,?,?,?,?)')
+          .bind(crypto.randomUUID(),access.organization_id,hotelId,a.user.user_id,'survey_record.created','survey_record',id,JSON.stringify({zoneId,signCode,category,assignedTo:assigned}),now).run();
+        return json({ok:true,record:{id,hotelId,zoneId,signCode,category,location,priority,status:'draft',assignedTo:assigned}},201);
+      }
+
       /* ---------- SaaS: سجل أصول الفندق ---------- */
       if (path === '/api/saas/assets' && ['GET','POST','PATCH'].includes(req.method)) {
         const a = await saasAuth(req,db);
