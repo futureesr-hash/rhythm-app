@@ -191,7 +191,10 @@ input:focus,select:focus,textarea:focus{outline:none;border-color:#58a477;box-sh
   #app>.card:first-child>.actions button{font-size:12px}
 }
 
-\n/* Dashboard hierarchy: overview first, group management second */\n.dashboard-section-title{display:flex;align-items:baseline;justify-content:space-between;gap:10px;margin:18px 2px 0}\n.dashboard-section-title h2{margin:0;font-size:18px}\n#app>.card:first-child .stats{margin-top:12px}\n#app>.card:first-child>.actions{margin-top:14px}\n@media(max-width:760px){.dashboard-section-title{display:block;margin-top:12px}.dashboard-section-title .muted{display:block;margin-top:3px}}\n</style></head>
+
+/* Dashboard hierarchy: overview first, group management second */
+.dashboard-section-title{display:flex;align-items:baseline;justify-content:space-between;gap:10px;margin:18px 2px 0}\n.dashboard-section-title h2{margin:0;font-size:18px}\n#app>.card:first-child .stats{margin-top:12px}\n#app>.card:first-child>.actions{margin-top:14px}\n@media(max-width:760px){.dashboard-section-title{display:block;margin-top:12px}.dashboard-section-title .muted{display:block;margin-top:3px}}
+</style></head>
 <body>
 <header><div class="brand">RHYTHM Hotels<small>إدارة اللافتات والأصول الفندقية</small></div><button id="logout" class="ghost hidden">تسجيل الخروج</button></header>
 <main>
@@ -227,7 +230,7 @@ input:focus,select:focus,textarea:focus{outline:none;border-color:#58a477;box-sh
 <div class="field"><label for="hotelSwitcher">الفندق الحالي</label><select id="hotelSwitcher"></select></div>
 <form id="createHotelForm" class="hidden"><div class="field"><label>اسم الفندق الجديد</label><input name="name" maxlength="120" required placeholder="مثال: RHYTHM Resort"></div><button>إضافة فندق للمجموعة</button></form>
 <div id="hotelMsg" class="status hidden"></div>
-</div
+</div>
 
 <div class="app-layout"><aside class="tabs"><button class="active" data-tab="tasks">المهام</button><button class="secondary" data-tab="hotelProfile">ملف الفندق</button><button class="secondary" data-tab="purchase">طلبات الشراء</button><button class="secondary" data-tab="maintenance">الصيانة</button><button class="secondary" data-tab="team">فريق الفندق</button><button class="secondary" data-tab="assets">الأصول والضمان</button><button class="secondary" data-tab="subscription">الباقة والاشتراك</button><button class="secondary" data-tab="settings">إعدادات الحساب</button></aside><div class="app-content">
 <section id="hotelProfile" class="card pane hidden"><div class="topline"><div><h2>ملف الفندق الحالي</h2><p class="section-kicker">بيانات الفندق وعضويته داخل مجموعة الفنادق.</p></div><span class="pill" id="profileHotelCount">0 فنادق</span></div><div class="settings-grid"><div class="settings-value"><small>اسم الفندق</small><strong id="profileHotelName">—</strong></div><div class="settings-value"><small>المؤسسة / المجموعة</small><strong id="profileOrganization">—</strong></div><div class="settings-value"><small>صلاحيتك في الفندق</small><strong id="profileRole">—</strong></div><div class="settings-value"><small>حالة الاختيار</small><strong>الفندق النشط حاليًا</strong></div></div><div class="divider" style="border-top:1px solid var(--line);margin:18px 0"></div><h2>فنادق المجموعة</h2><p class="section-kicker">اختار فندقًا لفتح بياناته ووحداته. الصلاحيات تظل مرتبطة بعضويتك في كل فندق.</p><div id="hotelProfileList"></div></section>
