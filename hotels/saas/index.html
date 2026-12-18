@@ -114,6 +114,83 @@ input:focus,select:focus,textarea:focus{outline:none;border-color:#58a477;box-sh
 .purchase-items li span{font-weight:600;color:var(--ink)}
 .purchase-items li strong{font-size:13px;color:#3c7c36;white-space:nowrap}
 .purchase-items li small{width:100%;color:var(--muted);font-size:11px}
+
+/* Mobile-first usability pass: RHYTHM Hotels */
+@media (max-width:760px){
+  html,body{width:100%;max-width:100%;overflow-x:hidden}
+  header{padding:12px 14px;min-height:62px;gap:10px}
+  .brand{font-size:18px;line-height:1.25}
+  .brand small{font-size:10px;letter-spacing:.35px}
+  header #logout{padding:9px 11px;min-height:40px;font-size:12px}
+  main{width:100%;max-width:100%;margin:12px auto;padding:0 10px}
+  #app,.app-layout,.app-content,.pane{min-width:0;width:100%}
+  .app-layout{display:flex;flex-direction:column;gap:10px}
+  .app-layout>.tabs{
+    position:sticky;top:0;z-index:20;
+    display:flex;flex-direction:row;flex-wrap:nowrap;gap:7px;
+    width:100%;max-width:100%;overflow-x:auto;overflow-y:hidden;
+    padding:7px;margin:0;border-radius:13px;
+    background:rgba(255,255,255,.97);backdrop-filter:blur(10px);
+    -webkit-overflow-scrolling:touch;scrollbar-width:none;
+    box-shadow:0 4px 14px rgba(28,66,42,.08)
+  }
+  .app-layout>.tabs::-webkit-scrollbar{display:none}
+  .app-layout>.tabs button{
+    flex:0 0 auto;width:auto;min-width:max-content;min-height:42px;
+    padding:9px 13px;font-size:12px;white-space:nowrap;
+    border-radius:10px;text-align:center
+  }
+  .app-layout>.tabs button.active{box-shadow:0 2px 8px rgba(30,100,60,.10)}
+  .app-content>.pane{min-height:0;margin-bottom:12px}
+  .card{padding:14px;border-radius:15px;margin-bottom:12px}
+  #app>.card:first-child{padding:14px}
+  #app>.card:first-child>.card{padding:12px;margin:12px 0}
+  .topline{align-items:flex-start;gap:9px}
+  .topline>div{min-width:0;max-width:100%}
+  h1{font-size:20px;line-height:1.4}
+  h2{font-size:17px;line-height:1.45}
+  p{font-size:13px;line-height:1.7}
+  .grid,.settings-grid{grid-template-columns:minmax(0,1fr);gap:0}
+  .field{min-width:0}
+  input,select,textarea{min-width:0;max-width:100%;font-size:16px}
+  button{min-height:44px;padding:11px 13px;font-size:13px}
+  .actions{gap:7px}
+  .actions>*{min-width:0}
+  form.actions{display:flex;flex-wrap:wrap;gap:7px}
+  form.actions input{flex:1 1 100%;width:100%;min-width:0}
+  form.actions button{flex:1 1 calc(50% - 7px)}
+  .stats{grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;margin-top:14px}
+  .stat{min-width:0;padding:12px 10px;text-align:right;border-radius:12px}
+  .stat b{font-size:23px;line-height:1.2}
+  .stat small{font-size:11px;line-height:1.4;display:block;overflow-wrap:anywhere}
+  #app>.card:first-child>.actions button{flex:1 1 calc(50% - 7px);min-width:0}
+  .workflow-card{padding:12px;margin:10px 0}
+  .workflow-head{align-items:flex-start;gap:7px}
+  .workflow-head>strong{min-width:0;overflow-wrap:anywhere;font-size:14px}
+  .workflow-meta{display:grid;grid-template-columns:minmax(0,1fr);gap:5px;font-size:11px}
+  .workflow-description{overflow-wrap:anywhere}
+  .workflow-actions .actions{display:grid;grid-template-columns:minmax(0,1fr)}
+  .workflow-actions select,.workflow-actions button{width:100%;min-width:0}
+  .purchase-items li{align-items:flex-start}
+  .item{min-width:0;overflow-wrap:anywhere}
+  .settings-value{min-width:0}
+  .settings-value strong{overflow-wrap:anywhere}
+  #hotelSwitcher{width:100%}
+}
+@media (max-width:390px){
+  main{padding:0 8px}
+  header{padding:10px 11px}
+  .brand{font-size:16px}
+  .brand:before{height:22px;margin-inline-end:7px}
+  .card{padding:12px}
+  .stats{gap:6px}
+  .stat{padding:10px 8px}
+  .stat b{font-size:21px}
+  .app-layout>.tabs{gap:5px;padding:6px}
+  .app-layout>.tabs button{padding:8px 10px;font-size:11px}
+  #app>.card:first-child>.actions button{font-size:12px}
+}
+
 </style></head>
 <body>
 <header><div class="brand">RHYTHM Hotels<small>إدارة اللافتات والأصول الفندقية</small></div><button id="logout" class="ghost hidden">تسجيل الخروج</button></header>
