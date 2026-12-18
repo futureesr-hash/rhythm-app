@@ -1,0 +1,110 @@
+name: RHYTHM Staging Worker Release
+
+on:
+  workflow_dispatch:
+    inputs:
+      confirm_staging:
+        description: "Confirm the fixed target is RHYTHM Staging only"
+        type: choice
+        required: true
+        default: "no"
+        options:
+          - "no"
+          - "yes"
+      apply_migrations:
+        description: "Back up and apply pending D1 migrations to rhythm-hotels-staging"
+        type: boolean
+        required: true
+        default: false
+      deploy_worker:
+        description: "Deploy rhythm-hotels-sync-staging Worker"
+        type: boolean
+        required: true
+        default: false
+
+permissions:
+  contents: read
+
+concurrency:
+  group: rhythm-staging-worker-release
+  cancel-in-progress: false
+
+jobs:
+  release:
+    if: >-
+      ${{ inputs.confirm_staging == 'yes' &&
+          (inputs.apply_migrations || inputs.deploy_worker) }}
+    runs-on: ubuntu-latest
+    environment: staging
+    timeout-minutes: 20
+    env:
+      CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_PAGES_API_TOKEN }}
+      CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+    steps:
+      - name: Checkout approved Staging branch
+        uses: actions/checkout@v4
+        with:
+          ref: fix/saas-staging-hardening
+
+      - name: Set up Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+
+      - name: Install Wrangler
+        run: npm install --global wrangler@4
+
+      - name: Verify fixed Staging-only target
+        working-directory: hotels/sync
+        shell: bash
+        run: |
+          set -euo pipefail
+          test -n "$CLOUDFLARE_API_TOKEN" || { echo "Missing Staging environment secret CLOUDFLARE_PAGES_API_TOKEN"; exit 1; }
+          test -n "$CLOUDFLARE_ACCOUNT_ID" || { echo "Missing Staging environment secret CLOUDFLARE_ACCOUNT_ID"; exit 1; }
+          grep -Fq 'name = "rhythm-hotels-sync-staging"' wrangler.staging.toml
+          grep -Fq 'database_name = "rhythm-hotels-staging"' wrangler.staging.toml
+          grep -Fq 'database_id = "1f7d80e1-29c9-4c75-b2cd-b25380b6f90a"' wrangler.staging.toml
+          ! grep -Fq 'f1eeb168-d0c1-41f5-bbf8-a7fe6afb1928' wrangler.staging.toml
+          echo "Verified fixed Staging Worker and D1 identifiers."
+
+      - name: Verify remote Staging D1 identity
+        if: ${{ inputs.apply_migrations || inputs.deploy_worker }}
+        working-directory: hotels/sync
+        run: wrangler d1 info rhythm-hotels-staging --config wrangler.staging.toml
+
+      - name: Export pre-migration Staging backup
+        if: ${{ inputs.apply_migrations }}
+        working-directory: hotels/sync
+        run: wrangler d1 export rhythm-hotels-staging --remote --output="$RUNNER_TEMP/rhythm-staging-before-migrations.sql" --config wrangler.staging.toml
+
+      - name: Retain encrypted-scope backup artifact briefly
+        if: ${{ inputs.apply_migrations }}
+        uses: actions/upload-artifact@v4
+        with:
+          name: rhythm-staging-d1-before-migrations
+          path: ${{ runner.temp }}/rhythm-staging-before-migrations.sql
+          retention-days: 1
+          if-no-files-found: error
+
+      - name: Apply pending migrations to Staging D1
+        if: ${{ inputs.apply_migrations }}
+        working-directory: hotels/sync
+        run: wrangler d1 migrations apply rhythm-hotels-staging --remote --config wrangler.staging.toml
+
+      - name: Verify Staging schema and subscription plans
+        if: ${{ inputs.apply_migrations }}
+        working-directory: hotels/sync
+        shell: bash
+        run: |
+          set -euo pipefail
+          wrangler d1 execute rhythm-hotels-staging --remote --config wrangler.staging.toml --command "SELECT name FROM sqlite_master WHERE type='table' AND name LIKE 'saas_%' ORDER BY name;"
+          wrangler d1 execute rhythm-hotels-staging --remote --config wrangler.staging.toml --command "SELECT code, hotel_limit, user_limit, asset_limit FROM saas_subscription_plans ORDER BY code;"
+
+      - name: Deploy Staging Worker only
+        if: ${{ inputs.deploy_worker }}
+        working-directory: hotels/sync
+        run: wrangler deploy --config wrangler.staging.toml
+
+      - name: Verify Staging Worker health
+        if: ${{ inputs.deploy_worker }}
+        run: curl --fail --silent --show-error https://rhythm-hotels-sync-staging.kareem-wahba.workers.dev/api/health
