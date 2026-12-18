@@ -198,6 +198,77 @@ input:focus,select:focus,textarea:focus{outline:none;border-color:#58a477;box-sh
 #app>.card:first-child .stats{margin-top:12px}
 #app>.card:first-child>.actions{margin-top:14px}
 @media(max-width:760px){.dashboard-section-title{display:block;margin-top:12px}.dashboard-section-title .muted{display:block;margin-top:3px}}
+
+/* RHYTHM Wayfinding-inspired visual system — Staging */
+:root{
+ --green:#76bc21;--green2:#5b9d18;--bg:#f3f6f3;--card:#fff;
+ --line:#e1e8e1;--ink:#26332b;--muted:#78847b;--gold:#d8b765;
+ --shadow:0 5px 18px rgba(35,55,39,.055)
+}
+html{scroll-behavior:smooth}
+body{background:#f2f5f2;color:var(--ink);font-family:"Cairo",Tahoma,Arial,sans-serif}
+header{background:#fff;color:#26332b;min-height:72px;padding:12px max(16px,calc((100% - 1360px)/2));border-bottom:1px solid #e4eae4;box-shadow:0 2px 10px rgba(30,50,34,.035)}
+.brand{font-size:21px;font-weight:900;letter-spacing:.35px;color:#26332b}
+.brand:before{background:var(--green);height:29px}
+.brand small{color:#7a867d;opacity:1;letter-spacing:.2px;font-weight:500}
+header #logout{background:#f1f5ef;color:#426b2a;border:1px solid #e0e9dc;box-shadow:none}
+main{max-width:1360px;margin:22px auto;padding:0 22px}
+.card{border:1px solid #e4eae4;border-radius:15px;padding:20px;box-shadow:var(--shadow);background:#fff}
+h1,h2,h3{color:#29372e}
+h1{font-size:24px;font-weight:900}
+h2{font-size:18px;font-weight:850}
+p{color:#77837a}
+button{background:#76bc21;color:#172414;border-radius:9px;font-weight:800;box-shadow:none}
+button:hover{background:#67a91b;box-shadow:0 4px 10px rgba(91,157,24,.15)}
+button.secondary{background:#f0f5ed;color:#456b2b;border:1px solid #e1eadb}
+button.secondary:hover{background:#e8f1e2}
+input,select,textarea{border:1px solid #dfe7df;border-radius:9px;background:#fff}
+input:focus,select:focus,textarea:focus{border-color:#8fc64d;box-shadow:0 0 0 3px rgba(118,188,33,.13)}
+.app-layout{grid-template-columns:245px minmax(0,1fr);gap:18px}
+.app-layout>.tabs{top:14px;border:1px solid #e3e9e3;border-radius:14px;padding:9px;background:#fff;box-shadow:var(--shadow)}
+.app-layout>.tabs button{border-radius:9px;padding:12px 13px;min-height:45px}
+.app-layout>.tabs button.active{background:#eef6e8;border-color:#e0edcf;color:#4c7d20;box-shadow:inset -3px 0 #76bc21}
+.app-content>.pane{border-radius:15px}
+#app>.card:first-child{background:linear-gradient(120deg,#fff 0%,#f7faf4 100%);border-color:#e1e9dc;padding:23px}
+#app>.card:first-child .topline{align-items:center}
+#app>.card:first-child .topline h1{margin-bottom:4px}
+#app>.card:first-child .topline .pill{background:#eff7e8;border-color:#e0edcf;color:#4c7d20}
+.dashboard-section-title{margin-top:22px;padding-top:17px;border-top:1px solid #e8eee6}
+.dashboard-section-title h2{font-size:17px}
+.stats{gap:11px;margin-top:15px}
+.stat{background:#fff;border:1px solid #e5ece3;border-radius:12px;padding:16px 15px;box-shadow:0 2px 8px rgba(35,55,39,.025)}
+.stat:after{width:5px;height:34px;inset-inline-end:0;bottom:14px;border-radius:5px;background:#76bc21;opacity:.85}
+.stat b{font-size:27px;color:#5a9821}
+.stat small{font-size:12px;color:#78847b;font-weight:700}
+#app>.card:nth-child(2){background:#fff}
+#app>.card:nth-child(2) h2{font-size:17px}
+#hotelSwitcher{background:#f8faf7}
+.workflow-card{border-radius:12px;border-color:#e4ebe3;box-shadow:0 2px 8px rgba(35,55,39,.025)}
+.pill{background:#eff6e9;color:#4d7e21;border-color:#e0ebd5}
+.status{background:#f0f7e9;border-color:#e0edcf;color:#4b7626}
+.item{border-color:#edf1eb}
+@media(max-width:760px){
+ header{min-height:62px;padding:10px 13px}
+ .brand{font-size:18px}
+ main{margin:13px auto;padding:0 11px}
+ .card{padding:15px;border-radius:13px}
+ .app-layout{gap:10px}
+ .app-layout>.tabs{border-radius:12px;padding:6px;gap:6px}
+ .app-layout>.tabs button{border-radius:8px;min-height:40px;padding:8px 11px}
+ #app>.card:first-child{padding:16px}
+ .stats{gap:8px}
+ .stat{padding:13px 11px;border-radius:10px}
+ .stat b{font-size:23px}
+ .dashboard-section-title{padding-top:13px;margin-top:15px}
+}
+@media(max-width:390px){
+ main{padding:0 8px}
+ .brand{font-size:16px}
+ .card{padding:12px}
+ .stat{padding:11px 9px}
+ .stat b{font-size:21px}
+}
+
 </style></head>
 <body>
 <header><div class="brand">RHYTHM Hotels<small>إدارة اللافتات والأصول الفندقية</small></div><button id="logout" class="ghost hidden">تسجيل الخروج</button></header>
