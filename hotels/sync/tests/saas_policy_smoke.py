@@ -91,6 +91,17 @@ def main():
     assert "detail: String(e" not in source
     assert "error: 'server_error' }, 500" in source
 
+    # Stage 5 task workflow is hotel-scoped, membership-validated and audited.
+    assert "SELECT id,status,assigned_user_id FROM saas_tasks WHERE id=? AND hotel_id=?" in source
+    assert "assignee_not_hotel_member" in source
+    assert "'task.updated','task'" in source
+    assert "'task.created','task'" in source
+    assert "previousStatus:task.status" in source
+    assert "previousAssigneeId:task.assigned_user_id||null" in source
+    portal = (WORKER.parent.parent / "saas" / "index.html").read_text(encoding="utf-8")
+    assert "['hotel_admin','manager','engineer'].includes(currentRole)?'<div class=\\\"actions\\\"" in portal
+    assert "data-task-save" in portal
+
     print("PASS: SaaS organization limits, subscription gates, invitation cancellation, pagination, CORS and error policy.")
 
 
