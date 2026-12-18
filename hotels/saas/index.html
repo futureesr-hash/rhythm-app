@@ -347,7 +347,8 @@ $('loginForm').onsubmit=e=>{e.preventDefault();authenticate(e.currentTarget,'/ap
 $('registerForm').onsubmit=e=>{e.preventDefault();authenticate(e.currentTarget,'/api/saas/register')};
 async function loadWorkspace(){
  await Promise.all([loadMembers(),loadInvitations()]);
- await Promise.all([loadTasks(),loadPurchases(),loadMaintenance(),loadAssets()]);\n if(['hotel_admin','manager'].includes(currentRole))await loadAudit();
+ await Promise.all([loadTasks(),loadPurchases(),loadMaintenance(),loadAssets()]);
+ if(['hotel_admin','manager'].includes(currentRole))await loadAudit();
 }
 function renderHotels(){
  $('hotelSwitcher').innerHTML=hotels.map(h=>'<option value="'+esc(h.hotel_id)+'">'+esc(h.hotel_name)+'</option>').join('');
