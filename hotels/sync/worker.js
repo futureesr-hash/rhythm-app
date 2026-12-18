@@ -420,18 +420,20 @@ export default {
           }
           const zoneId = String(url.searchParams.get('zoneId')||'');
           const status = String(url.searchParams.get('status')||'');
+          const priority = String(url.searchParams.get('priority')||'');
           const search = String(url.searchParams.get('q')||'').trim().slice(0,120);
           const page = Math.max(1,Number.parseInt(url.searchParams.get('page')||'1',10)||1);
           const pageSize = Math.min(100,Math.max(1,Number.parseInt(url.searchParams.get('pageSize')||'50',10)||50));
           const clauses = ['r.hotel_id=?'], params = [hotelId];
           if (zoneId) { clauses.push('r.zone_id=?'); params.push(zoneId); }
           if (['draft','submitted','reviewed','changes_requested','approved'].includes(status)) { clauses.push('r.status=?'); params.push(status); }
+          if (['low','normal','high','urgent'].includes(priority)) { clauses.push('r.priority=?'); params.push(priority); }
           if (search) {
             clauses.push('(instr(COALESCE(r.sign_code,\'\'),?)>0 OR instr(COALESCE(r.category,\'\'),?)>0 OR instr(COALESCE(r.subcategory,\'\'),?)>0 OR instr(COALESCE(z.name,\'\'),?)>0 OR instr(COALESCE(r.location,\'\'),?)>0 OR instr(COALESCE(r.sub_location,\'\'),?)>0 OR instr(COALESCE(r.material,\'\'),?)>0 OR instr(COALESCE(r.notes,\'\'),?)>0)');
             params.push(...Array(8).fill(search));
           }
           const where = clauses.join(' AND ');
-          const totalRow = await db.prepare('SELECT COUNT(*) AS n FROM saas_survey_records r WHERE '+where).bind(...params).first();
+          const totalRow = await db.prepare('SELECT COUNT(*) AS n FROM saas_survey_records r JOIN saas_survey_zones z ON z.id=r.zone_id AND z.hotel_id=r.hotel_id WHERE '+where).bind(...params).first();
           const rows = await db.prepare(
             'SELECT r.id,r.hotel_id,r.zone_id,z.name AS zone_name,r.sign_code,r.category,r.subcategory,r.location,r.sub_location,r.sign_point,'+
             'r.width,r.height,r.depth,r.measurement_unit,r.material,r.lighting,r.power_point,r.visibility_distance,r.priority,r.status,'+
