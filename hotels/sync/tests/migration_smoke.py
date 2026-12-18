@@ -11,7 +11,8 @@ REQUIRED = {
     "saas_tasks", "saas_purchase_requests", "saas_purchase_request_items",
     "saas_maintenance", "saas_assets", "saas_asset_warranties",
     "saas_invitations", "saas_audit_events", "saas_limit_graces",
-    "saas_purchase_request_details",
+    "saas_purchase_request_details", "saas_survey_zones",
+    "saas_survey_records", "saas_survey_photos",
 }
 
 def main():
@@ -36,12 +37,18 @@ def main():
     assert {row[0] for row in plans} == {"starter", "pro", "enterprise"}, plans
     assert all(row[1] > 0 and row[2] > 0 and row[3] > 0 for row in plans), plans
 
+    # Survey inventory is isolated from the existing asset register.
+    survey_columns = {row[1] for row in db.execute("PRAGMA table_info(saas_survey_records)")}
+    assert {"hotel_id", "zone_id", "sign_code", "width", "height", "material", "lighting", "assigned_to", "latitude", "longitude"} <= survey_columns
+    asset_columns = {row[1] for row in db.execute("PRAGMA table_info(saas_assets)")}
+    assert "zone_id" not in asset_columns and "sign_code" not in asset_columns
+
     # Replaying additive migrations must not fail or duplicate seeded plans.
     for migration in MIGRATIONS:
         db.executescript(migration.read_text(encoding="utf-8"))
     assert db.execute("SELECT COUNT(*) FROM saas_subscription_plans").fetchone()[0] == 3
 
-    print(f"PASS: {len(MIGRATIONS)} migrations; {len(REQUIRED)} required SaaS tables; 3 plans.")
+    print(f"PASS: {len(MIGRATIONS)} migrations; {len(REQUIRED)} required SaaS tables; 3 plans; survey isolation.")
 
 if __name__ == "__main__":
     main()
