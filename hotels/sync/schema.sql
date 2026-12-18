@@ -209,6 +209,7 @@ CREATE TABLE IF NOT EXISTS saas_purchase_requests (
   request_number TEXT NOT NULL,
   status TEXT NOT NULL DEFAULT 'draft' CHECK (status IN ('draft','submitted','approved','rejected','ordered','received','cancelled')),
   priority TEXT NOT NULL DEFAULT 'normal' CHECK (priority IN ('low','normal','high','urgent')),
+  supplier TEXT,
   reason TEXT,
   requested_by TEXT NOT NULL,
   reviewed_by TEXT,
