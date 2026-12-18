@@ -418,6 +418,24 @@ export default {
             ).bind(hotelId).all();
             return json({ok:true,zones:rows.results||[]});
           }
+          if (url.searchParams.get('summary') === '1') {
+            const row = await db.prepare(
+              'SELECT COUNT(*) AS total,'+
+              "SUM(CASE WHEN status='draft' THEN 1 ELSE 0 END) AS draft,"+
+              "SUM(CASE WHEN status='submitted' THEN 1 ELSE 0 END) AS submitted,"+
+              "SUM(CASE WHEN status='reviewed' THEN 1 ELSE 0 END) AS reviewed,"+
+              "SUM(CASE WHEN status='approved' THEN 1 ELSE 0 END) AS approved,"+
+              "SUM(CASE WHEN status='changes_requested' THEN 1 ELSE 0 END) AS changes_requested,"+
+              "SUM(CASE WHEN priority='urgent' THEN 1 ELSE 0 END) AS urgent "+
+              'FROM saas_survey_records WHERE hotel_id=?'
+            ).bind(hotelId).first();
+            const total = Number(row?.total || 0);
+            return json({ok:true,summary:{
+              total,draft:Number(row?.draft||0),submitted:Number(row?.submitted||0),
+              reviewed:Number(row?.reviewed||0),approved:Number(row?.approved||0),
+              changes_requested:Number(row?.changes_requested||0),urgent:Number(row?.urgent||0)
+            }});
+          }
           const zoneId = String(url.searchParams.get('zoneId')||'');
           const status = String(url.searchParams.get('status')||'');
           const priority = String(url.searchParams.get('priority')||'');
