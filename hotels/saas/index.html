@@ -269,6 +269,17 @@ input:focus,select:focus,textarea:focus{border-color:#8fc64d;box-shadow:0 0 0 3p
  .stat b{font-size:21px}
 }
 
+/* Field survey dashboard summary */
+.survey-overview-grid{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:10px;margin-top:14px}
+.survey-overview-stat{background:#fff;border:1px solid #e5ece3;border-radius:12px;padding:13px;min-width:0}
+.survey-overview-stat b{display:block;font-size:25px;line-height:1.3;color:#568f22}
+.survey-overview-stat small{display:block;color:#78847b;font-weight:700;font-size:11px}
+.survey-overview-progress{height:9px;display:flex;overflow:hidden;border-radius:99px;background:#edf1eb;margin:14px 0 8px}
+.survey-overview-progress span{display:block;height:100%;transition:width .2s ease}
+.survey-overview-legend{display:flex;flex-wrap:wrap;gap:8px 16px;font-size:11px;color:#78847b}
+.survey-overview-legend span{display:inline-flex;align-items:center;gap:5px}
+.survey-overview-legend i{width:8px;height:8px;border-radius:50%;display:inline-block}
+@media(max-width:760px){.survey-overview-grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}.survey-overview-stat{padding:11px}.survey-overview-stat b{font-size:22px}.survey-overview-stat:last-child{grid-column:1/-1}}
 </style></head>
 <body>
 <header><div class="brand">RHYTHM Hotels<small>إدارة اللافتات والأصول الفندقية</small></div><button id="logout" class="ghost hidden">تسجيل الخروج</button></header>
@@ -298,6 +309,21 @@ input:focus,select:focus,textarea:focus{border-color:#8fc64d;box-shadow:0 0 0 3p
 <div class="topline"><div><h1 id="welcome">لوحة الفندق</h1><div id="hotelName" class="muted"></div></div><span class="pill">تجربة أولية</span></div>
 <div class="dashboard-section-title"><h2>نظرة عامة على الفندق</h2><span class="muted">ملخص سريع لأهم مؤشرات التشغيل</span></div>
 <div class="stats"><div class="stat"><b id="taskCount">0</b><small>إجمالي المهام</small></div><div class="stat"><b id="requestCount">0</b><small>طلبات الشراء</small></div><div class="stat"><b id="maintenanceCount">0</b><small>بلاغات الصيانة</small></div><div class="stat"><b id="assetCount">0</b><small>الأصول المسجلة</small></div><div class="stat"><b id="warrantyCount">0</b><small>الضمانات</small></div></div><div class="actions" style="margin-top:14px"><button type="button" class="secondary" data-shortcut="tasks">عرض المهام</button><button type="button" class="secondary" data-shortcut="assets">جرد الأصول</button><button type="button" class="secondary" data-shortcut="maintenance">بلاغات الصيانة</button><button type="button" class="secondary" data-shortcut="purchase">طلبات الشراء</button></div>
+</div>
+
+<div class="card" id="surveyDashboardCard">
+<div class="topline"><div><h2>متابعة الحصر الميداني</h2><p class="section-kicker">ملخص حالة اللافتات في الفندق الحالي، ويتحدث مع تغيير الفندق.</p></div><button type="button" class="secondary" id="surveyDashboardRefresh">تحديث الحصر</button></div>
+<div class="survey-overview-grid">
+<div class="survey-overview-stat"><b id="surveyDashZones">—</b><small>مناطق الحصر</small></div>
+<div class="survey-overview-stat"><b id="surveyDashTotal">—</b><small>إجمالي اللافتات</small></div>
+<div class="survey-overview-stat"><b id="surveyDashReview">—</b><small>بانتظار المراجعة</small></div>
+<div class="survey-overview-stat"><b id="surveyDashApproved">—</b><small>لافتات معتمدة</small></div>
+<div class="survey-overview-stat"><b id="surveyDashUrgent">—</b><small>أولوية عاجلة</small></div>
+</div>
+<div class="survey-overview-progress" role="img" aria-label="توزيع حالات الحصر"><span id="surveyDashDraftBar" style="width:0;background:#aab5a5"></span><span id="surveyDashReviewBar" style="width:0;background:#e0a106"></span><span id="surveyDashApprovedBar" style="width:0;background:#76bc21"></span><span id="surveyDashChangesBar" style="width:0;background:#d9534f"></span></div>
+<div class="survey-overview-legend"><span><i style="background:#aab5a5"></i>مسودة: <b id="surveyDashDraft">—</b></span><span><i style="background:#e0a106"></i>مراجعة: <b id="surveyDashSubmitted">—</b></span><span><i style="background:#76bc21"></i>معتمدة: <b id="surveyDashApprovedLegend">—</b></span><span><i style="background:#d9534f"></i>مطلوب تعديل: <b id="surveyDashChanges">—</b></span></div>
+<div id="surveyDashboardNote" class="muted" style="margin-top:9px;font-size:12px">يتم تحميل ملخص الحصر بعد تسجيل الدخول.</div>
+<div class="actions" style="margin-top:12px"><button type="button" class="secondary" data-shortcut="survey">فتح الحصر الميداني</button></div>
 </div>
 
 <div class="card">
@@ -488,9 +514,41 @@ async function printSurveyReport(){
   win.document.open();win.document.write(html);win.document.close();
  }catch(e){win.close();message('surveyMsg','تعذر تجهيز التقرير: '+e.message,true)}
 }
+async function loadSurveyDashboardSummary(){
+ const note=$('surveyDashboardNote');
+ note.textContent='جاري تحديث مؤشرات الحصر...';
+ const [zoneData,first]=await Promise.all([
+  call('/api/saas/survey-zones?hotelId='+encodeURIComponent(hotelId)),
+  call('/api/saas/survey-records?'+new URLSearchParams({hotelId,page:'1',pageSize:'100'}).toString())
+ ]);
+ const records=[...(first.records||[])];
+ const pages=Number(first.pagination?.totalPages||1);
+ for(let page=2;page<=pages;page++){
+  const next=await call('/api/saas/survey-records?'+new URLSearchParams({hotelId,page:String(page),pageSize:'100'}).toString());
+  records.push(...(next.records||[]));
+ }
+ const counts={draft:0,submitted:0,reviewed:0,approved:0,changes_requested:0,urgent:0};
+ records.forEach(record=>{
+  if(Object.prototype.hasOwnProperty.call(counts,record.status))counts[record.status]++;
+  if(record.priority==='urgent')counts.urgent++;
+ });
+ const total=records.length,review=counts.submitted+counts.reviewed;
+ const set=(id,value)=>{const el=$(id);if(el)el.textContent=new Intl.NumberFormat('ar-EG').format(value)};
+ set('surveyDashZones',(zoneData.zones||[]).length);set('surveyDashTotal',total);
+ set('surveyDashReview',review);set('surveyDashApproved',counts.approved);set('surveyDashUrgent',counts.urgent);
+ set('surveyDashDraft',counts.draft);set('surveyDashSubmitted',review);
+ set('surveyDashApprovedLegend',counts.approved);set('surveyDashChanges',counts.changes_requested);
+ const pct=value=>total?((value/total)*100).toFixed(2)+'%':'0%';
+ $('surveyDashDraftBar').style.width=pct(counts.draft);
+ $('surveyDashReviewBar').style.width=pct(review);
+ $('surveyDashApprovedBar').style.width=pct(counts.approved);
+ $('surveyDashChangesBar').style.width=pct(counts.changes_requested);
+ note.textContent=total?'آخر تحديث: '+new Date().toLocaleString('ar-EG')+' · '+records.length+' سجل':'لا توجد سجلات حصر حتى الآن. ابدأ بإضافة مناطق ولافتات من وحدة الحصر.';
+}
 async function loadSurvey(){
  const canSurvey=['hotel_admin','manager','engineer','technician'].includes(currentRole);
  $('surveyZoneForm').classList.toggle('hidden',!canSurvey);$('surveyRecordForm').classList.toggle('hidden',!canSurvey);
+ await loadSurveyDashboardSummary().catch(err=>{$('surveyDashboardNote').textContent='تعذر تحميل مؤشرات الحصر: '+err.message});
  await loadSurveyZones();
  const membersData=await call('/api/saas/members?hotelId='+encodeURIComponent(hotelId)+'&page=1&pageSize=100');
  const active=(membersData.members||[]).filter(m=>m.status==='active');
@@ -690,6 +748,7 @@ $('surveyZoneForm').onsubmit=async e=>{e.preventDefault();const f=Object.fromEnt
 $('surveyRecordForm').onsubmit=async e=>{e.preventDefault();const form=e.currentTarget,f=Object.fromEntries(new FormData(form).entries());for(const k of ['width','height','depth','visibilityDistance','latitude','longitude'])f[k]=f[k]===''?null:Number(f[k]);f.assignedTo=f.assignedTo||null;try{await call('/api/saas/survey-records','POST',{hotelId,...f});form.reset();await loadSurvey();message('surveyMsg','تم حفظ سجل اللافتة كمسودة.')}catch(x){message('surveyMsg',x.message,true)}};
 $('surveyGps').onclick=()=>{if(!navigator.geolocation){message('surveyMsg','تحديد الموقع غير مدعوم على هذا الجهاز.',true);return}navigator.geolocation.getCurrentPosition(pos=>{$('surveyRecordForm').elements.latitude.value=pos.coords.latitude;$('surveyRecordForm').elements.longitude.value=pos.coords.longitude;$('surveyGpsNote').textContent='تم تحديد الموقع الجغرافي بنجاح.'},()=>message('surveyMsg','لم نتمكن من تحديد الموقع. راجع صلاحية الموقع في المتصفح.',true),{enableHighAccuracy:true,timeout:10000})};
 $('printSurveyReport').onclick=()=>printSurveyReport();
+$('surveyDashboardRefresh').onclick=()=>loadSurveyDashboardSummary().catch(e=>{$('surveyDashboardNote').textContent='تعذر تحديث المؤشرات: '+e.message});
 $('reloadSurvey').onclick=()=>loadSurvey().catch(e=>message('surveyMsg',e.message,true));
 $('surveyZoneFilter').onchange=()=>loadSurveyRecords().catch(e=>message('surveyMsg',e.message,true));
 $('surveyStatusFilter').onchange=()=>loadSurveyRecords().catch(e=>message('surveyMsg',e.message,true));
