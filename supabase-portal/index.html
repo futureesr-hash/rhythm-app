@@ -1,0 +1,2504 @@
+<!DOCTYPE html>
+<html dir="rtl" lang="ar">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>ريزم — بوابة الفنادق</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700&display=swap" rel="stylesheet">
+<style>
+:root{
+  --green:#98CB54; --green-dark:#1F3D2B; --green-light:#EAF3DC;
+  --bg:#F6F8F5; --white:#fff; --text:#1A2B1F; --muted:#6B7A70;
+  --border:#E5EBE0; --radius:12px;
+  --shadow:0 1px 2px rgba(31,61,43,.04),0 2px 6px rgba(31,61,43,.03);
+  --shadow-hover:0 2px 6px rgba(31,61,43,.06),0 4px 12px rgba(31,61,43,.05);
+  --shadow-modal:0 12px 40px rgba(31,61,43,.18);
+}
+*{box-sizing:border-box;margin:0;padding:0}
+html,body{height:100%}
+body{font-family:'Cairo',sans-serif;background:var(--bg);color:var(--text);
+  font-size:14px;line-height:1.6;overflow-x:hidden}
+
+/* ============ Header ============ */
+.header{position:fixed;top:0;right:0;left:0;height:64px;background:var(--green-dark);
+  color:#fff;z-index:100;display:flex;align-items:center;justify-content:space-between;padding:0 24px}
+.header-right{display:flex;align-items:center;gap:12px}
+.brand{display:flex;align-items:center;gap:12px;font-weight:700;font-size:18px}
+.brand-mark{width:32px;height:32px;border-radius:8px;background:var(--green);
+  color:var(--green-dark);display:flex;align-items:center;justify-content:center;
+  font-weight:700;font-size:14px}
+.menu-btn{display:none;width:36px;height:36px;border-radius:8px;border:none;
+  background:rgba(255,255,255,.08);color:#fff;cursor:pointer;
+  align-items:center;justify-content:center;transition:background 150ms}
+.menu-btn:hover{background:rgba(255,255,255,.15)}
+.header-left{display:flex;align-items:center;gap:12px}
+.icon-btn{width:36px;height:36px;border-radius:8px;border:none;background:rgba(255,255,255,.08);
+  color:#fff;cursor:pointer;display:flex;align-items:center;justify-content:center;
+  transition:background 150ms;position:relative}
+.icon-btn:hover{background:rgba(255,255,255,.15)}
+.icon-btn .dot-badge{position:absolute;top:6px;right:6px;width:8px;height:8px;
+  border-radius:50%;background:var(--green);border:2px solid var(--green-dark)}
+.role-select{padding:6px 28px 6px 10px;border-radius:8px;border:none;
+  background:rgba(255,255,255,.1) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='10' height='10' viewBox='0 0 24 24' fill='none' stroke='%23ffffff' stroke-width='2'%3E%3Cpolyline points='6 9 12 15 18 9'/%3E%3C/svg%3E") no-repeat left 8px center;
+  color:#fff;font-family:inherit;font-size:12px;cursor:pointer;appearance:none}
+.role-select:focus{outline:none;box-shadow:0 0 0 2px rgba(152,203,84,.5)}
+.role-select option{color:var(--text);background:#fff}
+.user-chip{display:flex;align-items:center;gap:8px;padding:6px 12px;border-radius:999px;
+  background:rgba(255,255,255,.08);font-size:12px}
+.avatar{width:24px;height:24px;border-radius:50%;background:var(--green);
+  color:var(--green-dark);font-weight:700;font-size:11px;
+  display:flex;align-items:center;justify-content:center}
+
+/* ============ Notifications ============ */
+.notif-wrap{position:relative}
+.notif-dropdown{position:absolute;top:calc(100% + 8px);left:0;width:360px;
+  max-width:calc(100vw - 32px);background:var(--white);
+  border-radius:12px;box-shadow:var(--shadow-modal);
+  opacity:0;pointer-events:none;transform:translateY(-8px);
+  transition:opacity 150ms,transform 150ms;z-index:150;overflow:hidden}
+.notif-dropdown.open{opacity:1;pointer-events:auto;transform:translateY(0)}
+.notif-head{padding:14px 16px;border-bottom:1px solid var(--border);
+  display:flex;justify-content:space-between;align-items:center}
+.notif-head-title{font-size:14px;font-weight:700;color:var(--text)}
+.notif-mark-all{font-size:12px;color:var(--green-dark);background:none;
+  border:none;cursor:pointer;font-family:inherit;font-weight:600}
+.notif-mark-all:hover{color:var(--green)}
+.notif-list{max-height:380px;overflow-y:auto}
+.notif-item{padding:12px 16px;display:flex;gap:12px;cursor:pointer;
+  transition:background 150ms;border-bottom:1px solid var(--border);align-items:flex-start}
+.notif-item:last-child{border-bottom:none}
+.notif-item:hover{background:var(--green-light)}
+.notif-item.unread{background:#FAFCF8}
+.notif-item.unread:hover{background:var(--green-light)}
+.notif-icon{width:32px;height:32px;border-radius:8px;flex-shrink:0;
+  display:flex;align-items:center;justify-content:center}
+.notif-icon svg{width:16px;height:16px}
+.notif-body{flex:1;min-width:0}
+.notif-title{font-size:13px;font-weight:600;color:var(--text);
+  margin-bottom:2px;line-height:1.4}
+.notif-time{font-size:11px;color:var(--muted)}
+.notif-dot{width:8px;height:8px;border-radius:50%;background:var(--green);
+  align-self:center;flex-shrink:0}
+.notif-empty{padding:32px 16px;text-align:center;color:var(--muted);font-size:13px}
+.notif-foot{padding:10px 16px;text-align:center;
+  border-top:1px solid var(--border);background:#FAFCF8}
+.notif-foot a{font-size:12px;color:var(--green-dark);text-decoration:none;font-weight:600}
+@media (max-width:640px){
+  .notif-dropdown{position:fixed;top:64px;right:8px;left:8px;width:auto}
+}
+
+/* ============ Sidebar ============ */
+.sidebar{position:fixed;top:64px;right:0;bottom:0;width:240px;background:var(--green-dark);
+  color:#fff;padding:16px 12px;overflow-y:auto;z-index:90;transition:transform 220ms ease}
+.sidebar::-webkit-scrollbar{width:4px}
+.sidebar::-webkit-scrollbar-thumb{background:rgba(255,255,255,.15);border-radius:4px}
+.nav-item{display:flex;align-items:center;gap:12px;padding:10px 12px;border-radius:8px;
+  color:rgba(255,255,255,.85);font-size:14px;font-weight:600;margin-bottom:2px;
+  cursor:pointer;border:none;background:transparent;width:100%;text-align:right;
+  font-family:inherit;transition:background 150ms,color 150ms}
+.nav-item:hover{background:rgba(255,255,255,.06);color:#fff}
+.nav-item.active{background:rgba(152,203,84,.18);color:var(--green);
+  border-right:3px solid var(--green);padding-right:9px}
+.nav-icon{width:18px;height:18px;flex-shrink:0}
+.nav-item.hidden{display:none}
+.overlay{position:fixed;inset:0;background:rgba(0,0,0,.5);z-index:85;
+  opacity:0;pointer-events:none;transition:opacity 220ms}
+.overlay.open{opacity:1;pointer-events:auto}
+
+/* ============ Main ============ */
+.main{margin-right:240px;margin-top:64px;padding:24px;min-height:calc(100vh - 64px)}
+.page{display:none}
+.page.active{display:block;animation:fade 120ms ease}
+@keyframes fade{from{opacity:0}to{opacity:1}}
+
+.page-header{display:flex;align-items:flex-start;justify-content:space-between;gap:16px;
+  margin-bottom:24px;flex-wrap:wrap}
+.page-header-text{flex:1;min-width:200px}
+.page-title{font-size:28px;font-weight:700;margin-bottom:4px;line-height:1.3}
+.page-desc{font-size:14px;color:var(--muted)}
+
+.search-wrap{position:relative;flex-shrink:0}
+.search-input{padding:9px 36px 9px 14px;border:1px solid var(--border);border-radius:8px;
+  background:var(--white);font-family:inherit;font-size:14px;color:var(--text);
+  min-width:240px;transition:border-color 150ms,box-shadow 150ms}
+.search-input:focus{outline:none;border-color:var(--green);
+  box-shadow:0 0 0 3px rgba(152,203,84,.18)}
+.search-ico{position:absolute;right:12px;top:50%;transform:translateY(-50%);
+  color:var(--muted);pointer-events:none;width:16px;height:16px}
+
+.filters{display:flex;gap:12px;margin-bottom:24px;flex-wrap:wrap;align-items:center}
+.select{padding:8px 32px 8px 12px;border:1px solid var(--border);border-radius:8px;
+  background:var(--white) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='12' viewBox='0 0 24 24' fill='none' stroke='%236B7A70' stroke-width='2'%3E%3Cpolyline points='6 9 12 15 18 9'/%3E%3C/svg%3E") no-repeat left 12px center;
+  font-family:inherit;font-size:12px;color:var(--text);cursor:pointer;
+  appearance:none;-webkit-appearance:none;min-width:140px}
+.select:focus{outline:none;border-color:var(--green);
+  box-shadow:0 0 0 3px rgba(152,203,84,.18)}
+.filter-count{font-size:12px;color:var(--muted);margin-right:auto}
+.filter-count strong{color:var(--text);font-weight:700}
+
+.kpi-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:16px;margin-bottom:24px}
+.kpi{background:var(--white);border-radius:var(--radius);padding:20px;
+  box-shadow:var(--shadow);transition:transform 150ms,box-shadow 150ms;
+  cursor:pointer;border:none;text-align:right;font-family:inherit;width:100%}
+.kpi:hover{transform:translateY(-1px);box-shadow:var(--shadow-hover)}
+.kpi-ico{width:32px;height:32px;border-radius:8px;display:flex;align-items:center;
+  justify-content:center;margin-bottom:12px}
+.kpi-ico svg{width:18px;height:18px}
+.kpi-val{font-size:28px;font-weight:700;line-height:1.2}
+.kpi-lbl{font-size:12px;color:var(--muted);margin-top:4px}
+
+.blocks{display:grid;grid-template-columns:repeat(2,1fr);gap:16px}
+.block{background:var(--white);border-radius:var(--radius);padding:20px;
+  box-shadow:var(--shadow);position:relative;overflow:hidden;
+  transition:transform 150ms,box-shadow 150ms}
+.block:hover{transform:translateY(-1px);box-shadow:var(--shadow-hover)}
+.block.locked{opacity:.72}
+.block.locked::after{content:'';position:absolute;inset:0;
+  background:rgba(246,248,245,.35);pointer-events:none}
+.block-head{display:flex;align-items:center;justify-content:space-between;
+  margin-bottom:8px;position:relative;z-index:2}
+.block-title{font-size:18px;font-weight:700}
+.lock-pill{display:inline-flex;align-items:center;gap:6px;padding:4px 10px;
+  background:var(--green-light);color:var(--green-dark);border-radius:999px;
+  font-size:12px;font-weight:600}
+.lock-pill svg{width:12px;height:12px}
+.block-body{font-size:14px;color:var(--muted);position:relative;z-index:2}
+
+.table-card{background:var(--white);border-radius:var(--radius);box-shadow:var(--shadow);
+  overflow:hidden;transition:opacity 150ms}
+.table-card.fading{opacity:.4}
+table{width:100%;border-collapse:collapse}
+thead{background:#F0F4EC}
+th{text-align:right;padding:12px 16px;font-size:12px;font-weight:700;
+  color:var(--muted);border-bottom:1px solid var(--border)}
+td{padding:12px 16px;font-size:14px;border-bottom:1px solid var(--border);vertical-align:middle}
+tbody tr:nth-child(even){background:#FAFCF8}
+tbody tr:hover{background:var(--green-light)}
+tbody tr:last-child td{border-bottom:none}
+tbody tr.clickable{cursor:pointer}
+.thumb{width:40px;height:40px;border-radius:8px;background:var(--green-light);
+  color:var(--green-dark);display:flex;align-items:center;justify-content:center;
+  font-size:11px;font-weight:700;flex-shrink:0}
+.badge{display:inline-flex;align-items:center;gap:4px;padding:4px 10px;
+  border-radius:999px;font-size:12px;font-weight:600}
+.b-green{background:#E3F5D8;color:#2D7A3F}
+.b-yellow{background:#FDF0D5;color:#A3701A}
+.b-red{background:#FDE0DC;color:#C0331F}
+.b-gray{background:#E8E8ED;color:#555A6B}
+.b-blue{background:#DCEAF7;color:#1F4E79}
+.dot{width:6px;height:6px;border-radius:50%;background:currentColor}
+.mini-btn{padding:4px 10px;border-radius:6px;border:1px solid var(--border);
+  background:var(--white);color:var(--text);font-family:inherit;font-size:12px;
+  font-weight:600;cursor:pointer;transition:background 150ms,border-color 150ms}
+.mini-btn:hover{background:var(--green-light);border-color:var(--green)}
+
+.fab{position:fixed;bottom:24px;left:24px;background:var(--green);color:var(--green-dark);
+  border:none;border-radius:999px;padding:14px 24px;font-family:inherit;font-size:14px;
+  font-weight:700;cursor:pointer;box-shadow:0 4px 12px rgba(152,203,84,.35);
+  display:flex;align-items:center;gap:8px;z-index:80;
+  transition:transform 150ms,box-shadow 150ms}
+.fab:hover{transform:translateY(-1px);box-shadow:0 6px 16px rgba(152,203,84,.45)}
+.fab svg{width:16px;height:16px}
+
+.toast{position:fixed;bottom:24px;right:50%;transform:translate(50%,100px);
+  background:var(--green-dark);color:#fff;padding:12px 20px;border-radius:8px;
+  font-size:14px;box-shadow:0 4px 12px rgba(0,0,0,.25);opacity:0;
+  transition:transform 220ms,opacity 220ms;z-index:300;pointer-events:none}
+.toast.show{transform:translate(50%,0);opacity:1}
+
+/* ============ Modal ============ */
+.modal-overlay{position:fixed;inset:0;background:rgba(15,30,20,.55);z-index:200;
+  opacity:0;pointer-events:none;transition:opacity 200ms;
+  display:flex;align-items:center;justify-content:center;padding:24px}
+.modal-overlay.open{opacity:1;pointer-events:auto}
+.modal{background:var(--white);border-radius:16px;box-shadow:var(--shadow-modal);
+  width:100%;max-width:560px;max-height:90vh;overflow-y:auto;
+  transform:scale(.95);transition:transform 200ms}
+.modal-overlay.open .modal{transform:scale(1)}
+.modal-head{display:flex;align-items:center;justify-content:space-between;
+  padding:20px 24px;border-bottom:1px solid var(--border)}
+.modal-title{font-size:18px;font-weight:700}
+.modal-close{width:32px;height:32px;border-radius:8px;border:none;background:transparent;
+  cursor:pointer;color:var(--muted);display:flex;align-items:center;justify-content:center;
+  transition:background 150ms,color 150ms}
+.modal-close:hover{background:var(--green-light);color:var(--text)}
+.modal-body{padding:24px}
+.modal-foot{display:flex;gap:8px;justify-content:flex-end;padding:16px 24px;
+  border-top:1px solid var(--border);background:#FAFCF8}
+
+.field{margin-bottom:16px}
+.field label{display:block;font-size:12px;font-weight:600;color:var(--muted);
+  margin-bottom:6px}
+.field input,.field textarea,.field select{width:100%;padding:10px 12px;
+  border:1px solid var(--border);border-radius:8px;font-family:inherit;
+  font-size:14px;color:var(--text);background:var(--white);
+  transition:border-color 150ms,box-shadow 150ms}
+.field input:focus,.field textarea:focus,.field select:focus{
+  outline:none;border-color:var(--green);box-shadow:0 0 0 3px rgba(152,203,84,.18)}
+.field textarea{resize:vertical;min-height:80px}
+.field.error input,.field.error select,.field.error textarea{border-color:#DC2626}
+.field .err-msg{font-size:12px;color:#DC2626;margin-top:4px;display:none}
+.field.error .err-msg{display:block}
+.radio-group{display:grid;grid-template-columns:repeat(2,1fr);gap:8px}
+.radio-card{padding:12px;border:1px solid var(--border);border-radius:8px;
+  cursor:pointer;transition:border-color 150ms,background 150ms;
+  display:flex;align-items:center;gap:8px;font-size:14px}
+.radio-card:hover{border-color:var(--green)}
+.radio-card input{width:auto;margin:0}
+.radio-card.selected{border-color:var(--green);background:var(--green-light)}
+
+.wizard-steps{display:flex;gap:8px;margin-bottom:24px}
+.wizard-step{flex:1;display:flex;align-items:center;gap:8px;
+  font-size:12px;color:var(--muted);font-weight:600}
+.wizard-step-num{width:28px;height:28px;border-radius:50%;background:#EEF2EB;
+  color:var(--muted);display:flex;align-items:center;justify-content:center;
+  font-weight:700;font-size:12px;transition:all 200ms;flex-shrink:0}
+.wizard-step.active .wizard-step-num{background:var(--green);color:var(--green-dark)}
+.wizard-step.active{color:var(--text)}
+.wizard-step.done .wizard-step-num{background:var(--green-dark);color:#fff}
+.wizard-step-line{flex:1;height:2px;background:#EEF2EB;margin:0 4px}
+.wizard-step.done + .wizard-step-line{background:var(--green)}
+.wizard-pane{display:none}
+.wizard-pane.active{display:block;animation:fade 120ms ease}
+
+/* ============ Drawer ============ */
+.drawer-overlay{position:fixed;inset:0;background:rgba(15,30,20,.55);z-index:200;
+  opacity:0;pointer-events:none;transition:opacity 200ms}
+.drawer-overlay.open{opacity:1;pointer-events:auto}
+.drawer{position:fixed;top:0;right:0;bottom:0;width:480px;max-width:100vw;
+  background:var(--white);box-shadow:var(--shadow-modal);z-index:201;
+  transform:translateX(100%);transition:transform 220ms ease;
+  display:flex;flex-direction:column}
+.drawer.open{transform:translateX(0)}
+.drawer-head{padding:20px 24px;border-bottom:1px solid var(--border);
+  display:flex;align-items:flex-start;justify-content:space-between;gap:12px}
+.drawer-title{font-size:18px;font-weight:700;margin-bottom:4px}
+.drawer-sub{font-size:12px;color:var(--muted)}
+.drawer-body{flex:1;overflow-y:auto;padding:24px}
+.drawer-foot{padding:16px 24px;border-top:1px solid var(--border);
+  background:#FAFCF8;display:flex;gap:8px;flex-wrap:wrap}
+.drawer-section{margin-bottom:24px}
+.drawer-section-title{font-size:12px;font-weight:700;color:var(--muted);
+  text-transform:uppercase;margin-bottom:12px;letter-spacing:.5px}
+.info-row{display:flex;justify-content:space-between;gap:12px;
+  padding:8px 0;font-size:14px;border-bottom:1px solid var(--border)}
+.info-row:last-child{border-bottom:none}
+.info-row .k{color:var(--muted);font-size:12px}
+.info-row .v{font-weight:600;text-align:left}
+.timeline{position:relative;padding-right:20px}
+.timeline::before{content:'';position:absolute;right:5px;top:8px;bottom:8px;
+  width:2px;background:var(--border)}
+.timeline-item{position:relative;padding-bottom:16px}
+.timeline-item:last-child{padding-bottom:0}
+.timeline-item::before{content:'';position:absolute;right:-20px;top:6px;
+  width:12px;height:12px;border-radius:50%;background:var(--green);
+  border:2px solid var(--white);box-shadow:0 0 0 2px var(--border)}
+.timeline-item.gray::before{background:#CBD5E1}
+.timeline-text{font-size:14px;font-weight:600;margin-bottom:2px}
+.timeline-time{font-size:12px;color:var(--muted)}
+.big-photo{width:100%;height:160px;border-radius:12px;background:
+  linear-gradient(135deg,#E3F5D8 0%,#C5E39E 100%);
+  display:flex;align-items:center;justify-content:center;
+  color:var(--green-dark);font-size:24px;font-weight:700;margin-bottom:16px}
+
+/* ============ Skeleton ============ */
+.skel-row{display:flex;gap:16px;padding:16px;align-items:center}
+.skel{background:linear-gradient(90deg,#EEF2EB 0%,#F7FAF5 50%,#EEF2EB 100%);
+  background-size:200% 100%;animation:shimmer 1.2s infinite;border-radius:6px}
+@keyframes shimmer{0%{background-position:200% 0}100%{background-position:-200% 0}}
+.skel-thumb{width:40px;height:40px;border-radius:8px}
+.skel-line{height:12px;flex:1}
+
+.empty{text-align:center;padding:48px 24px;background:var(--white);
+  border-radius:var(--radius);box-shadow:var(--shadow)}
+.empty-ico{width:64px;height:64px;border-radius:16px;background:var(--green-light);
+  color:var(--green-dark);display:flex;align-items:center;justify-content:center;
+  margin:0 auto 16px}
+.empty-title{font-size:18px;font-weight:700;margin-bottom:8px}
+.empty-desc{font-size:14px;color:var(--muted);margin-bottom:16px}
+
+.info-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:16px}
+.info-card{background:var(--white);border-radius:var(--radius);padding:20px;
+  box-shadow:var(--shadow);transition:transform 150ms,box-shadow 150ms}
+.info-card:hover{transform:translateY(-1px);box-shadow:var(--shadow-hover)}
+.info-title{font-size:18px;font-weight:700;margin-bottom:8px}
+.info-desc{font-size:14px;color:var(--muted);margin-bottom:16px}
+.btn-primary{background:var(--green);color:var(--green-dark);border:none;
+  border-radius:8px;padding:10px 18px;font-family:inherit;font-size:14px;
+  font-weight:700;cursor:pointer;transition:transform 150ms,box-shadow 150ms}
+.btn-primary:hover{transform:translateY(-1px);box-shadow:0 4px 10px rgba(152,203,84,.3)}
+.btn-outline{background:var(--white);color:var(--text);border:1px solid var(--border);
+  border-radius:8px;padding:10px 18px;font-family:inherit;font-size:14px;
+  font-weight:600;cursor:pointer;transition:background 150ms,border-color 150ms}
+.btn-outline:hover{background:var(--green-light);border-color:var(--green)}
+.btn-danger{background:#FEE2E2;color:#B91C1C;border:none;border-radius:8px;
+  padding:10px 18px;font-family:inherit;font-size:14px;font-weight:600;
+  cursor:pointer;transition:background 150ms}
+.btn-danger:hover{background:#FECACA}
+
+/* ============ Report Chart ============ */
+.chart-card{background:var(--white);border-radius:var(--radius);padding:20px;
+  box-shadow:var(--shadow);margin-bottom:24px}
+.chart-head{display:flex;justify-content:space-between;align-items:center;
+  margin-bottom:20px;flex-wrap:wrap;gap:12px}
+.chart-title{font-size:18px;font-weight:700}
+.chart-legend{display:flex;gap:16px;font-size:12px;color:var(--muted)}
+.chart-legend-item{display:flex;align-items:center;gap:6px}
+.chart-legend-dot{width:10px;height:10px;border-radius:3px}
+.chart-body{display:flex;align-items:flex-end;gap:20px;height:180px;
+  padding:0 8px;border-bottom:1px solid var(--border);position:relative}
+.chart-group{flex:1;display:flex;flex-direction:column;align-items:center;
+  gap:8px;height:100%;justify-content:flex-end}
+.chart-bars{display:flex;gap:4px;align-items:flex-end;height:100%}
+.chart-bar{width:24px;border-radius:6px 6px 0 0;position:relative;
+  transition:height 400ms ease;cursor:pointer;
+  display:flex;align-items:flex-start;justify-content:center}
+.chart-bar:hover{opacity:.85}
+.chart-bar-val{position:absolute;top:-18px;font-size:11px;font-weight:700;
+  color:var(--text);white-space:nowrap}
+.chart-label{font-size:12px;color:var(--muted);margin-top:8px;font-weight:600}
+.chart-bar.primary{background:var(--green)}
+.chart-bar.secondary{background:#C5E39E}
+@media (max-width:640px){
+  .chart-body{gap:12px;height:140px}
+  .chart-bar{width:16px}
+  .chart-bar-val{font-size:10px;top:-16px}
+}
+
+/* ============ Plan ============ */
+.plan-card{background:var(--white);border-radius:var(--radius);padding:24px;
+  box-shadow:var(--shadow);border:2px solid var(--border);
+  transition:border-color 150ms,transform 150ms}
+.plan-card.current{border-color:var(--green)}
+.plan-name{font-size:18px;font-weight:700;margin-bottom:4px}
+.plan-price{font-size:28px;font-weight:700;color:var(--green-dark);margin-bottom:4px}
+.plan-price span{font-size:14px;color:var(--muted);font-weight:400}
+.plan-features{list-style:none;margin:16px 0;padding:0}
+.plan-features li{padding:6px 0;font-size:14px;color:var(--muted);
+  display:flex;align-items:center;gap:8px}
+.plan-features li::before{content:'✓';color:var(--green);font-weight:700}
+
+.member{display:flex;align-items:center;gap:12px}
+.member-avatar{width:36px;height:36px;border-radius:50%;background:var(--green-light);
+  color:var(--green-dark);display:flex;align-items:center;justify-content:center;
+  font-weight:700;font-size:12px;flex-shrink:0}
+
+/* ============ Mobile ============ */
+@media (max-width:1024px){
+  .sidebar{transform:translateX(100%)}
+  .sidebar.open{transform:translateX(0)}
+  .main{margin-right:0}
+  .menu-btn{display:flex}
+  .kpi-grid{grid-template-columns:repeat(2,1fr)}
+  .blocks{grid-template-columns:1fr}
+  .info-grid{grid-template-columns:1fr}
+  .search-input{min-width:180px}
+}
+@media (max-width:640px){
+  .main{padding:16px}
+  .page-title{font-size:24px}
+  .filters{flex-direction:column;align-items:stretch}
+  .select{width:100%}
+  .search-wrap{width:100%}
+  .search-input{width:100%;min-width:0}
+  .kpi{padding:16px}
+  .kpi-val{font-size:24px}
+  .table-card{background:transparent;box-shadow:none;overflow:visible}
+  table,thead,tbody,tr,td{display:block;width:100%}
+  thead{display:none}
+  tbody tr{background:var(--white);border-radius:var(--radius);
+    box-shadow:var(--shadow);margin-bottom:12px;padding:12px 16px}
+  tbody tr:nth-child(even){background:var(--white)}
+  td{padding:6px 0;border:none;display:flex;justify-content:space-between;
+    align-items:center;gap:12px}
+  td::before{content:attr(data-label);font-size:12px;color:var(--muted);font-weight:600}
+  .fab{left:16px;right:16px;bottom:16px;justify-content:center}
+  .header{padding:0 16px}
+  .user-chip span{display:none}
+  .drawer{width:100vw}
+  .modal{max-width:100%}
+  .radio-group{grid-template-columns:1fr}
+  .wizard-step-label{display:none}
+}
+@media (prefers-reduced-motion:reduce){
+  *,*::before,*::after{animation-duration:.01ms!important;transition-duration:.01ms!important}
+}
+</style>
+
+<style id="rh-auth-css">
+#rhLogin{position:fixed;inset:0;z-index:9999;display:flex;align-items:center;justify-content:center;padding:20px;
+  background:linear-gradient(135deg,#14201A,#24402F);font-family:'Cairo',system-ui,sans-serif}
+#rhLogin.hidden{display:none}
+.rh-card{width:100%;max-width:400px;background:#fff;border-radius:18px;padding:26px 24px;box-shadow:0 24px 60px #0006}
+.rh-brand{display:flex;align-items:center;gap:10px;margin-bottom:18px}
+.rh-mark{width:40px;height:40px;border-radius:12px;background:linear-gradient(135deg,#98CB54,#6FA62F);color:#fff;
+  display:flex;align-items:center;justify-content:center;font-weight:800;font-size:20px}
+.rh-brand b{font-size:16px;color:#14201A}
+.rh-brand small{display:block;font-size:11.5px;color:#6B7A70;font-weight:500}
+.rh-card h1{font-size:19px;margin:0 0 4px;color:#14201A}
+.rh-card p.sub{font-size:12.5px;color:#6B7A70;margin:0 0 18px}
+.rh-field{margin-bottom:12px}
+.rh-field label{display:block;font-size:12.5px;font-weight:700;color:#354b3c;margin-bottom:6px}
+.rh-field input{width:100%;height:44px;border:1px solid #E5EBE0;border-radius:10px;padding:0 12px;font-family:inherit;font-size:14px;background:#fff;color:#14201A}
+.rh-field input:focus{outline:none;border-color:#98CB54;box-shadow:0 0 0 3px #98CB5433}
+.rh-btn{width:100%;height:46px;border:0;border-radius:11px;background:#98CB54;color:#14201A;font-family:inherit;font-size:15px;font-weight:700;cursor:pointer;margin-top:6px}
+.rh-btn:disabled{opacity:.6;cursor:default}
+.rh-err{margin-top:12px;font-size:12.5px;color:#B91C1C;background:#FEE2E2;border-radius:9px;padding:9px 11px;display:none}
+.rh-err.show{display:block}
+.rh-note{margin-top:14px;font-size:11.5px;color:#6B7A70;text-align:center;line-height:1.7}
+.rh-demo{margin-top:10px;width:100%;background:transparent;border:1px solid #E5EBE0;color:#354b3c;height:40px;border-radius:10px;font-family:inherit;font-size:13px;cursor:pointer}
+#rhLogout{height:34px;padding:0 12px;border-radius:9px;border:1px solid #ffffff33;background:#ffffff14;color:#EAF3DC;font-family:inherit;font-size:12.5px;cursor:pointer;margin-inline-start:8px}
+.rh-chip{position:fixed;top:70px;left:14px;z-index:60;background:#EAF3DC;color:#2f6b23;border-radius:999px;padding:4px 10px;font-size:11.5px;font-weight:700;font-family:'Cairo',sans-serif}
+@media(max-width:640px){#rhLogin{padding:14px}.rh-card{padding:22px 18px}.rh-chip{top:62px;left:8px}}
+</style>
+</head>
+<body>
+<div id="rhLogin">
+  <div class="rh-card">
+    <div class="rh-brand">
+      <span class="rh-mark">ر</span>
+      <span><b>ريزم</b><small>بوابة الفنادق</small></span>
+    </div>
+    <h1>تسجيل الدخول</h1>
+    <p class="sub">ادخل ببيانات حسابك في بوابة ريزم</p>
+    <form id="rhForm" autocomplete="on">
+      <div class="rh-field"><label for="rhEmail">البريد الإلكتروني</label>
+        <input id="rhEmail" name="email" type="email" inputmode="email" autocomplete="username" required placeholder="name@hotel.com"></div>
+      <div class="rh-field"><label for="rhPass">كلمة المرور</label>
+        <input id="rhPass" name="password" type="password" autocomplete="current-password" required placeholder="••••••••"></div>
+      <button class="rh-btn" id="rhSubmit" type="submit">دخول</button>
+      <div class="rh-err" id="rhErr"></div>
+    </form>
+    <button class="rh-demo" id="rhDemo" type="button">دخول في وضع العرض بدون حساب</button>
+    <div class="rh-note">لو نسيت كلمة المرور، كلّم مدير الفندق أو مشغّل المنصة.</div>
+  </div>
+</div>
+
+
+<!-- ============ HEADER ============ -->
+<header class="header">
+  <div class="header-right">
+    <button class="menu-btn" id="menuBtn" aria-label="فتح القائمة">
+      <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round">
+        <line x1="3" y1="6" x2="21" y2="6"/><line x1="3" y1="12" x2="21" y2="12"/><line x1="3" y1="18" x2="21" y2="18"/>
+      </svg>
+    </button>
+    <div class="brand">
+      <div class="brand-mark">ر</div>
+      <span>ريزم — بوابة الفنادق</span>
+    </div>
+  </div>
+  <div class="header-left">
+    <select class="role-select" id="roleSelect" aria-label="تبديل الدور">
+      <option value="owner">مشغّل المنصة</option>
+      <option value="manager" selected>مدير الفندق</option>
+      <option value="engineer">مهندس الحصر</option>
+      <option value="technician">فني التركيب</option>
+    </select>
+    <div class="notif-wrap">
+      <button class="icon-btn" id="notifBtn" aria-label="إشعارات">
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+          <path d="M6 8a6 6 0 0 1 12 0c0 7 3 9 3 9H3s3-2 3-9"/>
+          <path d="M10.3 21a1.94 1.94 0 0 0 3.4 0"/>
+        </svg>
+        <span class="dot-badge" id="notifBadge"></span>
+      </button>
+      <div class="notif-dropdown" id="notifDropdown">
+        <div class="notif-head">
+          <div class="notif-head-title">الإشعارات</div>
+          <button class="notif-mark-all" onclick="markAllRead()">تحديد الكل كمقروء</button>
+        </div>
+        <div class="notif-list" id="notifList"></div>
+        <div class="notif-foot">
+          <a href="#" onclick="event.preventDefault();showPage('tasks');closeNotif()">عرض كل المهام</a>
+        </div>
+      </div>
+    </div>
+    <div class="user-chip">
+      <div class="avatar" id="userAvatar">أ</div>
+      <span id="userName">أحمد الغامدي — مدير الفندق</span>
+    </div>
+  </div>
+</header>
+
+<!-- ============ SIDEBAR ============ -->
+<aside class="sidebar" id="sidebar">
+  <button class="nav-item active" data-page="home" data-roles="owner,manager,engineer,technician">
+    <svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 9.5 12 3l9 6.5V20a1 1 0 0 1-1 1h-5v-7h-6v7H4a1 1 0 0 1-1-1V9.5Z"/></svg>
+    الرئيسية
+  </button>
+  <button class="nav-item" data-page="survey" data-roles="owner,manager,engineer">
+    <svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="8" y="2" width="8" height="4" rx="1"/><path d="M16 4h2a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2h2"/></svg>
+    الحصر
+  </button>
+  <button class="nav-item" data-page="assets" data-roles="owner,manager,engineer,technician">
+    <svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 8V6a2 2 0 0 0-2-2H5a2 2 0 0 0-2 2v2"/><rect x="3" y="8" width="18" height="13" rx="2"/></svg>
+    الأصول
+  </button>
+  <button class="nav-item" data-page="tasks" data-roles="owner,manager,engineer,technician">
+    <svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m9 12 2 2 4-4"/><rect x="3" y="3" width="18" height="18" rx="2"/></svg>
+    المهام
+  </button>
+  <button class="nav-item" data-page="maintenance" data-roles="owner,manager,technician">
+    <svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M14.7 6.3a4 4 0 0 0-5.4 5.4L3 18l3 3 6.3-6.3a4 4 0 0 0 5.4-5.4l-2.3 2.3-2.1-2.1 2.4-2.2Z"/></svg>
+    الصيانة
+  </button>
+  <button class="nav-item" data-page="purchase" data-roles="owner,manager">
+    <svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="9" cy="21" r="1"/><circle cx="20" cy="21" r="1"/><path d="M1 1h4l2.7 13.4a2 2 0 0 0 2 1.6h9.7a2 2 0 0 0 2-1.6L23 6H6"/></svg>
+    طلبات الشراء
+  </button>
+  <button class="nav-item" data-page="reports" data-roles="owner,manager">
+    <svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 3v18h18"/><rect x="7" y="12" width="3" height="6"/><rect x="12" y="8" width="3" height="10"/><rect x="17" y="4" width="3" height="14"/></svg>
+    التقارير
+  </button>
+  <button class="nav-item" data-page="team" data-roles="owner,manager">
+    <svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M22 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/></svg>
+    فريق الفندق
+  </button>
+  <button class="nav-item" data-page="subscription" data-roles="owner,manager">
+    <svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="2" y="5" width="20" height="14" rx="2"/><path d="M2 10h20"/></svg>
+    الاشتراك
+  </button>
+  <button class="nav-item" data-page="settings" data-roles="owner,manager">
+    <svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-4 0v-.09a1.65 1.65 0 0 0-1-1.51 1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1 0-4h.09a1.65 1.65 0 0 0 1.51-1 1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 0 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33h.01a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 4 0v.09a1.65 1.65 0 0 0 1 1.51h.01a1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 0 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82v.01a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg>
+    الإعدادات
+  </button>
+</aside>
+<div class="overlay" id="overlay"></div>
+
+<!-- ============ MAIN ============ -->
+<main class="main">
+
+  <!-- ===== HOME ===== -->
+  <section class="page active" id="page-home">
+    <div class="page-header">
+      <div class="page-header-text">
+        <h1 class="page-title">الرئيسية</h1>
+        <p class="page-desc">نظرة عامة على حالة لافتات الفندق ومؤشرات الأداء اليومية.</p>
+      </div>
+    </div>
+
+    <div class="kpi-grid">
+      <button class="kpi" onclick="filterFromKpi('all')">
+        <div class="kpi-ico" style="background:#E3F5D8;color:#2D7A3F">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 8V6a2 2 0 0 0-2-2H5a2 2 0 0 0-2 2v2"/><rect x="3" y="8" width="18" height="13" rx="2"/></svg>
+        </div>
+        <div class="kpi-val" data-count="248">0</div>
+        <div class="kpi-lbl">إجمالي اللافتات</div>
+      </button>
+      <button class="kpi" onclick="filterFromKpi('missing')">
+        <div class="kpi-ico" style="background:#FDF0D5;color:#A3701A">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><line x1="12" y1="8" x2="12" y2="12"/><line x1="12" y1="16" x2="12.01" y2="16"/></svg>
+        </div>
+        <div class="kpi-val" data-count="12">0</div>
+        <div class="kpi-lbl">ناقصة</div>
+      </button>
+      <button class="kpi" onclick="filterFromKpi('damaged')">
+        <div class="kpi-ico" style="background:#FDE0DC;color:#C0331F">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M10.3 3.7 1.8 18a2 2 0 0 0 1.7 3h17a2 2 0 0 0 1.7-3L13.7 3.7a2 2 0 0 0-3.4 0Z"/><line x1="12" y1="9" x2="12" y2="13"/><line x1="12" y1="17" x2="12.01" y2="17"/></svg>
+        </div>
+        <div class="kpi-val" data-count="8">0</div>
+        <div class="kpi-lbl">تالفة</div>
+      </button>
+      <button class="kpi" onclick="filterFromKpi('replace')">
+        <div class="kpi-ico" style="background:#E8E8ED;color:#555A6B">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12a9 9 0 1 1-9-9c2.5 0 4.8 1 6.4 2.6"/><polyline points="21 3 21 9 15 9"/></svg>
+        </div>
+        <div class="kpi-val" data-count="5">0</div>
+        <div class="kpi-lbl">محتاجة استبدال</div>
+      </button>
+    </div>
+
+    <div class="blocks">
+      <div class="block locked">
+        <div class="block-head">
+          <div class="block-title">طلبات الشراء</div>
+          <span class="lock-pill">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="11" width="18" height="11" rx="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/></svg>
+            الباقة الاحترافية
+          </span>
+        </div>
+        <div class="block-body">آخر طلب: 12 لافتة إرشادية — قيد الموافقة منذ يومين.</div>
+      </div>
+      <div class="block locked">
+        <div class="block-head">
+          <div class="block-title">صيانة مستحقة</div>
+          <span class="lock-pill">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="11" width="18" height="11" rx="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/></svg>
+            الباقة الاحترافية
+          </span>
+        </div>
+        <div class="block-body">3 لافتات تحتاج صيانة هذا الأسبوع في المسبح والمطعم.</div>
+      </div>
+      <div class="block locked">
+        <div class="block-head">
+          <div class="block-title">التسليمات</div>
+          <span class="lock-pill">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="11" width="18" height="11" rx="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/></svg>
+            الباقة الاحترافية
+          </span>
+        </div>
+        <div class="block-body">طلب #1042 يُتوقع وصوله الخميس القادم — مدخل الفندق.</div>
+      </div>
+      <div class="block locked">
+        <div class="block-head">
+          <div class="block-title">آخر تقرير</div>
+          <span class="lock-pill">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="11" width="18" height="11" rx="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/></svg>
+            الباقة الاحترافية
+          </span>
+        </div>
+        <div class="block-body">تقرير الحصر الشهري — نوفمبر 2024 جاهز للتنزيل.</div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ===== SURVEY ===== -->
+  <section class="page" id="page-survey">
+    <div class="page-header">
+      <div class="page-header-text">
+        <h1 class="page-title">الحصر الميداني</h1>
+        <p class="page-desc">جرد لافتات الفندق وتحديث حالتها من الموقع.</p>
+      </div>
+      <div class="search-wrap">
+        <svg class="search-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.35-4.35"/></svg>
+        <input type="text" class="search-input" placeholder="ابحث بالاسم أو الرقم…" data-search="survey">
+      </div>
+    </div>
+
+    <div class="filters">
+      <select class="select" data-filter="survey" data-key="area">
+        <option value="">كل المناطق</option>
+        <option>مدخل الفندق</option><option>الاستقبال</option><option>المسبح</option>
+        <option>الجيم</option><option>المطعم</option><option>الممر الرئيسي</option>
+      </select>
+      <select class="select" data-filter="survey" data-key="status">
+        <option value="">كل الحالات</option>
+        <option>معتمد</option><option>معلق</option><option>عاجل</option>
+        <option>غير مبدوء</option><option>تالف</option>
+      </select>
+      <select class="select" data-filter="survey" data-key="priority">
+        <option value="">كل الأولويات</option>
+        <option>عالية</option><option>متوسطة</option><option>منخفضة</option>
+      </select>
+      <select class="select" data-filter="survey" data-key="type">
+        <option value="">كل الأنواع</option>
+        <option>إرشادية</option><option>تحذيرية</option><option>تعريفية</option><option>طوارئ</option>
+      </select>
+      <div class="filter-count" id="surveyCount"></div>
+    </div>
+
+    <div class="table-card" id="surveyTable"></div>
+
+    <button class="fab" onclick="openWizard()">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg>
+      لافتة جديدة
+    </button>
+  </section>
+
+  <!-- ===== ASSETS ===== -->
+  <section class="page" id="page-assets">
+    <div class="page-header">
+      <div class="page-header-text">
+        <h1 class="page-title">الأصول</h1>
+        <p class="page-desc">سجل الأصول المسجّلة داخل الفندق وحالة كل أصل.</p>
+      </div>
+      <div class="search-wrap">
+        <svg class="search-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.35-4.35"/></svg>
+        <input type="text" class="search-input" placeholder="ابحث في الأصول…" data-search="assets">
+      </div>
+    </div>
+
+    <div class="filters">
+      <select class="select" data-filter="assets" data-key="location">
+        <option value="">كل المواقع</option>
+        <option>مدخل الفندق</option><option>الاستقبال</option><option>المسبح</option>
+        <option>الجيم</option><option>المطعم</option>
+      </select>
+      <select class="select" data-filter="assets" data-key="condition">
+        <option value="">كل الحالات</option>
+        <option>ممتازة</option><option>جيدة</option><option>تحتاج صيانة</option>
+      </select>
+      <div class="filter-count" id="assetsCount"></div>
+    </div>
+
+    <div class="table-card" id="assetsTable"></div>
+  </section>
+
+  <!-- ===== TASKS ===== -->
+  <section class="page" id="page-tasks">
+    <div class="page-header">
+      <div class="page-header-text">
+        <h1 class="page-title">المهام</h1>
+        <p class="page-desc">المهام المسندة إليك والمهام المفتوحة للفريق.</p>
+      </div>
+    </div>
+    <div class="filters">
+      <select class="select" data-filter="tasks" data-key="status">
+        <option value="">كل الحالات</option>
+        <option>جديدة</option><option>قيد التنفيذ</option><option>مكتملة</option><option>متأخرة</option>
+      </select>
+      <select class="select" data-filter="tasks" data-key="assignee">
+        <option value="">كل المسؤولين</option>
+        <option>أنا</option><option>خالد العتيبي</option><option>فهد الشمري</option>
+      </select>
+    </div>
+    <div class="table-card" id="tasksTable"></div>
+  </section>
+
+  <!-- ===== MAINTENANCE ===== -->
+  <section class="page" id="page-maintenance">
+    <div class="page-header">
+      <div class="page-header-text">
+        <h1 class="page-title">الصيانة</h1>
+        <p class="page-desc">طلبات الصيانة المفتوحة والمجدولة لكل لافتة.</p>
+      </div>
+    </div>
+    <div class="filters">
+      <select class="select" data-filter="maintenance" data-key="status">
+        <option value="">كل الحالات</option>
+        <option>مفتوحة</option><option>مجدولة</option><option>منتهية</option>
+      </select>
+    </div>
+    <div class="table-card" id="maintenanceTable"></div>
+
+    <button class="fab" onclick="openMaintenanceModal()">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg>
+      طلب صيانة
+    </button>
+  </section>
+
+  <!-- ===== PURCHASE ===== -->
+  <section class="page" id="page-purchase">
+    <div class="page-header">
+      <div class="page-header-text">
+        <h1 class="page-title">طلبات الشراء</h1>
+        <p class="page-desc">طلبات توريد اللافتات الجديدة ومتابعة حالتها.</p>
+      </div>
+    </div>
+    <div class="table-card" id="purchaseTable"></div>
+  </section>
+
+  <!-- ===== REPORTS ===== -->
+  <section class="page" id="page-reports">
+    <div class="page-header">
+      <div class="page-header-text">
+        <h1 class="page-title">التقارير</h1>
+        <p class="page-desc">تقارير جاهزة للتنزيل أو التوليد الفوري.</p>
+      </div>
+    </div>
+
+    <div class="chart-card">
+      <div class="chart-head">
+        <div class="chart-title">مقارنة الفترات</div>
+        <div class="chart-legend">
+          <div class="chart-legend-item"><span class="chart-legend-dot" style="background:var(--green)"></span>نوفمبر</div>
+          <div class="chart-legend-item"><span class="chart-legend-dot" style="background:#C5E39E"></span>أكتوبر</div>
+        </div>
+      </div>
+      <div class="chart-body" id="reportChart"></div>
+    </div>
+
+    <div class="info-grid">
+      <div class="info-card">
+        <div class="info-title">تقرير الحصر الشهري</div>
+        <div class="info-desc">ملخص حالة جميع اللافتات آخر 30 يومًا.</div>
+        <button class="btn-primary" onclick="generateReport('الحصر الشهري')">توليد</button>
+      </div>
+      <div class="info-card">
+        <div class="info-title">تقرير الصيانة</div>
+        <div class="info-desc">سجل طلبات الصيانة وحالة كل طلب.</div>
+        <button class="btn-primary" onclick="generateReport('الصيانة')">توليد</button>
+      </div>
+      <div class="info-card">
+        <div class="info-title">تقرير المشتريات</div>
+        <div class="info-desc">قائمة طلبات الشراء وحالة التوريد.</div>
+        <button class="btn-primary" onclick="generateReport('المشتريات')">توليد</button>
+      </div>
+      <div class="info-card">
+        <div class="info-title">تقرير الأداء</div>
+        <div class="info-desc">مؤشرات الإنجاز والفريق خلال الفترة.</div>
+        <button class="btn-primary" onclick="generateReport('الأداء')">توليد</button>
+      </div>
+      <div class="info-card">
+        <div class="info-title">تقرير الامتثال</div>
+        <div class="info-desc">مدى استيفاء اللافتات لمعايير السلامة.</div>
+        <button class="btn-primary" onclick="generateReport('الامتثال')">توليد</button>
+      </div>
+      <div class="info-card">
+        <div class="info-title">تقرير مخصص</div>
+        <div class="info-desc">اختر المناطق والفترات لبناء تقرير مخصص.</div>
+        <button class="btn-outline" onclick="showToast('منشئ التقارير المخصصة — قيد التطوير')">فتح المنشئ</button>
+      </div>
+    </div>
+  </section>
+
+  <!-- ===== TEAM ===== -->
+  <section class="page" id="page-team">
+    <div class="page-header">
+      <div class="page-header-text">
+        <h1 class="page-title">فريق الفندق</h1>
+        <p class="page-desc">أعضاء الفريق والأدوار والصلاحيات.</p>
+      </div>
+    </div>
+    <div class="table-card" id="teamTable"></div>
+    <button class="fab" onclick="openInviteModal()">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg>
+      دعوة عضو
+    </button>
+  </section>
+
+  <!-- ===== SUBSCRIPTION ===== -->
+  <section class="page" id="page-subscription">
+    <div class="page-header">
+      <div class="page-header-text">
+        <h1 class="page-title">الاشتراك</h1>
+        <p class="page-desc">باقتك الحالية ومقارنة الباقات المتاحة.</p>
+      </div>
+    </div>
+    <div class="info-grid">
+      <div class="plan-card">
+        <div class="plan-name">الأساسية</div>
+        <div class="plan-price">١٢٠٠<span> ر.س / سنة</span></div>
+        <ul class="plan-features">
+          <li>حصر ميداني أساسي</li><li>حتى ١٠٠ لافتة</li><li>مستخدمان</li>
+        </ul>
+        <button class="btn-outline" onclick="confirmDowngrade()">اختيار</button>
+      </div>
+      <div class="plan-card current">
+        <div class="plan-name">الاحترافية <span class="badge b-green" style="margin-right:8px"><span class="dot"></span>حالية</span></div>
+        <div class="plan-price">٣٤٠٠<span> ر.س / سنة</span></div>
+        <ul class="plan-features">
+          <li>كل ميزات الأساسية</li><li>حتى ٥٠٠ لافتة</li>
+          <li>صيانة وطلبات شراء</li><li>تقارير متقدمة</li><li>٥ مستخدمين</li>
+        </ul>
+        <button class="btn-outline" onclick="showToast('أنت على هذه الباقة بالفعل')">الباقة الحالية</button>
+      </div>
+      <div class="plan-card">
+        <div class="plan-name">المؤسسية</div>
+        <div class="plan-price">٧٥٠٠<span> ر.س / سنة</span></div>
+        <ul class="plan-features">
+          <li>كل ميزات الاحترافية</li><li>لافتات غير محدودة</li>
+          <li>مستخدمون غير محدودين</li><li>مدير حساب مخصص</li><li>دعم على مدار الساعة</li>
+        </ul>
+        <button class="btn-primary" onclick="upgradePlan()">ترقية</button>
+      </div>
+    </div>
+  </section>
+
+  <!-- ===== SETTINGS ===== -->
+  <section class="page" id="page-settings">
+    <div class="page-header">
+      <div class="page-header-text">
+        <h1 class="page-title">الإعدادات</h1>
+        <p class="page-desc">إعدادات الحساب والفندق والتفضيلات.</p>
+      </div>
+    </div>
+    <div class="info-grid">
+      <div class="info-card">
+        <div class="info-title">بيانات الفندق</div>
+        <div class="info-desc">الاسم، العنوان، معلومات التواصل.</div>
+        <button class="btn-primary" onclick="openSettingsModal('hotel')">فتح</button>
+      </div>
+      <div class="info-card">
+        <div class="info-title">المناطق</div>
+        <div class="info-desc">إدارة مناطق الفندق المستخدمة في الحصر.</div>
+        <button class="btn-primary" onclick="openSettingsModal('areas')">فتح</button>
+      </div>
+      <div class="info-card">
+        <div class="info-title">أنواع اللافتات</div>
+        <div class="info-desc">تعريف أنواع اللافتات المستخدمة.</div>
+        <button class="btn-primary" onclick="openSettingsModal('types')">فتح</button>
+      </div>
+      <div class="info-card">
+        <div class="info-title">الإشعارات</div>
+        <div class="info-desc">التحكم في تنبيهات البريد والجوال.</div>
+        <button class="btn-primary" onclick="openSettingsModal('notifications')">فتح</button>
+      </div>
+      <div class="info-card">
+        <div class="info-title">الأمان</div>
+        <div class="info-desc">كلمة المرور والجلسات.</div>
+        <button class="btn-primary" onclick="openSettingsModal('security')">فتح</button>
+      </div>
+      <div class="info-card">
+        <div class="info-title">المظهر</div>
+        <div class="info-desc">اللغة، الاتجاه، حجم الخط.</div>
+        <button class="btn-primary" onclick="openSettingsModal('appearance')">فتح</button>
+      </div>
+    </div>
+  </section>
+
+</main>
+
+<!-- ============ DRAWER ============ -->
+<div class="drawer-overlay" id="drawerOverlay" onclick="closeDrawer()"></div>
+<aside class="drawer" id="drawer">
+  <div class="drawer-head">
+    <div>
+      <div class="drawer-title" id="drawerTitle">—</div>
+      <div class="drawer-sub" id="drawerSub">—</div>
+    </div>
+    <button class="modal-close" onclick="closeDrawer()" aria-label="إغلاق">
+      <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>
+    </button>
+  </div>
+  <div class="drawer-body" id="drawerBody"></div>
+  <div class="drawer-foot" id="drawerFoot"></div>
+</aside>
+
+<!-- ============ MODAL ============ -->
+<div class="modal-overlay" id="modalOverlay">
+  <div class="modal" id="modal"></div>
+</div>
+
+<!-- ============ TOAST ============ -->
+<div class="toast" id="toast"></div>
+
+<script>
+/* ================================================================
+   DATA
+================================================================ */
+const DATA = {
+  survey: [
+    {id:'A-102', name:'لافتة المدخل الرئيسي', area:'مدخل الفندق', status:'معتمد', priority:'عالية', type:'إرشادية', updated:'2024-11-15'},
+    {id:'B-045', name:'لوحة الاستقبال', area:'الاستقبال', status:'معلق', priority:'متوسطة', type:'تعريفية', updated:'2024-11-10'},
+    {id:'C-201', name:'لافتة المسبح', area:'المسبح', status:'عاجل', priority:'عالية', type:'تحذيرية', updated:'2024-11-12'},
+    {id:'D-310', name:'إرشادات الجيم', area:'الجيم', status:'غير مبدوء', priority:'منخفضة', type:'إرشادية', updated:'2024-11-08'},
+    {id:'E-088', name:'لوحة الطوارئ', area:'الممر الرئيسي', status:'معتمد', priority:'عالية', type:'طوارئ', updated:'2024-11-14'},
+    {id:'F-177', name:'قائمة المطعم', area:'المطعم', status:'تالف', priority:'متوسطة', type:'تعريفية', updated:'2024-11-05'}
+  ],
+  assets: [
+    {id:'A-102', name:'لافتة المدخل', location:'مدخل الفندق', condition:'ممتازة', last:'2024-11-15'},
+    {id:'B-045', name:'لوحة الاستقبال', location:'الاستقبال', condition:'جيدة', last:'2024-10-22'},
+    {id:'C-201', name:'لافتة المسبح', location:'المسبح', condition:'تحتاج صيانة', last:'2024-09-10'},
+    {id:'D-310', name:'إرشادات الجيم', location:'الجيم', condition:'ممتازة', last:'2024-11-01'},
+    {id:'F-177', name:'قائمة المطعم', location:'المطعم', condition:'تحتاج صيانة', last:'2024-08-30'}
+  ],
+  tasks: [
+    {name:'حصر لافتات المسبح', location:'المسبح', assignee:'خالد العتيبي', status:'قيد التنفيذ', due:'اليوم'},
+    {name:'تركيب لافتة المدخل الجديدة', location:'مدخل الفندق', assignee:'فهد الشمري', status:'جديدة', due:'غدًا'},
+    {name:'معاينة لوحة الطوارئ', location:'الممر الرئيسي', assignee:'أنا', status:'مكتملة', due:'أمس'},
+    {name:'إصلاح لافتة قائمة المطعم', location:'المطعم', assignee:'فهد الشمري', status:'متأخرة', due:'منذ يومين'}
+  ],
+  maintenance: [
+    {id:'#210', sign:'لافتة المسبح', location:'المسبح', status:'مفتوحة', priority:'عاجلة'},
+    {id:'#211', sign:'قائمة المطعم', location:'المطعم', status:'مجدولة', priority:'عادية'},
+    {id:'#209', sign:'لوحة الاستقبال', location:'الاستقبال', status:'منتهية', priority:'عادية'}
+  ],
+  purchase: [
+    {id:'#1042', desc:'لافتات إرشادية للمدخل', qty:12, vendor:'مصنع اللوحات المتحدة', status:'قيد المراجعة', due:'2024-12-12'},
+    {id:'#1041', desc:'لوحات طوارئ للممرات', qty:8, vendor:'دار الفن للطباعة', status:'قيد التصنيع', due:'2024-12-20'},
+    {id:'#1039', desc:'لافتات تعريفية للاستقبال', qty:4, vendor:'مصنع اللوحات المتحدة', status:'تم التسليم', due:'2024-11-28'},
+    {id:'#1038', desc:'لوحات تحذيرية للمسبح', qty:6, vendor:'دار الفن للطباعة', status:'معتمد', due:'2024-12-05'}
+  ],
+  team: [
+    {name:'أحمد الغامدي', role:'مدير الفندق', email:'ahmed@hotel.sa', status:'نشط', avatar:'أ'},
+    {name:'خالد العتيبي', role:'مهندس الحصر', email:'khaled@hotel.sa', status:'نشط', avatar:'خ'},
+    {name:'فهد الشمري', role:'فني التركيب', email:'fahad@hotel.sa', status:'نشط', avatar:'ف'},
+    {name:'نورة القحطاني', role:'مهندس الحصر', email:'noura@hotel.sa', status:'موقوف', avatar:'ن'}
+  ],
+  timelines: {
+    'A-102': [
+      {text:'تم اعتماد اللافتة', time:'2024-11-15 — 14:20'},
+      {text:'تم رفع صورة جديدة', time:'2024-11-14 — 09:30'},
+      {text:'أضيفت اللافتة للنظام', time:'2024-10-01 — 11:00'}
+    ],
+    'C-201': [
+      {text:'فتح طلب صيانة #210', time:'2024-11-12 — 16:45'},
+      {text:'تم الإبلاغ عن تلف', time:'2024-11-12 — 10:15'},
+      {text:'أضيفت اللافتة للنظام', time:'2024-09-10 — 08:00'}
+    ],
+    'F-177': [
+      {text:'تم تمييزها كـ "تالف"', time:'2024-11-05 — 13:00'},
+      {text:'آخر صيانة', time:'2024-08-30 — 09:00'}
+    ]
+  },
+  taskDetails: {
+    'حصر لافتات المسبح': {
+      description: 'جرد كامل للافتات الموجودة في منطقة المسبح، مع رفع صور حديثة وتحديث الحالة.',
+      timeline: [
+        {text:'تم تعيين المهمة لخالد العتيبي', time:'اليوم — 08:30'},
+        {text:'بدأ التنفيذ', time:'اليوم — 09:15'},
+        {text:'أُنشئت المهمة', time:'أمس — 17:00'}
+      ],
+      photos: 3
+    },
+    'تركيب لافتة المدخل الجديدة': {
+      description: 'تركيب لافتة المدخل الرئيسي الجديدة بعد استلامها من المورد. تشمل إزالة القديمة وتنظيف الموقع.',
+      timeline: [
+        {text:'تم تعيين المهمة لفهد الشمري', time:'أمس — 14:20'},
+        {text:'أُنشئت المهمة', time:'أمس — 14:00'}
+      ],
+      photos: 0
+    },
+    'معاينة لوحة الطوارئ': {
+      description: 'معاينة دورية للتأكد من وضوح لوحة الطوارئ وسلامتها.',
+      timeline: [
+        {text:'تم إكمال المهمة', time:'أمس — 16:45'},
+        {text:'بدأ التنفيذ', time:'أمس — 15:00'},
+        {text:'أُنشئت المهمة', time:'أمس — 10:00'}
+      ],
+      photos: 1
+    },
+    'إصلاح لافتة قائمة المطعم': {
+      description: 'إصلاح التلف في لافتة قائمة الطعام الجدارية بالمطعم، وتغيير المثبتات التالفة.',
+      timeline: [
+        {text:'تأخرت المهمة — تجاوزت الموعد', time:'منذ يومين — 18:00'},
+        {text:'أُنشئت المهمة', time:'منذ ٣ أيام'}
+      ],
+      photos: 2
+    }
+  }
+};
+
+/* ============ Notifications Data ============ */
+const NOTIFICATIONS = [
+  { id:1, type:'alert', title:'لافتة المسبح تحتاج صيانة عاجلة', time:'منذ ٥ دقائق', read:false },
+  { id:2, type:'approve', title:'تم اعتماد لافتة المدخل الرئيسي', time:'منذ ساعة', read:false },
+  { id:3, type:'task', title:'مهمة جديدة: حصر لافتات المطعم', time:'منذ ٣ ساعات', read:false },
+  { id:4, type:'delivery', title:'طلب الشراء #1042 قيد المراجعة', time:'أمس', read:true },
+  { id:5, type:'alert', title:'لوحة الاستقبال تحتاج تحديث بياناتها', time:'منذ يومين', read:true }
+];
+
+const notifStyles = {
+  alert:   { bg:'#FDE0DC', color:'#C0331F', icon:'<path d="M10.3 3.7 1.8 18a2 2 0 0 0 1.7 3h17a2 2 0 0 0 1.7-3L13.7 3.7a2 2 0 0 0-3.4 0Z"/><line x1="12" y1="9" x2="12" y2="13"/><line x1="12" y1="17" x2="12.01" y2="17"/>' },
+  approve: { bg:'#E3F5D8', color:'#2D7A3F', icon:'<polyline points="20 6 9 17 4 12"/>' },
+  task:    { bg:'#FDF0D5', color:'#A3701A', icon:'<path d="m9 12 2 2 4-4"/><rect x="3" y="3" width="18" height="18" rx="2"/>' },
+  delivery:{ bg:'#DCEAF7', color:'#1F4E79', icon:'<circle cx="9" cy="21" r="1"/><circle cx="20" cy="21" r="1"/><path d="M1 1h4l2.7 13.4a2 2 0 0 0 2 1.6h9.7a2 2 0 0 0 2-1.6L23 6H6"/>' }
+};
+
+/* ============ Report Chart Data ============ */
+const REPORT_DATA = {
+  labels: ['إجمالي', 'معتمد', 'معلق', 'تالف', 'ناقص'],
+  november: [248, 195, 32, 8, 13],
+  october:  [232, 178, 41, 11, 12]
+};
+
+/* ================================================================
+   STATE
+================================================================ */
+const state = {
+  page: 'home',
+  role: 'manager',
+  surveyFilters: {area:'', status:'', priority:'', type:''},
+  surveySearch: '',
+  assetsFilters: {location:'', condition:''},
+  assetsSearch: '',
+  tasksFilters: {status:'', assignee:''},
+  maintenanceFilters: {status:''},
+  loadedPages: new Set(),
+  wizardStep: 1,
+  wizardData: {name:'', area:'', type:'', priority:'', photo:null}
+};
+
+/* ================================================================
+   HELPERS
+================================================================ */
+const $ = (sel, ctx=document) => ctx.querySelector(sel);
+const $$ = (sel, ctx=document) => [...ctx.querySelectorAll(sel)];
+
+function badgeClass(status){
+  const map = {
+    'معتمد':'b-green', 'مكتملة':'b-green', 'منتهية':'b-green', 'تم التسليم':'b-green', 'نشط':'b-green',
+    'ممتازة':'b-green', 'جيدة':'b-green',
+    'معلق':'b-yellow', 'قيد التنفيذ':'b-yellow', 'مجدولة':'b-yellow', 'تحتاج صيانة':'b-yellow',
+    'قيد المراجعة':'b-yellow', 'قيد التصنيع':'b-blue',
+    'عاجل':'b-red', 'تالف':'b-red', 'متأخرة':'b-red', 'مفتوحة':'b-red',
+    'غير مبدوء':'b-gray', 'جديدة':'b-gray', 'موقوف':'b-gray'
+  };
+  return map[status] || 'b-gray';
+}
+
+function toast(msg){
+  const t = $('#toast');
+  t.textContent = msg;
+  t.classList.add('show');
+  clearTimeout(toast._timer);
+  toast._timer = setTimeout(()=>t.classList.remove('show'),3000);
+}
+window.showToast = toast;
+
+/* ================================================================
+   PAGE SWITCHING
+================================================================ */
+function showPage(name){
+  state.page = name;
+  $$('.page').forEach(p=>p.classList.remove('active'));
+  $$('.nav-item').forEach(n=>n.classList.remove('active'));
+  const target = $('#page-'+name);
+  const nav = $(`.nav-item[data-page="${name}"]`);
+  if(target) target.classList.add('active');
+  if(nav) nav.classList.add('active');
+  closeSidebar();
+
+  if(!state.loadedPages.has(name)){
+    state.loadedPages.add(name);
+    loadPageData(name);
+  } else {
+    renderPage(name);
+  }
+
+  if(name==='home' && !homeCounted) runCountUp();
+}
+let homeCounted = false;
+
+function loadPageData(name){
+  const mount = getMount(name);
+  if(mount){
+    mount.innerHTML = skeletonHTML();
+    setTimeout(()=>renderPage(name), 700);
+  } else {
+    renderPage(name);
+  }
+}
+
+function getMount(name){
+  const map = {
+    survey: '#surveyTable',
+    assets: '#assetsTable',
+    tasks: '#tasksTable',
+    maintenance: '#maintenanceTable',
+    purchase: '#purchaseTable',
+    team: '#teamTable'
+  };
+  return map[name] ? $(map[name]) : null;
+}
+
+function renderPage(name){
+  if(name==='survey') renderSurvey();
+  else if(name==='assets') renderAssets();
+  else if(name==='tasks') renderTasks();
+  else if(name==='maintenance') renderMaintenance();
+  else if(name==='purchase') renderPurchase();
+  else if(name==='team') renderTeam();
+  else if(name==='reports') renderReportChart();
+}
+
+/* ================================================================
+   SKELETON
+================================================================ */
+function skeletonHTML(){
+  return `
+    <div class="skel-row">
+      <div class="skel skel-thumb"></div>
+      <div class="skel skel-line" style="max-width:60%"></div>
+      <div class="skel skel-line" style="max-width:20%"></div>
+    </div>
+    <div class="skel-row">
+      <div class="skel skel-thumb"></div>
+      <div class="skel skel-line" style="max-width:50%"></div>
+      <div class="skel skel-line" style="max-width:15%"></div>
+    </div>
+    <div class="skel-row">
+      <div class="skel skel-thumb"></div>
+      <div class="skel skel-line" style="max-width:70%"></div>
+      <div class="skel skel-line" style="max-width:25%"></div>
+    </div>
+    <div class="skel-row">
+      <div class="skel skel-thumb"></div>
+      <div class="skel skel-line" style="max-width:55%"></div>
+      <div class="skel skel-line" style="max-width:18%"></div>
+    </div>
+  `;
+}
+
+/* ================================================================
+   RENDER: SURVEY
+================================================================ */
+function renderSurvey(){
+  const f = state.surveyFilters;
+  const s = state.surveySearch.trim();
+  let rows = DATA.survey.filter(r=>{
+    if(f.area && r.area !== f.area) return false;
+    if(f.status && r.status !== f.status) return false;
+    if(f.priority && r.priority !== f.priority) return false;
+    if(f.type && r.type !== f.type) return false;
+    if(s && !(r.name.includes(s) || r.id.includes(s) || r.area.includes(s))) return false;
+    return true;
+  });
+
+  $('#surveyCount').innerHTML = `عرض <strong>${rows.length}</strong> من ${DATA.survey.length} لافتة`;
+
+  if(rows.length === 0){
+    $('#surveyTable').innerHTML = emptyHTML('لا توجد لافتات مطابقة','جرّب تغيير الفلاتر أو البحث بكلمة أخرى.');
+    return;
+  }
+
+  $('#surveyTable').innerHTML = `
+    <table>
+      <thead>
+        <tr>
+          <th style="width:60px">صورة</th>
+          <th>اسم اللافتة</th>
+          <th>المنطقة</th>
+          <th>الحالة</th>
+          <th>الأولوية</th>
+          <th>النوع</th>
+        </tr>
+      </thead>
+      <tbody>
+        ${rows.map(r=>`
+          <tr class="clickable" onclick="openDrawer('${r.id}')">
+            <td data-label="صورة"><div class="thumb">${r.id}</div></td>
+            <td data-label="اسم اللافتة">${r.name}</td>
+            <td data-label="المنطقة">${r.area}</td>
+            <td data-label="الحالة"><span class="badge ${badgeClass(r.status)}"><span class="dot"></span>${r.status}</span></td>
+            <td data-label="الأولوية">${r.priority}</td>
+            <td data-label="النوع">${r.type}</td>
+          </tr>
+        `).join('')}
+      </tbody>
+    </table>
+  `;
+}
+
+/* ================================================================
+   RENDER: ASSETS
+================================================================ */
+function renderAssets(){
+  const f = state.assetsFilters;
+  const s = state.assetsSearch.trim();
+  let rows = DATA.assets.filter(r=>{
+    if(f.location && r.location !== f.location) return false;
+    if(f.condition && r.condition !== f.condition) return false;
+    if(s && !(r.name.includes(s) || r.id.includes(s))) return false;
+    return true;
+  });
+
+  $('#assetsCount').innerHTML = `عرض <strong>${rows.length}</strong> من ${DATA.assets.length} أصل`;
+
+  if(rows.length === 0){
+    $('#assetsTable').innerHTML = emptyHTML('لا توجد أصول مطابقة','جرّب تغيير الفلاتر.');
+    return;
+  }
+
+  $('#assetsTable').innerHTML = `
+    <table>
+      <thead>
+        <tr>
+          <th style="width:60px">صورة</th>
+          <th>الأصل</th>
+          <th>الموقع</th>
+          <th>الحالة</th>
+          <th>آخر صيانة</th>
+        </tr>
+      </thead>
+      <tbody>
+        ${rows.map(r=>`
+          <tr class="clickable" onclick="openDrawer('${r.id}','asset')">
+            <td data-label="صورة"><div class="thumb">${r.id}</div></td>
+            <td data-label="الأصل">${r.name}</td>
+            <td data-label="الموقع">${r.location}</td>
+            <td data-label="الحالة"><span class="badge ${badgeClass(r.condition)}"><span class="dot"></span>${r.condition}</span></td>
+            <td data-label="آخر صيانة">${r.last}</td>
+          </tr>
+        `).join('')}
+      </tbody>
+    </table>
+  `;
+}
+
+/* ================================================================
+   RENDER: TASKS (with clickable rows → task drawer)
+================================================================ */
+function renderTasks(){
+  const f = state.tasksFilters;
+  let rows = DATA.tasks.filter(r=>{
+    if(f.status && r.status !== f.status) return false;
+    if(f.assignee && r.assignee !== f.assignee) return false;
+    return true;
+  });
+
+  if(rows.length === 0){
+    $('#tasksTable').innerHTML = emptyHTML('لا توجد مهام مطابقة','جرّب تغيير الفلاتر.');
+    return;
+  }
+
+  $('#tasksTable').innerHTML = `
+    <table>
+      <thead>
+        <tr>
+          <th>المهمة</th><th>الموقع</th><th>المسؤول</th>
+          <th>الحالة</th><th>الاستحقاق</th>
+        </tr>
+      </thead>
+      <tbody>
+        ${rows.map(r=>`
+          <tr class="clickable" onclick="openTaskDrawer('${r.name}')">
+            <td data-label="المهمة">${r.name}</td>
+            <td data-label="الموقع">${r.location}</td>
+            <td data-label="المسؤول">${r.assignee}</td>
+            <td data-label="الحالة"><span class="badge ${badgeClass(r.status)}"><span class="dot"></span>${r.status}</span></td>
+            <td data-label="الاستحقاق">${r.due}</td>
+          </tr>
+        `).join('')}
+      </tbody>
+    </table>
+  `;
+}
+
+/* ================================================================
+   RENDER: MAINTENANCE
+================================================================ */
+function renderMaintenance(){
+  const f = state.maintenanceFilters;
+  let rows = DATA.maintenance.filter(r=>{
+    if(f.status && r.status !== f.status) return false;
+    return true;
+  });
+
+  if(rows.length === 0){
+    $('#maintenanceTable').innerHTML = emptyHTML('لا توجد طلبات صيانة','جرّب تغيير الفلتر.');
+    return;
+  }
+
+  $('#maintenanceTable').innerHTML = `
+    <table>
+      <thead>
+        <tr>
+          <th>الطلب</th><th>اللافتة</th><th>الموقع</th>
+          <th>الحالة</th><th>الأولوية</th><th style="width:100px">إجراء</th>
+        </tr>
+      </thead>
+      <tbody>
+        ${rows.map(r=>`
+          <tr>
+            <td data-label="الطلب">${r.id}</td>
+            <td data-label="اللافتة">${r.sign}</td>
+            <td data-label="الموقع">${r.location}</td>
+            <td data-label="الحالة"><span class="badge ${badgeClass(r.status)}"><span class="dot"></span>${r.status}</span></td>
+            <td data-label="الأولوية">${r.priority}</td>
+            <td data-label="إجراء"><button class="mini-btn" onclick="toast('تم فتح الطلب ${r.id}')">عرض</button></td>
+          </tr>
+        `).join('')}
+      </tbody>
+    </table>
+  `;
+}
+
+/* ================================================================
+   RENDER: PURCHASE
+================================================================ */
+function renderPurchase(){
+  const rows = DATA.purchase;
+  $('#purchaseTable').innerHTML = `
+    <table>
+      <thead>
+        <tr>
+          <th>رقم الطلب</th><th>الوصف</th><th>الكمية</th>
+          <th>المورد</th><th>الحالة</th><th>التسليم المتوقع</th>
+        </tr>
+      </thead>
+      <tbody>
+        ${rows.map(r=>`
+          <tr class="clickable" onclick="toast('فتح الطلب ${r.id}')">
+            <td data-label="رقم الطلب">${r.id}</td>
+            <td data-label="الوصف">${r.desc}</td>
+            <td data-label="الكمية">${r.qty}</td>
+            <td data-label="المورد">${r.vendor}</td>
+            <td data-label="الحالة"><span class="badge ${badgeClass(r.status)}"><span class="dot"></span>${r.status}</span></td>
+            <td data-label="التسليم المتوقع">${r.due}</td>
+          </tr>
+        `).join('')}
+      </tbody>
+    </table>
+  `;
+}
+
+/* ================================================================
+   RENDER: TEAM
+================================================================ */
+function renderTeam(){
+  const rows = DATA.team;
+  $('#teamTable').innerHTML = `
+    <table>
+      <thead>
+        <tr>
+          <th>العضو</th><th>الدور</th><th>البريد الإلكتروني</th>
+          <th>الحالة</th><th style="width:100px">إجراء</th>
+        </tr>
+      </thead>
+      <tbody>
+        ${rows.map((r,i)=>`
+          <tr>
+            <td data-label="العضو"><div class="member"><div class="member-avatar">${r.avatar}</div><span>${r.name}</span></div></td>
+            <td data-label="الدور">${r.role}</td>
+            <td data-label="البريد الإلكتروني">${r.email}</td>
+            <td data-label="الحالة"><span class="badge ${badgeClass(r.status)}"><span class="dot"></span>${r.status}</span></td>
+            <td data-label="إجراء"><button class="mini-btn" onclick="openMemberModal(${i})">إدارة</button></td>
+          </tr>
+        `).join('')}
+      </tbody>
+    </table>
+  `;
+}
+
+/* ================================================================
+   RENDER: REPORT CHART
+================================================================ */
+function renderReportChart(){
+  const el = document.getElementById('reportChart');
+  if(!el) return;
+  const { labels, november, october } = REPORT_DATA;
+  const max = Math.max(...november, ...october);
+
+  el.innerHTML = labels.map((lbl, i)=>{
+    const h1 = (november[i] / max) * 100;
+    const h2 = (october[i] / max) * 100;
+    return `
+      <div class="chart-group">
+        <div class="chart-bars">
+          <div class="chart-bar primary" style="height:${h1}%" title="نوفمبر: ${november[i]}">
+            <span class="chart-bar-val">${november[i]}</span>
+          </div>
+          <div class="chart-bar secondary" style="height:${h2}%" title="أكتوبر: ${october[i]}">
+            <span class="chart-bar-val">${october[i]}</span>
+          </div>
+        </div>
+        <div class="chart-label">${lbl}</div>
+      </div>
+    `;
+  }).join('');
+}
+
+/* ================================================================
+   EMPTY STATE
+================================================================ */
+function emptyHTML(title, desc){
+  return `
+    <div class="empty">
+      <div class="empty-ico">
+        <svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+          <circle cx="11" cy="11" r="8"/><path d="m21 21-4.35-4.35"/>
+        </svg>
+      </div>
+      <div class="empty-title">${title}</div>
+      <div class="empty-desc">${desc}</div>
+      <button class="btn-primary" onclick="resetFilters()">إعادة تعيين الفلاتر</button>
+    </div>
+  `;
+}
+
+function resetFilters(){
+  if(state.page==='survey'){
+    state.surveyFilters = {area:'',status:'',priority:'',type:''};
+    state.surveySearch = '';
+    $$('#page-survey [data-filter]').forEach(s=>s.value='');
+    $('#page-survey [data-search]').value = '';
+    renderSurvey();
+  } else if(state.page==='assets'){
+    state.assetsFilters = {location:'',condition:''};
+    state.assetsSearch = '';
+    $$('#page-assets [data-filter]').forEach(s=>s.value='');
+    $('#page-assets [data-search]').value = '';
+    renderAssets();
+  } else if(state.page==='tasks'){
+    state.tasksFilters = {status:'',assignee:''};
+    $$('#page-tasks [data-filter]').forEach(s=>s.value='');
+    renderTasks();
+  } else if(state.page==='maintenance'){
+    state.maintenanceFilters = {status:''};
+    $$('#page-maintenance [data-filter]').forEach(s=>s.value='');
+    renderMaintenance();
+  }
+  toast('تمت إعادة تعيين الفلاتر');
+}
+
+/* ================================================================
+   DRAWER: SIGN DETAILS
+================================================================ */
+let currentDrawerSignId = null;
+
+function openDrawer(id, kind='survey'){
+  currentDrawerSignId = id;
+  let row;
+  if(kind==='asset'){
+    row = DATA.assets.find(a=>a.id===id);
+    $('#drawerTitle').textContent = row.name;
+    $('#drawerSub').textContent = `أصل #${id} — ${row.location}`;
+    $('#drawerBody').innerHTML = `
+      <div class="big-photo">${id}</div>
+      <div class="drawer-section">
+        <div class="drawer-section-title">التفاصيل</div>
+        <div class="info-row"><span class="k">الموقع</span><span class="v">${row.location}</span></div>
+        <div class="info-row"><span class="k">الحالة</span><span class="v"><span class="badge ${badgeClass(row.condition)}"><span class="dot"></span>${row.condition}</span></span></div>
+        <div class="info-row"><span class="k">آخر صيانة</span><span class="v">${row.last}</span></div>
+      </div>
+      <div class="drawer-section">
+        <div class="drawer-section-title">سجل النشاط</div>
+        <div class="timeline">
+          <div class="timeline-item"><div class="timeline-text">آخر صيانة</div><div class="timeline-time">${row.last}</div></div>
+          <div class="timeline-item gray"><div class="timeline-text">أضيف الأصل للنظام</div><div class="timeline-time">2024-09-01</div></div>
+        </div>
+      </div>
+    `;
+    $('#drawerFoot').innerHTML = `
+      <button class="btn-primary" onclick="toast('جاري فتح نموذج الصيانة');closeDrawer()">طلب صيانة</button>
+      <button class="btn-outline" onclick="toast('تم نسخ رابط الأصل');closeDrawer()">نسخ الرابط</button>
+    `;
+    $('#drawerOverlay').classList.add('open');
+    $('#drawer').classList.add('open');
+    return;
+  }
+
+  row = DATA.survey.find(s=>s.id===id);
+  $('#drawerTitle').textContent = row.name;
+  $('#drawerSub').textContent = `لافتة #${id} — ${row.area}`;
+
+  const tl = DATA.timelines[id] || [{text:'أضيفت اللافتة للنظام', time:'2024-10-01'}];
+
+  $('#drawerBody').innerHTML = `
+    <div class="big-photo">${id}</div>
+    <div class="drawer-section">
+      <div class="drawer-section-title">التفاصيل</div>
+      <div class="info-row"><span class="k">المنطقة</span><span class="v">${row.area}</span></div>
+      <div class="info-row"><span class="k">الحالة</span><span class="v"><span class="badge ${badgeClass(row.status)}"><span class="dot"></span>${row.status}</span></span></div>
+      <div class="info-row"><span class="k">الأولوية</span><span class="v">${row.priority}</span></div>
+      <div class="info-row"><span class="k">النوع</span><span class="v">${row.type}</span></div>
+      <div class="info-row"><span class="k">آخر تحديث</span><span class="v">${row.updated}</span></div>
+    </div>
+    <div class="drawer-section">
+      <div class="drawer-section-title">سجل التغييرات</div>
+      <div class="timeline">
+        ${tl.map(t=>`<div class="timeline-item"><div class="timeline-text">${t.text}</div><div class="timeline-time">${t.time}</div></div>`).join('')}
+      </div>
+    </div>
+  `;
+  $('#drawerFoot').innerHTML = `
+    <button class="btn-primary" onclick="approveSign('${id}')">اعتماد</button>
+    <button class="btn-outline" onclick="openMaintenanceModal('${id}')">طلب صيانة</button>
+    <button class="btn-danger" onclick="confirmDeleteSign('${id}')">حذف</button>
+  `;
+
+  $('#drawerOverlay').classList.add('open');
+  $('#drawer').classList.add('open');
+}
+
+function closeDrawer(){
+  $('#drawerOverlay').classList.remove('open');
+  $('#drawer').classList.remove('open');
+  currentDrawerSignId = null;
+}
+
+function approveSign(id){
+  const row = DATA.survey.find(s=>s.id===id);
+  if(row){ row.status = 'معتمد'; }
+  toast(`تم اعتماد اللافتة ${id}`);
+  closeDrawer();
+  renderSurvey();
+}
+
+function confirmDeleteSign(id){
+  openConfirmModal(
+    'حذف اللافتة',
+    `هل أنت متأكد من حذف اللافتة ${id}؟ لا يمكن التراجع عن هذا الإجراء.`,
+    ()=>{
+      const idx = DATA.survey.findIndex(s=>s.id===id);
+      if(idx>-1) DATA.survey.splice(idx,1);
+      toast(`تم حذف اللافتة ${id}`);
+      closeDrawer();
+      renderSurvey();
+    }
+  );
+}
+
+/* ================================================================
+   DRAWER: TASK DETAILS
+================================================================ */
+function openTaskDrawer(name){
+  const task = DATA.tasks.find(t=>t.name===name);
+  if(!task) return;
+  const detail = DATA.taskDetails[name] || { description:'—', timeline:[], photos:0 };
+
+  $('#drawerTitle').textContent = task.name;
+  $('#drawerSub').textContent = `${task.location} — ${task.assignee}`;
+
+  $('#drawerBody').innerHTML = `
+    <div class="drawer-section">
+      <div class="drawer-section-title">الوصف</div>
+      <p style="font-size:14px;color:var(--muted);line-height:1.7">${detail.description}</p>
+    </div>
+    <div class="drawer-section">
+      <div class="drawer-section-title">التفاصيل</div>
+      <div class="info-row"><span class="k">الحالة</span><span class="v"><span class="badge ${badgeClass(task.status)}"><span class="dot"></span>${task.status}</span></span></div>
+      <div class="info-row"><span class="k">المسؤول</span><span class="v">${task.assignee}</span></div>
+      <div class="info-row"><span class="k">الموقع</span><span class="v">${task.location}</span></div>
+      <div class="info-row"><span class="k">الاستحقاق</span><span class="v">${task.due}</span></div>
+      <div class="info-row"><span class="k">الصور المرفقة</span><span class="v">${detail.photos}</span></div>
+    </div>
+    <div class="drawer-section">
+      <div class="drawer-section-title">سجل النشاط</div>
+      <div class="timeline">
+        ${detail.timeline.map(t=>`<div class="timeline-item"><div class="timeline-text">${t.text}</div><div class="timeline-time">${t.time}</div></div>`).join('')}
+      </div>
+    </div>
+  `;
+
+  $('#drawerFoot').innerHTML = `
+    ${task.status === 'مكتملة'
+      ? '<button class="btn-outline" onclick="closeDrawer()">إغلاق</button>'
+      : `<button class="btn-primary" onclick="completeTask('${name}')">إكمال المهمة</button>
+         <button class="btn-outline" onclick="closeDrawer()">إغلاق</button>`}
+  `;
+
+  $('#drawerOverlay').classList.add('open');
+  $('#drawer').classList.add('open');
+}
+
+function completeTask(name){
+  const task = DATA.tasks.find(t=>t.name===name);
+  if(!task) return;
+  task.status = 'مكتملة';
+  task.due = 'اليوم';
+  toast(`تم إكمال المهمة: ${name}`);
+  closeDrawer();
+  renderTasks();
+}
+
+/* ================================================================
+   MODAL SYSTEM
+================================================================ */
+function openModal(html){
+  $('#modal').innerHTML = html;
+  $('#modalOverlay').classList.add('open');
+}
+function closeModal(){
+  $('#modalOverlay').classList.remove('open');
+}
+$('#modalOverlay').addEventListener('click',e=>{
+  if(e.target.id==='modalOverlay') closeModal();
+});
+
+function openConfirmModal(title, msg, onConfirm){
+  openModal(`
+    <div class="modal-head">
+      <div class="modal-title">${title}</div>
+      <button class="modal-close" onclick="closeModal()" aria-label="إغلاق">
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>
+      </button>
+    </div>
+    <div class="modal-body">
+      <p style="color:var(--muted);font-size:14px;line-height:1.7">${msg}</p>
+    </div>
+    <div class="modal-foot">
+      <button class="btn-outline" onclick="closeModal()">إلغاء</button>
+      <button class="btn-danger" id="confirmBtn">تأكيد</button>
+    </div>
+  `);
+  $('#confirmBtn').onclick = ()=>{ closeModal(); onConfirm(); };
+}
+
+/* ================================================================
+   WIZARD: ADD SIGN
+================================================================ */
+function openWizard(){
+  state.wizardStep = 1;
+  state.wizardData = {name:'', area:'', type:'', priority:'', photo:null};
+  renderWizard();
+}
+
+function renderWizard(){
+  const step = state.wizardStep;
+  const d = state.wizardData;
+  openModal(`
+    <div class="modal-head">
+      <div class="modal-title">إضافة لافتة جديدة</div>
+      <button class="modal-close" onclick="closeModal()" aria-label="إغلاق">
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>
+      </button>
+    </div>
+    <div class="modal-body">
+      <div class="wizard-steps">
+        <div class="wizard-step ${step===1?'active':''} ${step>1?'done':''}">
+          <div class="wizard-step-num">${step>1?'✓':'1'}</div>
+          <span class="wizard-step-label">البيانات</span>
+        </div>
+        <div class="wizard-step-line"></div>
+        <div class="wizard-step ${step===2?'active':''} ${step>2?'done':''}">
+          <div class="wizard-step-num">${step>2?'✓':'2'}</div>
+          <span class="wizard-step-label">الموقع</span>
+        </div>
+        <div class="wizard-step-line"></div>
+        <div class="wizard-step ${step===3?'active':''}">
+          <div class="wizard-step-num">3</div>
+          <span class="wizard-step-label">المراجعة</span>
+        </div>
+      </div>
+
+      ${step===1?`
+        <div class="wizard-pane active">
+          <div class="field">
+            <label>اسم اللافتة *</label>
+            <input type="text" id="wName" value="${d.name}" placeholder="مثال: لافتة المدخل الرئيسي">
+            <div class="err-msg">هذا الحقل مطلوب</div>
+          </div>
+          <div class="field">
+            <label>النوع *</label>
+            <select id="wType">
+              <option value="">اختر النوع</option>
+              <option ${d.type==='إرشادية'?'selected':''}>إرشادية</option>
+              <option ${d.type==='تحذيرية'?'selected':''}>تحذيرية</option>
+              <option ${d.type==='تعريفية'?'selected':''}>تعريفية</option>
+              <option ${d.type==='طوارئ'?'selected':''}>طوارئ</option>
+            </select>
+            <div class="err-msg">هذا الحقل مطلوب</div>
+          </div>
+        </div>
+      `:''}
+
+      ${step===2?`
+        <div class="wizard-pane active">
+          <div class="field">
+            <label>المنطقة *</label>
+            <select id="wArea">
+              <option value="">اختر المنطقة</option>
+              <option ${d.area==='مدخل الفندق'?'selected':''}>مدخل الفندق</option>
+              <option ${d.area==='الاستقبال'?'selected':''}>الاستقبال</option>
+              <option ${d.area==='المسبح'?'selected':''}>المسبح</option>
+              <option ${d.area==='الجيم'?'selected':''}>الجيم</option>
+              <option ${d.area==='المطعم'?'selected':''}>المطعم</option>
+              <option ${d.area==='الممر الرئيسي'?'selected':''}>الممر الرئيسي</option>
+            </select>
+            <div class="err-msg">هذا الحقل مطلوب</div>
+          </div>
+          <div class="field">
+            <label>الأولوية *</label>
+            <div class="radio-group" id="wPriority">
+              <label class="radio-card ${d.priority==='عالية'?'selected':''}">
+                <input type="radio" name="wPrio" value="عالية" ${d.priority==='عالية'?'checked':''}> عالية
+              </label>
+              <label class="radio-card ${d.priority==='متوسطة'?'selected':''}">
+                <input type="radio" name="wPrio" value="متوسطة" ${d.priority==='متوسطة'?'checked':''}> متوسطة
+              </label>
+              <label class="radio-card ${d.priority==='منخفضة'?'selected':''}">
+                <input type="radio" name="wPrio" value="منخفضة" ${d.priority==='منخفضة'?'checked':''}> منخفضة
+              </label>
+            </div>
+            <div class="err-msg">اختر أولوية</div>
+          </div>
+        </div>
+      `:''}
+
+      ${step===3?`
+        <div class="wizard-pane active">
+          <div class="big-photo">${d.name ? d.name.slice(0,2) : '؟'}</div>
+          <div class="info-row"><span class="k">الاسم</span><span class="v">${d.name}</span></div>
+          <div class="info-row"><span class="k">النوع</span><span class="v">${d.type}</span></div>
+          <div class="info-row"><span class="k">المنطقة</span><span class="v">${d.area}</span></div>
+          <div class="info-row"><span class="k">الأولوية</span><span class="v">${d.priority}</span></div>
+          <div class="info-row"><span class="k">الحالة الابتدائية</span><span class="v"><span class="badge b-gray"><span class="dot"></span>غير مبدوء</span></span></div>
+        </div>
+      `:''}
+    </div>
+    <div class="modal-foot">
+      ${step>1?`<button class="btn-outline" onclick="wizardBack()">السابق</button>`:''}
+      ${step<3
+        ? `<button class="btn-primary" onclick="wizardNext()">التالي</button>`
+        : `<button class="btn-primary" onclick="wizardSubmit()">إضافة اللافتة</button>`}
+    </div>
+  `);
+
+  if(step===2){
+    $$('input[name="wPrio"]').forEach(r=>{
+      r.addEventListener('change',e=>{
+        $$('#wPriority .radio-card').forEach(c=>c.classList.remove('selected'));
+        e.target.closest('.radio-card').classList.add('selected');
+      });
+    });
+  }
+}
+
+function wizardNext(){
+  const step = state.wizardStep;
+  const d = state.wizardData;
+
+  if(step===1){
+    const name = $('#wName').value.trim();
+    const type = $('#wType').value;
+    let ok = true;
+    if(!name){ $('#wName').closest('.field').classList.add('error'); ok=false; }
+    if(!type){ $('#wType').closest('.field').classList.add('error'); ok=false; }
+    if(!ok) return;
+    d.name = name; d.type = type;
+    state.wizardStep = 2;
+    renderWizard();
+  } else if(step===2){
+    const area = $('#wArea').value;
+    const prio = $('input[name="wPrio"]:checked')?.value || '';
+    let ok = true;
+    if(!area){ $('#wArea').closest('.field').classList.add('error'); ok=false; }
+    if(!prio){ $('#wPriority').closest('.field').classList.add('error'); ok=false; }
+    if(!ok) return;
+    d.area = area; d.priority = prio;
+    state.wizardStep = 3;
+    renderWizard();
+  }
+}
+
+function wizardBack(){
+  state.wizardStep = Math.max(1, state.wizardStep - 1);
+  renderWizard();
+}
+
+function wizardSubmit(){
+  const d = state.wizardData;
+  const newId = `G-${String(Math.floor(Math.random()*900)+100)}`;
+  DATA.survey.push({
+    id:newId, name:d.name, area:d.area, status:'غير مبدوء',
+    priority:d.priority, type:d.type,
+    updated: new Date().toISOString().slice(0,10)
+  });
+  closeModal();
+  toast(`تمت إضافة اللافتة ${newId}`);
+  renderSurvey();
+}
+
+/* ================================================================
+   MAINTENANCE MODAL
+================================================================ */
+function openMaintenanceModal(signId){
+  const signOptions = DATA.survey.map(s=>`<option value="${s.id}">${s.id} — ${s.name}</option>`).join('');
+  openModal(`
+    <div class="modal-head">
+      <div class="modal-title">طلب صيانة جديد</div>
+      <button class="modal-close" onclick="closeModal()" aria-label="إغلاق">
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>
+      </button>
+    </div>
+    <div class="modal-body">
+      <div class="field">
+        <label>اللافتة *</label>
+        <select id="mSign">
+          <option value="">اختر اللافتة</option>
+          ${signOptions}
+        </select>
+        <div class="err-msg">اختر لافتة</div>
+      </div>
+      <div class="field">
+        <label>الوصف *</label>
+        <textarea id="mDesc" placeholder="اشرح المشكلة بإيجاز…"></textarea>
+        <div class="err-msg">الوصف مطلوب</div>
+      </div>
+      <div class="field">
+        <label>الأولوية</label>
+        <div class="radio-group" id="mPrio">
+          <label class="radio-card selected"><input type="radio" name="mP" value="عاجلة" checked> عاجلة</label>
+          <label class="radio-card"><input type="radio" name="mP" value="عادية"> عادية</label>
+        </div>
+      </div>
+    </div>
+    <div class="modal-foot">
+      <button class="btn-outline" onclick="closeModal()">إلغاء</button>
+      <button class="btn-primary" onclick="submitMaintenance()">إرسال الطلب</button>
+    </div>
+  `);
+
+  if(signId){
+    const sel = $('#mSign');
+    if(sel) sel.value = signId;
+  }
+  $$('input[name="mP"]').forEach(r=>{
+    r.addEventListener('change',e=>{
+      $$('#mPrio .radio-card').forEach(c=>c.classList.remove('selected'));
+      e.target.closest('.radio-card').classList.add('selected');
+    });
+  });
+}
+
+function submitMaintenance(){
+  const sign = $('#mSign').value;
+  const desc = $('#mDesc').value.trim();
+  const prio = $('input[name="mP"]:checked')?.value || 'عادية';
+  let ok = true;
+  if(!sign){ $('#mSign').closest('.field').classList.add('error'); ok=false; }
+  if(!desc){ $('#mDesc').closest('.field').classList.add('error'); ok=false; }
+  if(!ok) return;
+
+  const newId = `#${String(Math.floor(Math.random()*900)+100)}`;
+  DATA.maintenance.unshift({
+    id:newId,
+    sign: DATA.survey.find(s=>s.id===sign)?.name || sign,
+    location: DATA.survey.find(s=>s.id===sign)?.area || '—',
+    status:'مفتوحة', priority:prio
+  });
+  closeModal();
+  toast(`تم إنشاء طلب الصيانة ${newId}`);
+  if(state.page==='maintenance') renderMaintenance();
+  else if(state.page==='home') showPage('maintenance');
+}
+
+/* ================================================================
+   INVITE MEMBER MODAL
+================================================================ */
+function openInviteModal(){
+  openModal(`
+    <div class="modal-head">
+      <div class="modal-title">دعوة عضو جديد</div>
+      <button class="modal-close" onclick="closeModal()" aria-label="إغلاق">
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>
+      </button>
+    </div>
+    <div class="modal-body">
+      <div class="field">
+        <label>الاسم الكامل *</label>
+        <input type="text" id="invName" placeholder="مثال: سعد المطيري">
+        <div class="err-msg">الاسم مطلوب</div>
+      </div>
+      <div class="field">
+        <label>البريد الإلكتروني *</label>
+        <input type="email" id="invEmail" placeholder="name@hotel.sa">
+        <div class="err-msg">البريد مطلوب</div>
+      </div>
+      <div class="field">
+        <label>الدور *</label>
+        <select id="invRole">
+          <option value="">اختر الدور</option>
+          <option>مدير الفندق</option>
+          <option>مهندس الحصر</option>
+          <option>فني التركيب</option>
+        </select>
+        <div class="err-msg">اختر دورًا</div>
+      </div>
+    </div>
+    <div class="modal-foot">
+      <button class="btn-outline" onclick="closeModal()">إلغاء</button>
+      <button class="btn-primary" onclick="submitInvite()">إرسال الدعوة</button>
+    </div>
+  `);
+}
+
+function submitInvite(){
+  const name = $('#invName').value.trim();
+  const email = $('#invEmail').value.trim();
+  const role = $('#invRole').value;
+  let ok = true;
+  if(!name){ $('#invName').closest('.field').classList.add('error'); ok=false; }
+  if(!email || !email.includes('@')){ $('#invEmail').closest('.field').classList.add('error'); ok=false; }
+  if(!role){ $('#invRole').closest('.field').classList.add('error'); ok=false; }
+  if(!ok) return;
+
+  DATA.team.push({
+    name, role, email, status:'نشط',
+    avatar: name.slice(0,1)
+  });
+  closeModal();
+  toast(`تمت دعوة ${name}`);
+  if(state.page==='team') renderTeam();
+}
+
+/* ================================================================
+   MEMBER MODAL
+================================================================ */
+function openMemberModal(idx){
+  const m = DATA.team[idx];
+  openModal(`
+    <div class="modal-head">
+      <div class="modal-title">${m.name}</div>
+      <button class="modal-close" onclick="closeModal()" aria-label="إغلاق">
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>
+      </button>
+    </div>
+    <div class="modal-body">
+      <div class="info-row"><span class="k">الدور</span><span class="v">${m.role}</span></div>
+      <div class="info-row"><span class="k">البريد</span><span class="v">${m.email}</span></div>
+      <div class="info-row"><span class="k">الحالة</span><span class="v"><span class="badge ${badgeClass(m.status)}"><span class="dot"></span>${m.status}</span></span></div>
+    </div>
+    <div class="modal-foot">
+      <button class="btn-outline" onclick="closeModal()">إغلاق</button>
+      <button class="btn-danger" onclick="removeMember(${idx})">إزالة</button>
+    </div>
+  `);
+}
+
+function removeMember(idx){
+  const m = DATA.team[idx];
+  openConfirmModal(
+    'إزالة عضو',
+    `هل تريد إزالة ${m.name} من فريق الفندق؟`,
+    ()=>{
+      DATA.team.splice(idx,1);
+      toast(`تمت إزالة ${m.name}`);
+      renderTeam();
+    }
+  );
+}
+
+/* ================================================================
+   REPORTS
+================================================================ */
+function generateReport(name){
+  toast(`جاري توليد تقرير ${name}…`);
+  setTimeout(()=>toast(`تقرير ${name} جاهز للتنزيل`), 1400);
+}
+
+/* ================================================================
+   SETTINGS MODAL
+================================================================ */
+function openSettingsModal(section){
+  const titles = {
+    hotel: 'بيانات الفندق',
+    areas: 'إدارة المناطق',
+    types: 'أنواع اللافتات',
+    notifications: 'الإشعارات',
+    security: 'الأمان',
+    appearance: 'المظهر'
+  };
+  openModal(`
+    <div class="modal-head">
+      <div class="modal-title">${titles[section]}</div>
+      <button class="modal-close" onclick="closeModal()" aria-label="إغلاق">
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>
+      </button>
+    </div>
+    <div class="modal-body">
+      <p style="color:var(--muted);font-size:14px;line-height:1.7">
+        هذه الشاشة خاصة بـ «${titles[section]}». يمكن ربطها بالـ API لاحقًا.
+      </p>
+    </div>
+    <div class="modal-foot">
+      <button class="btn-primary" onclick="closeModal();toast('تم الحفظ')">حفظ</button>
+    </div>
+  `);
+}
+
+/* ================================================================
+   SUBSCRIPTION
+================================================================ */
+function upgradePlan(){
+  openConfirmModal(
+    'ترقية الباقة',
+    'سيتم الانتقال إلى الباقة المؤسسية بـ ٧٥٠٠ ر.س سنويًا. هل تريد المتابعة؟',
+    ()=>toast('تم إرسال طلب الترقية — سيتم التواصل معك')
+  );
+}
+function confirmDowngrade(){
+  openConfirmModal(
+    'تخفيض الباقة',
+    'سيتم الانتقال إلى الباقة الأساسية. قد تفقد بعض الميزات المتقدمة. هل تريد المتابعة؟',
+    ()=>toast('تم تسجيل طلب التخفيض')
+  );
+}
+
+/* ================================================================
+   KPI CLICK → FILTER
+================================================================ */
+function filterFromKpi(type){
+  showPage('survey');
+  setTimeout(()=>{
+    state.surveyFilters = {area:'',status:'',priority:'',type:''};
+    state.surveySearch = '';
+    $$('#page-survey [data-filter]').forEach(s=>s.value='');
+    $('#page-survey [data-search]').value = '';
+
+    if(type==='missing'){
+      state.surveyFilters.status = 'غير مبدوء';
+      $('#page-survey [data-filter][data-key="status"]').value = 'غير مبدوء';
+    } else if(type==='damaged'){
+      state.surveyFilters.status = 'تالف';
+      $('#page-survey [data-filter][data-key="status"]').value = 'تالف';
+    } else if(type==='replace'){
+      state.surveyFilters.status = 'عاجل';
+      $('#page-survey [data-filter][data-key="status"]').value = 'عاجل';
+    }
+    renderSurvey();
+    toast(type==='all' ? 'عرض كل اللافتات' : 'تم تطبيق الفلتر من المؤشر');
+  }, 800);
+}
+
+/* ================================================================
+   FILTERS & SEARCH
+================================================================ */
+$$('[data-filter]').forEach(sel=>{
+  sel.addEventListener('change',()=>{
+    const page = sel.dataset.filter;
+    const key = sel.dataset.key;
+    const val = sel.value;
+
+    if(page==='survey'){
+      state.surveyFilters[key] = val;
+      fadeAndRender('surveyTable', renderSurvey);
+    } else if(page==='assets'){
+      state.assetsFilters[key] = val;
+      fadeAndRender('assetsTable', renderAssets);
+    } else if(page==='tasks'){
+      state.tasksFilters[key] = val;
+      fadeAndRender('tasksTable', renderTasks);
+    } else if(page==='maintenance'){
+      state.maintenanceFilters[key] = val;
+      fadeAndRender('maintenanceTable', renderMaintenance);
+    }
+  });
+});
+
+$$('[data-search]').forEach(inp=>{
+  inp.addEventListener('input',()=>{
+    const page = inp.dataset.search;
+    if(page==='survey'){
+      state.surveySearch = inp.value;
+      renderSurvey();
+    } else if(page==='assets'){
+      state.assetsSearch = inp.value;
+      renderAssets();
+    }
+  });
+});
+
+function fadeAndRender(tableId, renderFn){
+  const el = $('#'+tableId);
+  if(!el){ renderFn(); return; }
+  el.classList.add('fading');
+  setTimeout(()=>{
+    renderFn();
+    el.classList.remove('fading');
+  }, 120);
+}
+
+/* ================================================================
+   NOTIFICATIONS
+================================================================ */
+function renderNotifications(){
+  const list = document.getElementById('notifList');
+  if(!list) return;
+  const unread = NOTIFICATIONS.filter(n=>!n.read).length;
+
+  const badge = document.getElementById('notifBadge');
+  if(badge) badge.style.display = unread > 0 ? 'block' : 'none';
+
+  if(NOTIFICATIONS.length === 0){
+    list.innerHTML = '<div class="notif-empty">لا توجد إشعارات</div>';
+    return;
+  }
+  list.innerHTML = NOTIFICATIONS.map(n=>{
+    const s = notifStyles[n.type] || notifStyles.task;
+    return `
+      <div class="notif-item ${n.read?'':'unread'}" onclick="event.stopPropagation();openNotif(${n.id})">
+        <div class="notif-icon" style="background:${s.bg};color:${s.color}">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"
+               stroke-linecap="round" stroke-linejoin="round">${s.icon}</svg>
+        </div>
+        <div class="notif-body">
+          <div class="notif-title">${n.title}</div>
+          <div class="notif-time">${n.time}</div>
+        </div>
+        ${n.read ? '' : '<div class="notif-dot"></div>'}
+      </div>
+    `;
+  }).join('');
+}
+
+function openNotif(id){
+  const n = NOTIFICATIONS.find(x=>x.id===id);
+  if(!n) return;
+  n.read = true;
+  renderNotifications();
+  closeNotif();
+  if(n.type==='alert' || n.type==='approve') showPage('survey');
+  else if(n.type==='task') showPage('tasks');
+  else if(n.type==='delivery') showPage('purchase');
+}
+
+function markAllRead(){
+  NOTIFICATIONS.forEach(n=>n.read=true);
+  renderNotifications();
+  toast('تم تحديد كل الإشعارات كمقروءة');
+}
+
+function closeNotif(){
+  document.getElementById('notifDropdown')?.classList.remove('open');
+}
+
+document.addEventListener('DOMContentLoaded', ()=>{
+  const btn = document.getElementById('notifBtn');
+  if(!btn) return;
+  btn.addEventListener('click', e=>{
+    e.stopPropagation();
+    document.getElementById('notifDropdown').classList.toggle('open');
+  });
+  document.addEventListener('click', e=>{
+    if(!e.target.closest('.notif-wrap')) closeNotif();
+  });
+});
+
+/* ================================================================
+   ROLE-BASED VISIBILITY
+================================================================ */
+const roleData = {
+  owner:      { name:'سارة الدوسري — مشغّل المنصة', avatar:'س' },
+  manager:    { name:'أحمد الغامدي — مدير الفندق',  avatar:'أ' },
+  engineer:   { name:'خالد العتيبي — مهندس الحصر', avatar:'خ' },
+  technician: { name:'فهد الشمري — فني التركيب',   avatar:'ف' }
+};
+
+function applyRole(role){
+  state.role = role;
+  $$('.nav-item').forEach(item=>{
+    const roles = (item.dataset.roles || '').split(',');
+    if(roles.includes(role)) item.classList.remove('hidden');
+    else item.classList.add('hidden');
+  });
+
+  const data = roleData[role];
+  if(data){
+    $('#userName').textContent = data.name;
+    $('#userAvatar').textContent = data.avatar;
+  }
+
+  const activeNav = $('.nav-item.active');
+  if(activeNav && activeNav.classList.contains('hidden')) showPage('home');
+
+  $$('.fab').forEach(fab=>{
+    const page = fab.closest('.page');
+    if(!page) return;
+    const navForPage = $(`.nav-item[data-page="${page.id.replace('page-','')}"]`);
+    fab.style.display = (navForPage && navForPage.classList.contains('hidden')) ? 'none' : 'flex';
+  });
+
+  toast('تم التبديل إلى: ' + (data?.name.split('—')[1]?.trim() || role));
+}
+
+$('#roleSelect').addEventListener('change',e=>applyRole(e.target.value));
+
+/* ================================================================
+   SIDEBAR & NAV
+================================================================ */
+$$('.nav-item').forEach(btn=>{
+  btn.addEventListener('click',()=>showPage(btn.dataset.page));
+});
+
+const sidebar = $('#sidebar');
+const overlay = $('#overlay');
+$('#menuBtn').addEventListener('click',()=>{
+  sidebar.classList.add('open'); overlay.classList.add('open');
+});
+function closeSidebar(){
+  sidebar.classList.remove('open'); overlay.classList.remove('open');
+}
+overlay.addEventListener('click',closeSidebar);
+
+/* ================================================================
+   COUNT-UP
+================================================================ */
+function runCountUp(){
+  homeCounted = true;
+  $$('[data-count]').forEach(el=>{
+    const target = +el.dataset.count;
+    const start = performance.now();
+    const dur = 400;
+    function tick(now){
+      const p = Math.min((now-start)/dur,1);
+      el.textContent = Math.round(target * p);
+      if(p<1) requestAnimationFrame(tick);
+    }
+    requestAnimationFrame(tick);
+  });
+}
+
+/* ================================================================
+   INIT
+================================================================ */
+window.addEventListener('load',()=>{
+  applyRole($('#roleSelect').value);
+  runCountUp();
+  renderNotifications();
+
+  document.addEventListener('keydown',e=>{
+    if(e.key==='Escape'){
+      closeModal();
+      closeDrawer();
+      closeSidebar();
+      closeNotif();
+    }
+  });
+});
+
+/* ================================================================
+   RHYTHM — Supabase auth, guard, role and live data
+   ================================================================ */
+const RH = {
+  url: 'https://ekmaaahsqnxdwszdxjjw.supabase.co',
+  key: 'sb_publishable_Xvhqn-AxKQtpyGrNGyYvKg_N309TnG_',
+  session: null, profile: null, hotelId: null, live: false
+};
+const RH_ROLE = {platform_operator:'owner', hotel_manager:'manager', survey_engineer:'engineer', installation_technician:'technician'};
+const RH_ROLE_AR = {platform_operator:'مشغّل المنصة', hotel_manager:'مدير الفندق', survey_engineer:'مهندس الحصر', installation_technician:'فني التركيب'};
+
+function rhHdr(auth){ const h = {'apikey':RH.key,'Content-Type':'application/json'}; if(auth) h['Authorization'] = 'Bearer ' + auth; return h; }
+function rhErrMsg(code, fallback){
+  const map = {
+    'invalid_credentials':'البريد أو كلمة المرور غير صحيحة',
+    'email_not_confirmed':'الحساب مش متأكد منه. راجع بريدك وافتح لينك التأكيد.',
+    'invalid_grant':'البريد أو كلمة المرور غير صحيحة',
+    'user_not_found':'مفيش حساب بالبريد ده',
+    'over_request_rate_limit':'محاولات كتير. استنى دقيقة وجرب تاني.'
+  };
+  return map[code] || fallback || 'تعذر تسجيل الدخول. جرب تاني.';
+}
+async function rhToken(email, password){
+  const r = await fetch(RH.url + '/auth/v1/token?grant_type=password', {method:'POST', headers: rhHdr(), body: JSON.stringify({email, password})});
+  const j = await r.json().catch(()=>({}));
+  if(!r.ok) throw new Error(rhErrMsg(j.error_code || j.error, j.msg || j.error_description));
+  RH.session = j;
+  localStorage.setItem('rh_sb_session', JSON.stringify(j));
+  return j;
+}
+async function rhRefresh(){
+  if(!RH.session || !RH.session.refresh_token) throw new Error('انتهت الجلسة');
+  const r = await fetch(RH.url + '/auth/v1/token?grant_type=refresh_token', {method:'POST', headers: rhHdr(), body: JSON.stringify({refresh_token: RH.session.refresh_token})});
+  const j = await r.json().catch(()=>({}));
+  if(!r.ok) throw new Error('انتهت الجلسة، سجّل الدخول تاني');
+  RH.session = j; localStorage.setItem('rh_sb_session', JSON.stringify(j)); return j;
+}
+async function rhGet(path, retry){
+  const tok = RH.session && RH.session.access_token;
+  const r = await fetch(RH.url + '/rest/v1/' + path, {headers: rhHdr(tok)});
+  if(r.status === 401 && !retry){ await rhRefresh(); return rhGet(path, true); }
+  if(!r.ok){ const t = await r.text().catch(()=> ''); throw new Error('قراءة البيانات فشلت (' + r.status + ')' + (t? ': ' + t.slice(0,120) : '')); }
+  return r.json();
+}
+function rhDate(v){ if(!v) return '—'; try{ return new Date(v).toLocaleDateString('ar-EG-u-nu-latn'); }catch(e){ return '—'; } }
+const RH_ASSET_STATUS = {active:'معتمد', damaged:'تالف', under_maintenance:'معلق', retired:'غير مبدوء'};
+const RH_ASSET_COND = {active:'ممتازة', damaged:'تالفة', under_maintenance:'تحت الصيانة', retired:'مستبعدة'};
+const RH_TASK_STATUS = {open:'جديدة', in_progress:'قيد التنفيذ', blocked:'معلقة', completed:'مكتملة', cancelled:'ملغية'};
+const RH_PRIORITY = {urgent:'عاجلة', high:'عالية', normal:'متوسطة', low:'منخفضة'};
+const RH_MAINT_STATUS = {open:'مفتوحة', scheduled:'مجدولة', in_progress:'قيد التنفيذ', completed:'مكتملة', cancelled:'ملغية'};
+const RH_PURCH_STATUS = {draft:'مسودة', submitted:'قيد المراجعة', approved:'معتمد', rejected:'مرفوض', ordered:'تم الطلب', received:'تم الاستلام', cancelled:'ملغي'};
+
+async function rhLoadLive(){
+  RH.profile = (await rhGet('profiles?id=eq.' + RH.session.user.id + '&select=*'))[0] || null;
+  if(!RH.profile) throw new Error('مفيش ملف شخصي للحساب ده. كلّم مدير الفندق.');
+  RH.hotelId = RH.profile.hotel_id;
+  const hid = RH.hotelId ? '&hotel_id=eq.' + RH.hotelId : '';
+  const [zones, assets, tasks, maint, purch, reports, team] = await Promise.all([
+    rhGet('zones?select=*' + hid + '&order=name'),
+    rhGet('assets?select=*' + hid + '&order=code&limit=200'),
+    rhGet('tasks?select=*' + hid + '&order=created_at.desc&limit=200'),
+    rhGet('maintenance?select=*' + hid + '&order=created_at.desc&limit=200'),
+    rhGet('purchase_requests?select=*,purchase_request_items(*)&order=created_at.desc&limit=200'),
+    rhGet('reports?select=*' + hid + '&order=created_at.desc&limit=50'),
+    rhGet('profiles?select=*' + (RH.hotelId ? '&hotel_id=eq.' + RH.hotelId : '') + '&order=full_name')
+  ]);
+  const zoneName = {}; zones.forEach(z=>zoneName[z.id]=z.name);
+  const assetName = {}; assets.forEach(a=>assetName[a.id]=a.code + ' — ' + a.name);
+  const memName = {}; team.forEach(m=>memName[m.id]=m.full_name || m.email || '—');
+
+  DATA.survey = assets.map(a=>({
+    id: a.code, name: a.name, area: zoneName[a.zone_id] || a.location || '—',
+    status: RH_ASSET_STATUS[a.status] || a.status, priority: 'متوسطة',
+    type: a.category || 'إرشادية', updated: rhDate(a.updated_at || a.created_at)
+  }));
+  DATA.assets = assets.map(a=>({
+    id: a.code, name: a.name, location: zoneName[a.zone_id] || a.location || '—',
+    condition: RH_ASSET_COND[a.status] || a.status, last: rhDate(a.updated_at || a.created_at)
+  }));
+  DATA.tasks = tasks.map(t=>({
+    name: t.title, location: t.related_asset_id ? (assetName[t.related_asset_id] || '—') : '—',
+    assignee: t.assigned_to ? (memName[t.assigned_to] || '—') : 'بدون مسؤول',
+    status: RH_TASK_STATUS[t.status] || t.status, due: t.due_at ? rhDate(t.due_at) : 'بدون ميعاد'
+  }));
+  DATA.maintenance = maint.map(m=>({
+    id: '#' + String(m.id).slice(0,6), sign: m.asset_id ? (assetName[m.asset_id] || '—') : '—',
+    location: '—', status: RH_MAINT_STATUS[m.status] || m.status, priority: 'متوسطة'
+  }));
+  DATA.purchase = purch.map(p=>({
+    id: p.request_number || '#' + String(p.id).slice(0,6),
+    desc: p.reason || (p.purchase_request_items && p.purchase_request_items[0] && p.purchase_request_items[0].description) || 'طلب شراء',
+    qty: (p.purchase_request_items || []).reduce((n,i)=>n + Number(i.quantity||0), 0),
+    vendor: '—', status: RH_PURCH_STATUS[p.status] || p.status, due: rhDate(p.created_at)
+  }));
+  DATA.team = team.map(m=>({
+    name: m.full_name || m.email || '—', role: RH_ROLE_AR[m.role] || m.role,
+    email: m.email || '—', status: m.active === false ? 'موقوف' : 'نشط',
+    avatar: (m.full_name || m.email || '؟').trim().charAt(0)
+  }));
+  DATA.reports = reports;
+  RH.live = true;
+}
+function rhApplyIdentity(){
+  const role = RH_ROLE[RH.profile.role] || 'manager';
+  const sel = $('#roleSelect');
+  if(sel){ sel.value = role; sel.style.display = 'none'; }
+  if(typeof applyRole === 'function') applyRole(role);
+  const nm = RH.profile.full_name || RH.profile.email || 'مستخدم';
+  if($('#userName')) $('#userName').textContent = nm;
+  if($('#userAvatar')) $('#userAvatar').textContent = nm.trim().charAt(0);
+  document.querySelectorAll('.rh-chip').forEach(n=>n.remove());
+  const chip = document.createElement('div');
+  chip.className = 'rh-chip';
+  chip.textContent = 'متصل — ' + (RH_ROLE_AR[RH.profile.role] || '');
+  document.body.appendChild(chip);
+  const hl = document.querySelector('.header-left');
+  if(hl && !document.getElementById('rhLogout')){
+    const b = document.createElement('button');
+    b.id = 'rhLogout'; b.type = 'button'; b.textContent = 'خروج';
+    b.onclick = rhLogout;
+    hl.appendChild(b);
+  }
+}
+function rhShowLogin(){ const el = $('#rhLogin'); if(el) el.classList.remove('hidden'); }
+function rhHideLogin(){ const el = $('#rhLogin'); if(el) el.classList.add('hidden'); }
+function rhLogout(){
+  try{ if(RH.session) fetch(RH.url + '/auth/v1/logout', {method:'POST', headers: rhHdr(RH.session.access_token)}).catch(()=>{}); }catch(e){}
+  RH.session = null; RH.profile = null; RH.live = false;
+  localStorage.removeItem('rh_sb_session');
+  const lo = document.getElementById('rhLogout'); if(lo) lo.remove();
+  document.querySelectorAll('.rh-chip').forEach(n=>n.remove());
+  rhShowLogin();
+  const e = $('#rhErr'); if(e) e.classList.remove('show');
+}
+async function rhBoot(){
+  try{
+    const saved = localStorage.getItem('rh_sb_session');
+    if(!saved) return rhShowLogin();
+    RH.session = JSON.parse(saved);
+    await rhLoadLive();
+    rhApplyIdentity();
+    rhHideLogin();
+    if(typeof renderPage === 'function') renderPage(state.page);
+    toast('مرحبًا ' + (RH.profile.full_name || ''));
+  }catch(err){
+    console.warn('rh boot', err);
+    localStorage.removeItem('rh_sb_session');
+    RH.session = null;
+    rhShowLogin();
+    const e = $('#rhErr'); if(e){ e.textContent = (err && err.message) || 'تعذر تحميل البيانات'; e.classList.add('show'); }
+  }
+}
+document.addEventListener('DOMContentLoaded', ()=>{
+  const form = $('#rhForm');
+  if(form) form.addEventListener('submit', async ev=>{
+    ev.preventDefault();
+    const btn = $('#rhSubmit'), err = $('#rhErr');
+    const email = ($('#rhEmail').value || '').trim(), pass = $('#rhPass').value || '';
+    if(err) err.classList.remove('show');
+    if(!email || !pass){ if(err){ err.textContent = 'اكتب البريد وكلمة المرور'; err.classList.add('show'); } return; }
+    btn.disabled = true; btn.textContent = 'جاري الدخول…';
+    try{
+      await rhToken(email, pass);
+      await rhLoadLive();
+      rhApplyIdentity();
+      rhHideLogin();
+      if(typeof renderPage === 'function') renderPage(state.page);
+      toast('مرحبًا ' + (RH.profile.full_name || ''));
+    }catch(e2){
+      if(err){ err.textContent = (e2 && e2.message) || 'تعذر تسجيل الدخول'; err.classList.add('show'); }
+    }finally{
+      btn.disabled = false; btn.textContent = 'دخول';
+    }
+  });
+  const demo = $('#rhDemo');
+  if(demo) demo.onclick = ()=>{
+    RH.live = false;
+    rhHideLogin();
+    const chip = document.createElement('div');
+    chip.className = 'rh-chip';
+    chip.textContent = 'وضع العرض — بيانات تجريبية';
+    document.body.appendChild(chip);
+    toast('وضع العرض: بيانات تجريبية بدون اتصال');
+  };
+  rhBoot();
+});
+</script>
+</body>
+</html>
