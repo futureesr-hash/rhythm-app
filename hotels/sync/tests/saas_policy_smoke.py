@@ -112,6 +112,16 @@ def main():
     assert "invalid_maintenance_status_transition" in source
     assert "previousStatus:record.status,status" in source
     assert "SELECT id,status,action_taken,assigned_to,completed_at FROM saas_maintenance WHERE id=? AND hotel_id=?" in source
+    # Purchase request details: supplier, priority, price, unit and asset relation.
+    assert "saas_purchase_request_details(request_id,supplier)" in source
+    assert "SELECT d.supplier FROM saas_purchase_request_details d WHERE d.request_id=r.id" in source
+    assert "estimatedUnitPriceMinor" in source
+    assert "relatedAssetId" in source
+    assert "supplier:f.supplier" in portal
+    assert 'name="priority"' in portal
+    assert 'name="estimatedUnitPrice"' in portal
+    assert 'name="relatedAssetId"' in portal
+    assert "purchaseAsset" in portal
 
     print("PASS: SaaS organization limits, subscription gates, invitation cancellation, pagination, CORS and error policy.")
 
