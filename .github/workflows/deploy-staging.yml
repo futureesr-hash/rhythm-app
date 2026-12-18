@@ -69,6 +69,24 @@ jobs:
             exit 1
           }
 
+      - name: Export pre-deployment Staging D1 backup
+        env:
+          CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+          CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+        run: |
+          set -euo pipefail
+          test -n "$CLOUDFLARE_API_TOKEN"
+          test -n "$CLOUDFLARE_ACCOUNT_ID"
+          wrangler d1 export rhythm-hotels-staging --remote --output=staging-before-release.sql --config wrangler.staging.toml
+
+      - name: Upload Staging D1 backup artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: rhythm-staging-d1-backup-${{ github.run_id }}
+          path: hotels/sync/staging-before-release.sql
+          if-no-files-found: error
+          retention-days: 14
+
       - name: Apply staging D1 migrations
         env:
           CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
