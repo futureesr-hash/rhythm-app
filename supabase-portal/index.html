@@ -1756,12 +1756,7 @@ function renderWizard(){
             <label>المنطقة *</label>
             <select id="wArea">
               <option value="">اختر المنطقة</option>
-              <option ${d.area==='مدخل الفندق'?'selected':''}>مدخل الفندق</option>
-              <option ${d.area==='الاستقبال'?'selected':''}>الاستقبال</option>
-              <option ${d.area==='المسبح'?'selected':''}>المسبح</option>
-              <option ${d.area==='الجيم'?'selected':''}>الجيم</option>
-              <option ${d.area==='المطعم'?'selected':''}>المطعم</option>
-              <option ${d.area==='الممر الرئيسي'?'selected':''}>الممر الرئيسي</option>
+              ${((RH.live && Object.keys(RH.zoneByName||{}).length) ? Object.keys(RH.zoneByName) : ['مدخل الفندق','الاستقبال','المسبح','الجيم','المطعم','الممر الرئيسي']).map(a=>`<option ${d.area===a?'selected':''}>${a}</option>`).join('')}
             </select>
             <div class="err-msg">هذا الحقل مطلوب</div>
           </div>
