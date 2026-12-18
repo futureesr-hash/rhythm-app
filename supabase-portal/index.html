@@ -500,6 +500,21 @@ thead th{position:sticky;top:64px;background:#F0F4EC;z-index:3}
   .row-menu-btn{width:44px;height:44px}
   .table-foot{padding:10px 12px}
 }
+
+.photo-chip{position:relative;width:72px;height:72px;border-radius:10px;overflow:hidden;background:#EDF2E8;flex-shrink:0}
+.photo-chip img{width:100%;height:100%;object-fit:cover;display:block}
+.photo-chip button{position:absolute;top:2px;inset-inline-end:2px;width:20px;height:20px;border-radius:50%;
+  border:none;background:rgba(31,61,43,.75);color:#fff;font-size:13px;line-height:1;cursor:pointer}
+.photo-strip{display:flex;gap:8px;flex-wrap:wrap;margin-top:8px}
+.photo-missing{width:100%;height:100%;display:flex;align-items:center;justify-content:center;color:var(--muted)}
+.photo-add{display:inline-flex;align-items:center;gap:8px;margin-top:10px;padding:8px 14px;border-radius:8px;
+  border:1px dashed var(--border);color:var(--green-dark);font-size:12px;font-weight:700;cursor:pointer;background:var(--green-light)}
+.photo-add input{display:none}
+.wiz-photos{display:flex;gap:8px;flex-wrap:wrap;margin-top:10px}
+.qr-cam-wrap{margin-top:12px;border-radius:12px;overflow:hidden;background:#000}
+.qr-cam-wrap video{width:100%;max-height:260px;object-fit:cover;display:block}
+.muted-small{font-size:12px;color:var(--muted);margin-top:8px}
+@media(max-width:600px){ .photo-chip{width:64px;height:64px} }
 </style>
 
 <style id="rh-auth-css">
@@ -738,9 +753,12 @@ thead th{position:sticky;top:64px;background:#F0F4EC;z-index:3}
         <h1 class="page-title">الحصر الميداني</h1>
         <p class="page-desc">جرد لافتات الفندق وتحديث حالتها من الموقع.</p>
       </div>
-      <div class="search-wrap">
-        <svg class="search-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.35-4.35"/></svg>
-        <input type="text" class="search-input" placeholder="ابحث بالاسم أو الرقم…" data-search="survey">
+      <div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap">
+        <button class="mini-btn" type="button" onclick="openQrScanner()" aria-label="مسح كود QR">مسح QR</button>
+        <div class="search-wrap">
+          <svg class="search-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.35-4.35"/></svg>
+          <input type="text" class="search-input" placeholder="ابحث بالاسم أو الرقم…" data-search="survey">
+        </div>
       </div>
     </div>
 
@@ -1601,6 +1619,203 @@ function emptyHTML(title, desc, ctaLabel, ctaAction){
   `;
 }
 
+
+/* ============ PHOTOS (compress + upload + delete) ============ */
+const WIZ_PHOTOS = [];
+function compressImage(file, maxSide, quality){
+  return new Promise((resolve, reject)=>{
+    const img = new Image();
+    const url = URL.createObjectURL(file);
+    img.onload = ()=>{
+      const scale = Math.min(1, maxSide / Math.max(img.width, img.height));
+      const w = Math.round(img.width * scale), h = Math.round(img.height * scale);
+      const cv = document.createElement('canvas'); cv.width = w; cv.height = h;
+      cv.getContext('2d').drawImage(img, 0, 0, w, h);
+      cv.toBlob(b=>{ URL.revokeObjectURL(url); b ? resolve(b) : reject(new Error('compress failed')); }, 'image/jpeg', quality);
+    };
+    img.onerror = ()=>{ URL.revokeObjectURL(url); reject(new Error('read failed')); };
+    img.src = url;
+  });
+}
+async function handlePhotoPick(input){
+  const files = [...(input.files || [])].slice(0, 6);
+  for(const f of files){
+    try{
+      const blob = await compressImage(f, 1400, 0.75);
+      WIZ_PHOTOS.push({blob, url: URL.createObjectURL(blob), name: f.name});
+    }catch(e){ toast('تعذر تجهيز الصورة'); }
+  }
+  renderWizPhotos();
+  input.value = '';
+}
+function renderWizPhotos(){
+  const box = document.getElementById('wPhotosPreview');
+  if(!box) return;
+  box.innerHTML = WIZ_PHOTOS.map((p,i)=>`<div class="photo-chip"><img src="${p.url}" alt=""><button type="button" aria-label="حذف" onclick="removeWizPhoto(${i})">×</button></div>`).join('');
+}
+function removeWizPhoto(i){ WIZ_PHOTOS.splice(i,1); renderWizPhotos(); }
+async function uploadPhotos(code){
+  const paths = [];
+  if(!RH.live || !RH.hotelId || !RH.session) return paths;
+  for(let i=0;i<WIZ_PHOTOS.length;i++){
+    const path = RH.hotelId + '/' + code + '/' + Date.now() + '-' + i + '.jpg';
+    const r = await fetch(RH.url + '/storage/v1/object/sign-photos/' + path, {
+      method:'POST', headers:{'apikey':RH.key,'Authorization':'Bearer '+RH.session.access_token,'Content-Type':'image/jpeg','x-upsert':'true'},
+      body: WIZ_PHOTOS[i].blob
+    });
+    if(r.ok) paths.push(path);
+  }
+  return paths;
+}
+async function signedUrl(path){
+  try{
+    const r = await fetch(RH.url + '/storage/v1/object/sign/sign-photos/' + path, {method:'POST', headers:{'apikey':RH.key,'Authorization':'Bearer '+RH.session.access_token,'Content-Type':'application/json'}, body: JSON.stringify({expiresIn: 3600})});
+    const j = await r.json();
+    return j.signedURL ? (RH.url + '/storage/v1' + j.signedURL) : null;
+  }catch(e){ return null; }
+}
+async function deletePhoto(assetId, path){
+  try{
+    const r = await fetch(RH.url + '/storage/v1/object/sign-photos/' + path, {method:'DELETE', headers:{'apikey':RH.key,'Authorization':'Bearer '+RH.session.access_token}});
+    if(!r.ok) throw new Error('HTTP ' + r.status);
+    const row = (DATA.survey||[]).find(x=>x._aid === assetId) || {};
+    const left = (row._photos || []).filter(p=>p !== path);
+    await rhPatch('assets?id=eq.' + assetId, {photo_paths: left});
+    toast('تم حذف الصورة');
+    await rhLoadLive();
+    if(currentDrawerSignId) openDrawer(currentDrawerSignId);
+    renderSurvey();
+  }catch(e){ toast('تعذر حذف الصورة: ' + (e.message || 'خطأ')); }
+}
+async function appendPhotoStrip(assetId){
+  const body = document.getElementById('drawerBody');
+  if(!body || !RH.live) return;
+  const row = (DATA.survey||[]).find(x=>x._aid === assetId);
+  const paths = (row && row._photos) || [];
+  const wrap = document.createElement('div');
+  wrap.className = 'drawer-section';
+  wrap.innerHTML = '<div class="drawer-section-title">صور اللافتة</div><div class="photo-strip" id="drawerPhotos"></div>' +
+    '<label class="photo-add"><input type="file" accept="image/*" multiple onchange="handleDrawerPhoto(this, \'' + assetId + '\')"><span>+ إضافة صورة</span></label>';
+  body.appendChild(wrap);
+  const strip = wrap.querySelector('#drawerPhotos');
+  if(!paths.length){ strip.innerHTML = '<div class="muted-small">مفيش صور لهذه اللافتة.</div>'; return; }
+  for(const pth of paths){
+    const u = await signedUrl(pth);
+    const d = document.createElement('div');
+    d.className = 'photo-chip';
+    d.innerHTML = (u ? '<img src="' + u + '" alt="">' : '<div class="photo-missing">؟</div>') +
+      '<button type="button" aria-label="حذف" onclick="deletePhoto(\'' + assetId + '\', \'' + pth + '\')">×</button>';
+    strip.appendChild(d);
+  }
+}
+async function handleDrawerPhoto(input, assetId){
+  const files = [...(input.files || [])].slice(0, 6);
+  const paths = [];
+  for(const f of files){
+    try{
+      const blob = await compressImage(f, 1400, 0.75);
+      const row = (DATA.survey||[]).find(x=>x._aid === assetId) || {};
+      const code = row.id || 'asset';
+      const path = RH.hotelId + '/' + code + '/' + Date.now() + '.jpg';
+      const r = await fetch(RH.url + '/storage/v1/object/sign-photos/' + path, {method:'POST', headers:{'apikey':RH.key,'Authorization':'Bearer '+RH.session.access_token,'Content-Type':'image/jpeg','x-upsert':'true'}, body: blob});
+      if(r.ok) paths.push(path);
+    }catch(e){}
+  }
+  if(!paths.length){ toast('تعذر رفع الصورة'); return; }
+  const row = (DATA.survey||[]).find(x=>x._aid === assetId) || {};
+  const all = ((row._photos)||[]).concat(paths);
+  try{ await rhPatch('assets?id=eq.' + assetId, {photo_paths: all}); }catch(e){}
+  toast('تم رفع الصور');
+  await rhLoadLive();
+  openDrawer(currentDrawerSignId);
+  renderSurvey();
+}
+
+/* ============ QR SCANNER ============ */
+let QR_STREAM = null, QR_RAF = null, QR_LIB = null;
+function openQrScanner(){
+  openModal(`
+    <div class="modal-head">
+      <div class="modal-title">مسح كود اللافتة</div>
+      <button class="modal-close" onclick="closeQrScanner()" aria-label="إغلاق">×</button>
+    </div>
+    <div class="modal-body">
+      <div class="field">
+        <label>كود اللافتة</label>
+        <input type="text" id="qrCode" placeholder="مثال: AS-001" autocomplete="off">
+        <div class="err-msg">اكتب كود صحيح</div>
+      </div>
+      <button class="btn-primary" type="button" onclick="submitQrCode()">فتح اللافتة</button>
+      <div class="qr-cam-wrap" id="qrCamWrap" style="display:none"><video id="qrVideo" playsinline muted></video><canvas id="qrCanvas" style="display:none"></canvas></div>
+      <button class="mini-btn" type="button" id="qrCamBtn" onclick="startQrCamera()">فتح الكاميرا</button>
+      <div class="muted-small" id="qrHint">لو الكاميرا مش متاحة، اكتب الكود فوق.</div>
+    </div>
+  `);
+}
+function closeQrScanner(){
+  if(QR_RAF){ cancelAnimationFrame(QR_RAF); QR_RAF = null; }
+  if(QR_STREAM){ QR_STREAM.getTracks().forEach(t=>t.stop()); QR_STREAM = null; }
+}
+function submitQrCode(){
+  const v = (document.getElementById('qrCode').value || '').trim().toUpperCase();
+  const row = (DATA.survey||[]).find(x=>String(x.id).toUpperCase() === v);
+  if(!row){ toast('مفيش لافتة بالكود ده'); return; }
+  closeModal(); closeQrScanner();
+  showPage('survey');
+  openDrawer(row.id);
+}
+function loadJsQr(){
+  return new Promise((resolve, reject)=>{
+    if(window.jsQR) return resolve(window.jsQR);
+    if(QR_LIB) return QR_LIB.then(resolve).catch(reject);
+    QR_LIB = new Promise((res, rej)=>{
+      const sc = document.createElement('script');
+      sc.src = 'https://cdn.jsdelivr.net/npm/jsqr@1.4.0/dist/jsQR.js';
+      sc.onload = ()=> res(window.jsQR);
+      sc.onerror = ()=> rej(new Error('lib'));
+      document.head.appendChild(sc);
+    });
+    QR_LIB.then(resolve).catch(reject);
+  });
+}
+async function startQrCamera(){
+  const wrap = document.getElementById('qrCamWrap');
+  const video = document.getElementById('qrVideo');
+  const hint = document.getElementById('qrHint');
+  try{
+    QR_STREAM = await navigator.mediaDevices.getUserMedia({video:{facingMode:'environment'}});
+    wrap.style.display = 'block';
+    video.srcObject = QR_STREAM; await video.play();
+    const detector = ('BarcodeDetector' in window) ? new BarcodeDetector({formats:['qr_code']}) : null;
+    const jsqr = detector ? null : await loadJsQr();
+    const cv = document.getElementById('qrCanvas');
+    const tick = async ()=>{
+      if(!QR_STREAM) return;
+      try{
+        let code = null;
+        if(detector){ const res = await detector.detect(video); if(res && res.length) code = res[0].rawValue; }
+        else if(jsqr && video.videoWidth){
+          cv.width = video.videoWidth; cv.height = video.videoHeight;
+          const ctx = cv.getContext('2d'); ctx.drawImage(video, 0, 0);
+          const img = ctx.getImageData(0, 0, cv.width, cv.height);
+          const found = jsqr(img.data, cv.width, cv.height);
+          if(found) code = found.data;
+        }
+        if(code){
+          const v = String(code).trim().toUpperCase().split('/').pop();
+          const row = (DATA.survey||[]).find(x=>String(x.id).toUpperCase() === v);
+          if(row){ closeQrScanner(); closeModal(); showPage('survey'); openDrawer(row.id); return; }
+          hint.textContent = 'الكود ' + code + ' مش تابع للافتات الفندق.';
+        }
+      }catch(e){}
+      QR_RAF = requestAnimationFrame(tick);
+    };
+    tick();
+  }catch(e){
+    hint.textContent = 'الكاميرا مش متاحة على الجهاز ده — استخدم الإدخال اليدوي.';
+  }
+}
+
 /* ============ DAILY SNAPSHOTS + KPI TREND ============ */
 async function rhSnapshot(){
   if(!RH.live || !RH.hotelId || !RH.session) return;
@@ -1959,6 +2174,7 @@ function openConfirmModal(title, msg, onConfirm){
    WIZARD: ADD SIGN
 ================================================================ */
 function openWizard(){
+  if(typeof WIZ_PHOTOS !== 'undefined') WIZ_PHOTOS.length = 0;
   state.wizardStep = 1;
   state.wizardData = {name:'', area:'', type:'', priority:'', photo:null};
   renderWizard();
@@ -2009,6 +2225,12 @@ function renderWizard(){
               <option ${d.type==='طوارئ'?'selected':''}>طوارئ</option>
             </select>
             <div class="err-msg">هذا الحقل مطلوب</div>
+          </div>
+          <div class="field">
+            <label>صور اللافتة (اختياري)</label>
+            <label class="photo-add"><input type="file" accept="image/*" multiple onchange="handlePhotoPick(this)"><span>+ إضافة صور</span></label>
+            <div class="wiz-photos" id="wPhotosPreview"></div>
+            <div class="muted-small">تتصغّر تلقائيًا لأقصى 1400px وتُرفع مع حفظ اللافتة.</div>
           </div>
         </div>
       `:''}
@@ -2107,7 +2329,7 @@ async function wizardSubmit(){
   const newId = `G-${String(Math.floor(Math.random()*900)+100)}`;
   if(RH.live && RH.canWrite){
     try{
-      await rhPost('assets', {
+      const created = await rhPost('assets', {
         hotel_id: RH.hotelId,
         zone_id: (RH.zoneByName || {})[d.area] || RH.firstZoneId || null,
         code: newId,
@@ -2117,6 +2339,12 @@ async function wizardSubmit(){
         status: 'active',
         notes: 'أولوية: ' + (d.priority || 'متوسطة')
       });
+      const assetId = (created && created[0] && created[0].id) || null;
+      if(assetId && WIZ_PHOTOS.length){
+        const paths = await uploadPhotos(newId);
+        if(paths.length) await rhPatch('assets?id=eq.' + assetId, {photo_paths: paths});
+      }
+      WIZ_PHOTOS.length = 0;
       await rhLoadLive();
       closeModal();
       toast('تمت إضافة اللافتة ' + newId);
@@ -2514,6 +2742,20 @@ window.addEventListener('offline', ()=>showLoadError('النت فصل. البي�
 window.addEventListener('online', ()=>{ hideLoadError(); retryLoad(); });
 document.addEventListener('DOMContentLoaded', ()=>{
   setTimeout(()=>{ addUpgradeButtons(); }, 300);
+/* photo strip inside the sign drawer */
+(function(){
+  const base = openDrawer;
+  openDrawer = function(id, kind){
+    base(id, kind);
+    try{
+      if(RH.live){
+        const row = (DATA.survey || []).find(x=>x.id === id);
+        if(row && row._aid) setTimeout(()=>appendPhotoStrip(row._aid), 80);
+      }
+    }catch(e){}
+  };
+})();
+
   const btn = document.getElementById('notifBtn');
   if(!btn) return;
   btn.addEventListener('click', e=>{
@@ -2723,7 +2965,7 @@ async function rhLoadLive(){
     id: a.code, name: a.name, area: zoneName[a.zone_id] || a.location || '—',
     status: RH_ASSET_STATUS[a.status] || a.status, priority: 'متوسطة',
     type: RH_ASSET_TYPE[a.category] || a.category || 'إرشادية', updated: rhDate(a.updated_at || a.created_at),
-    _ts: a.updated_at || a.created_at
+    _ts: a.updated_at || a.created_at, _aid: a.id, _photos: a.photo_paths || []
   }));
   RH.assetByCode = {}; assets.forEach(a=>{ RH.assetByCode[a.code] = a.id; });
   DATA.assets = assets.map(a=>({
