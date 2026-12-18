@@ -459,7 +459,20 @@ export default {
             'FROM saas_survey_records r JOIN saas_survey_zones z ON z.id=r.zone_id AND z.hotel_id=r.hotel_id '+
             'WHERE '+where+' ORDER BY CASE r.priority WHEN \'urgent\' THEN 0 WHEN \'high\' THEN 1 WHEN \'normal\' THEN 2 ELSE 3 END,r.sign_code LIMIT ? OFFSET ?'
           ).bind(...params,pageSize,(page-1)*pageSize).all();
-          return json({ok:true,records:rows.results||[],pagination:{page,pageSize,total:Number(totalRow?.n||0),totalPages:Math.ceil(Number(totalRow?.n||0)/pageSize)}});
+          const records=rows.results||[];
+          if(records.length){
+            const recordIds=records.map(record=>record.id);
+            const photoRows=await db.prepare(
+              'SELECT survey_record_id,photo_type,caption,created_at FROM saas_survey_photos WHERE hotel_id=? AND survey_record_id IN ('+recordIds.map(()=>'?').join(',')+') ORDER BY created_at'
+            ).bind(hotelId,...recordIds).all();
+            const photosByRecord=new Map();
+            for(const photo of photoRows.results||[]){
+              if(!photosByRecord.has(photo.survey_record_id))photosByRecord.set(photo.survey_record_id,[]);
+              photosByRecord.get(photo.survey_record_id).push(photo);
+            }
+            for(const record of records)record.photos=photosByRecord.get(record.id)||[];
+          }
+          return json({ok:true,records,pagination:{page,pageSize,total:Number(totalRow?.n||0),totalPages:Math.ceil(Number(totalRow?.n||0)/pageSize)}});
         }
         if (isZones) {
           if (req.method !== 'POST' || !canSurvey) return bad('role_forbidden',403);
