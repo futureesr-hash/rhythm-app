@@ -1,0 +1,76 @@
+name: RHYTHM Staging Worker Release
+
+on:
+  workflow_dispatch:
+    inputs:
+      confirm:
+        description: "Explicitly authorize backup, pending D1 migrations, and Worker deploy to Staging only"
+        required: true
+        type: choice
+        options:
+          - "NO"
+          - "DEPLOY_STAGING_ONLY"
+
+permissions:
+  contents: read
+
+concurrency:
+  group: rhythm-staging-worker-release
+  cancel-in-progress: false
+
+jobs:
+  release-staging:
+    if: github.ref == 'refs/heads/fix/saas-staging-hardening' && inputs.confirm == 'DEPLOY_STAGING_ONLY'
+    runs-on: ubuntu-latest
+    environment: staging
+    steps:
+      - name: Checkout approved Staging branch
+        uses: actions/checkout@v4
+        with:
+          ref: fix/saas-staging-hardening
+
+      - name: Verify fixed Staging targets and credentials
+        env:
+          CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+          CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_PAGES_API_TOKEN }}
+        run: |
+          set -euo pipefail
+          test -n "$CLOUDFLARE_ACCOUNT_ID" || { echo "Missing staging environment secret: CLOUDFLARE_ACCOUNT_ID"; exit 1; }
+          test -n "$CLOUDFLARE_API_TOKEN" || { echo "Missing staging environment secret: CLOUDFLARE_PAGES_API_TOKEN"; exit 1; }
+          grep -Fx 'name = "rhythm-hotels-sync-staging"' hotels/sync/wrangler.staging.toml
+          grep -Fx 'database_name = "rhythm-hotels-staging"' hotels/sync/wrangler.staging.toml
+          grep -Fx 'database_id = "1f7d80e1-29c9-4c75-b2cd-b25380b6f90a"' hotels/sync/wrangler.staging.toml
+          test ! -f hotels/sync/wrangler.toml || true
+          echo "Staging target identity verified from committed config."
+
+      - name: Export Staging D1 backup before writes
+        uses: cloudflare/wrangler-action@v3
+        with:
+          apiToken: ${{ secrets.CLOUDFLARE_PAGES_API_TOKEN }}
+          accountId: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+          workingDirectory: hotels/sync
+          command: d1 export rhythm-hotels-staging --remote --output=staging-before-release.sql --config wrangler.staging.toml
+
+      - name: Preserve pre-release backup
+        uses: actions/upload-artifact@v4
+        with:
+          name: rhythm-staging-d1-before-release-${{ github.run_id }}
+          path: hotels/sync/staging-before-release.sql
+          if-no-files-found: error
+          retention-days: 14
+
+      - name: Apply pending migrations to Staging D1 only
+        uses: cloudflare/wrangler-action@v3
+        with:
+          apiToken: ${{ secrets.CLOUDFLARE_PAGES_API_TOKEN }}
+          accountId: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+          workingDirectory: hotels/sync
+          command: d1 migrations apply rhythm-hotels-staging --remote --config wrangler.staging.toml
+
+      - name: Deploy Staging Worker only
+        uses: cloudflare/wrangler-action@v3
+        with:
+          apiToken: ${{ secrets.CLOUDFLARE_PAGES_API_TOKEN }}
+          accountId: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+          workingDirectory: hotels/sync
+          command: deploy --config wrangler.staging.toml
