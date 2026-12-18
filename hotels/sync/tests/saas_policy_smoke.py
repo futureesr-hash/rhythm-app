@@ -47,8 +47,11 @@ def main():
     assert "'/api/saas/warranties','PATCH'" in portal
 
     # All operational lists expose bounded page size and total-count metadata.
-    for key in ("assets", "tasks", "requests", "warranties", "records", "invitations", "members"):
+    for key in ("assets", "tasks", "warranties", "records", "invitations", "members"):
         assert f"{key}:rows.results||[]" in source or f"{key}:rows.results || []" in source
+    # Purchase requests are normalized into a local array so line items can be attached.
+    assert "const requests=rows.results||[]" in source
+    assert "return json({ok:true,requests,pagination:" in source
     assert source.count("pagination:{page,pageSize,total,totalPages:Math.ceil(total/pageSize)}") >= 7
 
     # Downgrade grace is recorded and enforced for excess hotels and users.
