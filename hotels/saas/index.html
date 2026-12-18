@@ -512,17 +512,13 @@ async function loadSurveyRecords(){
  const params=new URLSearchParams({hotelId,page:String(listPages.surveyRecords||1),pageSize:'50'});
  if($('surveyZoneFilter').value)params.set('zoneId',$('surveyZoneFilter').value);
  if($('surveyStatusFilter').value)params.set('status',$('surveyStatusFilter').value);
+ if($('surveyPriorityFilter').value)params.set('priority',$('surveyPriorityFilter').value);
+ const query=String($('surveyQuickSearch')?.value||'').trim();if(query)params.set('q',query);
  const d=await call('/api/saas/survey-records?'+params.toString());const rows=d.records||[];
  $('surveyRecordCount').textContent=Number(d.pagination?.total??rows.length);
  $('surveyPendingCount').textContent=rows.filter(x=>x.status==='draft'||x.status==='submitted').length;
- const query=String($('surveyQuickSearch')?.value||'').trim().toLocaleLowerCase('ar');
- const filtered=rows.filter(x=>{
-  if($('surveyPriorityFilter').value&&x.priority!==$('surveyPriorityFilter').value)return false;
-  if(!query)return true;
-  return [x.sign_code,x.category,x.zone_name,x.location,x.sub_location,x.material,x.notes]
-   .some(value=>String(value||'').toLocaleLowerCase('ar').includes(query));
- });
- const count=$('surveyVisibleCount');if(count)count.textContent='عرض '+filtered.length+' من '+rows.length+' سجل في الصفحة الحالية · إجمالي الفندق '+Number(d.pagination?.total??rows.length);
+ const filtered=rows;
+ const count=$('surveyVisibleCount');if(count)count.textContent='عرض '+filtered.length+' من '+Number(d.pagination?.total??rows.length)+' سجل مطابق للبحث';
  const canReview=['hotel_admin','manager'].includes(currentRole);
  surveyRecordCache=new Map(filtered.map(x=>[x.id,x]));
  $('surveyRecordList').innerHTML=filtered.length?filtered.map(x=>'<article class="workflow-card" data-survey-record="'+esc(x.id)+'"><div class="workflow-head"><strong>'+esc(x.sign_code)+' — '+esc(x.category)+'</strong><span class="pill">'+esc(surveyStatusLabel[x.status]||x.status)+'</span></div><div class="workflow-meta"><span>المنطقة: '+esc(x.zone_name)+'</span><span>الموقع: '+esc(x.location)+(x.sub_location?' · '+esc(x.sub_location):'')+'</span><span>الأولوية: '+esc(surveyPriorityLabel[x.priority]||x.priority)+'</span></div><div class="workflow-meta"><span>المقاس: '+[x.width,x.height,x.depth].map(v=>v===null?'—':esc(v)).join(' × ')+' '+esc(x.measurement_unit||'سم')+'</span><span>الخامة: '+esc(x.material||'—')+'</span><span>الإضاءة: '+esc(x.lighting||'—')+'</span></div>'+(x.notes?'<p class="workflow-description">'+esc(x.notes)+'</p>':'')+'<div class="workflow-actions"><button type="button" class="secondary" data-survey-details>عرض التفاصيل</button>'+(canReview?'<label>حالة المراجعة</label><div class="actions"><select data-survey-status>'+options(['draft','submitted','reviewed','changes_requested','approved'],x.status)+'</select><button type="button" class="secondary" data-survey-review>حفظ الحالة</button></div>':'')+'</div></article>').join(''):'<p class="empty-state">لا توجد سجلات مطابقة للفلاتر. جرّب تغيير البحث أو الفلاتر.</p>';
@@ -792,7 +788,7 @@ $('printSurveyReport').onclick=()=>printSurveyReport();
 $('surveyDashboardRefresh').onclick=()=>loadSurveyDashboardSummary().catch(e=>{$('surveyDashboardNote').textContent='تعذر تحديث المؤشرات: '+e.message});
 $('reloadSurvey').onclick=()=>loadSurvey().catch(e=>message('surveyMsg',e.message,true));
 $('surveyZoneFilter').onchange=()=>loadSurveyRecords().catch(e=>message('surveyMsg',e.message,true));
-let surveySearchTimer=null;$('surveyQuickSearch').oninput=()=>{clearTimeout(surveySearchTimer);surveySearchTimer=setTimeout(()=>loadSurveyRecords().catch(e=>message('surveyMsg',e.message,true)),250)};
+let surveySearchTimer=null;$('surveyQuickSearch').oninput=()=>{clearTimeout(surveySearchTimer);surveySearchTimer=setTimeout(()=>{listPages.surveyRecords=1;loadSurveyRecords().catch(e=>message('surveyMsg',e.message,true))},300)};
 $('surveyStatusFilter').onchange=()=>loadSurveyRecords().catch(e=>message('surveyMsg',e.message,true));
 $('surveyPriorityFilter').onchange=()=>loadSurveyRecords().catch(e=>message('surveyMsg',e.message,true));
 function showSurveyRecordEdit(record){
