@@ -395,7 +395,7 @@ export default {
 
 
       /* ---------- SaaS: سجل أصول الفندق ---------- */
-      if (path === '/api/saas/assets' && (req.method === 'GET' || req.method === 'POST')) {
+      if (path === '/api/saas/assets' && ['GET','POST','PATCH'].includes(req.method)) {
         const a = await saasAuth(req,db);
         if (a.err) return bad(a.err.error, a.err.status);
         const b = req.method === 'POST' ? await req.json().catch(() => null) : null;
@@ -404,6 +404,29 @@ export default {
         if (!access) return bad('hotel_access_denied',403);
         if (req.method !== 'GET' && !(await subscriptionIsActive(db,access.organization_id))) return bad('subscription_inactive',402);
         if (req.method !== 'GET') { const entitlement = await organizationWriteEntitlement(db,access.organization_id,a.user.user_id,hotelId); if (!entitlement.allowed) return bad(entitlement.reason,403,{dimension:entitlement.dimension}); }
+        if (req.method === 'PATCH') {
+          if (!['hotel_admin','manager','engineer'].includes(access.role)) return bad('role_forbidden',403);
+          const assetId=String(b?.assetId||'');
+          const current=await db.prepare('SELECT id,asset_code,name,category,location,status,notes FROM saas_assets WHERE id=? AND hotel_id=?').bind(assetId,hotelId).first();
+          if(!current) return bad('asset_not_found',404);
+          const assetCode=b?.assetCode===undefined?current.asset_code:cleanText(b.assetCode,80);
+          const name=b?.name===undefined?current.name:cleanText(b.name,160);
+          const category=b?.category===undefined?current.category:cleanText(b.category,80);
+          const location=b?.location===undefined?current.location:cleanText(b.location,160);
+          const notes=b?.notes===undefined?current.notes:cleanText(b.notes,1000);
+          const status=b?.status===undefined?current.status:(['active','damaged','under_maintenance','retired'].includes(b.status)?b.status:null);
+          if(!assetCode||!name||!status) return bad('valid_asset_code_name_and_status_required');
+          try {
+            await db.prepare('UPDATE saas_assets SET asset_code=?,name=?,category=?,location=?,status=?,notes=?,updated_at=? WHERE id=? AND hotel_id=?')
+              .bind(assetCode,name,category,location,status,notes,Date.now(),assetId,hotelId).run();
+          } catch(e) {
+            if(String(e?.message||'').toLowerCase().includes('unique')) return bad('asset_code_already_exists',409);
+            throw e;
+          }
+          await db.prepare('INSERT INTO saas_audit_events(id,organization_id,hotel_id,actor_user_id,action,entity_type,entity_id,metadata_json,created_at) VALUES(?,?,?,?,?,?,?,?,?)')
+            .bind(crypto.randomUUID(),access.organization_id,hotelId,a.user.user_id,'asset.updated','asset',assetId,JSON.stringify({status}),Date.now()).run();
+          return json({ok:true,asset:{id:assetId,hotelId,assetCode,name,category,location,status,notes}});
+        }
         if (req.method === 'GET') {
           const page=Math.max(1,Number.parseInt(url.searchParams.get('page')||'1',10)||1);
           const pageSize=Math.min(100,Math.max(1,Number.parseInt(url.searchParams.get('pageSize')||'50',10)||50));
@@ -551,7 +574,7 @@ export default {
       }
 
       /* ---------- SaaS: ضمان الأصول ---------- */
-      if (path === '/api/saas/warranties' && (req.method === 'GET' || req.method === 'POST')) {
+      if (path === '/api/saas/warranties' && ['GET','POST','PATCH'].includes(req.method)) {
         const a=await saasAuth(req,db);
         if (a.err) return bad(a.err.error, a.err.status);
         const b=req.method==='POST'?await req.json().catch(()=>null):null;
@@ -560,6 +583,23 @@ export default {
         if(!access) return bad('hotel_access_denied',403);
         if (req.method !== 'GET' && !(await subscriptionIsActive(db,access.organization_id))) return bad('subscription_inactive',402);
         if (req.method !== 'GET') { const entitlement = await organizationWriteEntitlement(db,access.organization_id,a.user.user_id,hotelId); if (!entitlement.allowed) return bad(entitlement.reason,403,{dimension:entitlement.dimension}); }
+        if(req.method==='PATCH'){
+          if(!['hotel_admin','manager','engineer'].includes(access.role)) return bad('role_forbidden',403);
+          const warrantyId=String(b?.warrantyId||'');
+          const current=await db.prepare('SELECT id,asset_id,supplier,reference_number,starts_at,expires_at,notes FROM saas_asset_warranties WHERE id=? AND hotel_id=?').bind(warrantyId,hotelId).first();
+          if(!current) return bad('warranty_not_found',404);
+          const startsAt=b?.startsAt===undefined?current.starts_at:(b.startsAt===null||b.startsAt===''?null:Number(b.startsAt));
+          const expiresAt=b?.expiresAt===undefined?current.expires_at:(b.expiresAt===null||b.expiresAt===''?null:Number(b.expiresAt));
+          if((startsAt!==null&&!Number.isFinite(startsAt))||(expiresAt!==null&&!Number.isFinite(expiresAt))||(startsAt!==null&&expiresAt!==null&&expiresAt<startsAt)) return bad('invalid_warranty_dates');
+          const supplier=b?.supplier===undefined?current.supplier:cleanText(b.supplier,160);
+          const referenceNumber=b?.referenceNumber===undefined?current.reference_number:cleanText(b.referenceNumber,120);
+          const notes=b?.notes===undefined?current.notes:cleanText(b.notes,1000);
+          await db.prepare('UPDATE saas_asset_warranties SET supplier=?,reference_number=?,starts_at=?,expires_at=?,notes=?,updated_at=? WHERE id=? AND hotel_id=?')
+            .bind(supplier,referenceNumber,startsAt,expiresAt,notes,Date.now(),warrantyId,hotelId).run();
+          await db.prepare('INSERT INTO saas_audit_events(id,organization_id,hotel_id,actor_user_id,action,entity_type,entity_id,metadata_json,created_at) VALUES(?,?,?,?,?,?,?,?,?)')
+            .bind(crypto.randomUUID(),access.organization_id,hotelId,a.user.user_id,'warranty.updated','warranty',warrantyId,JSON.stringify({assetId:current.asset_id,expiresAt}),Date.now()).run();
+          return json({ok:true,warranty:{id:warrantyId,hotelId,assetId:current.asset_id,startsAt,expiresAt,supplier,referenceNumber,notes}});
+        }
         if(req.method==='GET'){
           const page=Math.max(1,Number.parseInt(url.searchParams.get('page')||'1',10)||1);
           const pageSize=Math.min(100,Math.max(1,Number.parseInt(url.searchParams.get('pageSize')||'50',10)||50));

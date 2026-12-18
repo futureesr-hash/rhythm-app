@@ -30,6 +30,22 @@ def main():
     assert "DELETE FROM saas_invitations WHERE id=? AND hotel_id=? AND accepted_at IS NULL" in source
     assert "subscriptionIsActive(db,invitationHotel.organization_id)" in source
 
+    # Stage 4: asset and warranty updates are hotel-scoped, role-gated and audited.
+    assert "path === '/api/saas/assets' && ['GET','POST','PATCH'].includes(req.method)" in source
+    assert "SELECT id,asset_code,name,category,location,status,notes FROM saas_assets WHERE id=? AND hotel_id=?" in source
+    assert "UPDATE saas_assets SET asset_code=?,name=?,category=?,location=?,status=?,notes=?,updated_at=? WHERE id=? AND hotel_id=?" in source
+    assert "asset.updated" in source
+    assert "path === '/api/saas/warranties' && ['GET','POST','PATCH'].includes(req.method)" in source
+    assert "SELECT id,asset_id,supplier,reference_number,starts_at,expires_at,notes FROM saas_asset_warranties WHERE id=? AND hotel_id=?" in source
+    assert "UPDATE saas_asset_warranties SET supplier=?,reference_number=?,starts_at=?,expires_at=?,notes=?,updated_at=? WHERE id=? AND hotel_id=?" in source
+    assert "warranty.updated" in source
+    # Portal exposes edit/save controls for both inventory records and warranties.
+    portal = (WORKER.parent.parent / "saas" / "index.html").read_text(encoding="utf-8")
+    assert "data-asset-save" in portal
+    assert "data-warranty-save" in portal
+    assert "'/api/saas/assets','PATCH'" in portal
+    assert "'/api/saas/warranties','PATCH'" in portal
+
     # All operational lists expose bounded page size and total-count metadata.
     for key in ("assets", "tasks", "requests", "warranties", "records", "invitations", "members"):
         assert f"{key}:rows.results||[]" in source or f"{key}:rows.results || []" in source
