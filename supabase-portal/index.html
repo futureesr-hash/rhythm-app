@@ -181,6 +181,9 @@ tbody tr.clickable{cursor:pointer}
 .thumb{width:40px;height:40px;border-radius:8px;background:var(--green-light);
   color:var(--green-dark);display:flex;align-items:center;justify-content:center;
   font-size:11px;font-weight:700;flex-shrink:0}
+.task-status{appearance:none;-webkit-appearance:none;border:1px solid var(--line,#e5e7eb);background:#fff url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='10' height='6' viewBox='0 0 10 6'><path d='M1 1l4 4 4-4' fill='none' stroke='%236b7280' stroke-width='1.5' stroke-linecap='round'/></svg>") no-repeat left 10px center;border-radius:999px;padding:5px 12px;padding-left:26px;font:inherit;font-size:12px;font-weight:600;color:var(--ink,#1f2937);cursor:pointer;outline:none;transition:border-color .15s,box-shadow .15s}
+.task-status:hover{border-color:var(--green,#6bbf3a)}
+.task-status:focus-visible{border-color:var(--green,#6bbf3a);box-shadow:0 0 0 3px rgba(107,191,58,.18)}
 .badge{display:inline-flex;align-items:center;gap:4px;padding:4px 10px;
   border-radius:999px;font-size:12px;font-weight:600}
 .b-green{background:#E3F5D8;color:#2D7A3F}
@@ -2425,6 +2428,7 @@ async function rhSetTaskStatus(id, status){
 }
 
 function rhDate(v){ if(!v) return '—'; try{ return new Date(v).toLocaleDateString('ar-EG-u-nu-latn'); }catch(e){ return '—'; } }
+const RH_ASSET_TYPE = {signage:'إرشادية', direction:'إرشادية', warning:'تحذيرية', info:'تعريفية', emergency:'طوارئ', safety:'تحذيرية'};
 const RH_ASSET_STATUS = {active:'معتمد', damaged:'تالف', under_maintenance:'معلق', retired:'غير مبدوء'};
 const RH_ASSET_COND = {active:'ممتازة', damaged:'تالفة', under_maintenance:'تحت الصيانة', retired:'مستبعدة'};
 const RH_TASK_STATUS = {open:'جديدة', in_progress:'قيد التنفيذ', blocked:'معلقة', completed:'مكتملة', cancelled:'ملغية'};
@@ -2454,7 +2458,7 @@ async function rhLoadLive(){
   DATA.survey = assets.map(a=>({
     id: a.code, name: a.name, area: zoneName[a.zone_id] || a.location || '—',
     status: RH_ASSET_STATUS[a.status] || a.status, priority: 'متوسطة',
-    type: a.category || 'إرشادية', updated: rhDate(a.updated_at || a.created_at)
+    type: RH_ASSET_TYPE[a.category] || a.category || 'إرشادية', updated: rhDate(a.updated_at || a.created_at)
   }));
   RH.assetByCode = {}; assets.forEach(a=>{ RH.assetByCode[a.code] = a.id; });
   DATA.assets = assets.map(a=>({
