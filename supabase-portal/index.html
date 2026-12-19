@@ -994,9 +994,12 @@ thead th{position:sticky;top:64px;background:#F0F4EC;z-index:3}
     <div class="page-header">
       <div class="page-header-text">
         <h1 class="page-title">الفنادق</h1>
-        <p class="page-desc">إضافة فندق جديد وإنشاء مدير له من غير أي عمل يدوي في لوحة Supabase.</p>
+        <p class="page-desc">كل فنادق الفرع. أضف الفندق، وبعدها مدير له، وهو يضيف فريقه.</p>
       </div>
       <button class="btn-primary" type="button" onclick="openAddHotelModal()">+ إضافة فندق</button>
+    </div>
+    <div class="info-card" style="margin-bottom:14px;padding:12px 16px">
+      <div style="font-size:13px;color:var(--muted)">الخطوات: <strong>١</strong> أضف الفندق &nbsp;←&nbsp; <strong>٢</strong> «إضافة مدير» للفندق &nbsp;←&nbsp; <strong>٣</strong> المدير يدعو فريقه من «فريق الفندق».</div>
     </div>
     <div class="table-card"><div id="hotelsTable"></div></div>
   </section>
@@ -1953,6 +1956,17 @@ async function rhRpc(fn, body){
   if(!r.ok) throw new Error(j.message || ('HTTP ' + r.status));
   return j;
 }
+function rhOpenHotel(id){
+  const sel = document.getElementById('hotelSelect');
+  if(sel){
+    sel.value = id;
+    sel.dispatchEvent(new Event('change',{bubbles:true}));
+    showPage('home');
+    toast('تم فتح الفندق');
+  }else{
+    toast('مبدّل الفنادق مش ظاهر لحسابك');
+  }
+}
 function renderHotels(){
   const box = document.getElementById('hotelsTable');
   if(!box) return;
@@ -1961,15 +1975,17 @@ function renderHotels(){
     box.innerHTML = emptyHTML('مفيش فنادق مسجلة','ابدأ بإضافة أول فندق وبعدها مدير له.','إضافة فندق','openAddHotelModal()');
     return;
   }
-  box.innerHTML = `<table><thead><tr><th>الفندق</th><th>المدينة</th><th>المنظمة</th><th>إجراء</th></tr></thead><tbody>
+  const PLAN_AR = {basic:'الأساسية', professional:'الاحترافية', enterprise:'المؤسسية'};
+  const cur = RH.hotelId;
+  box.innerHTML = `<table><thead><tr><th>الفندق</th><th>المدينة</th><th>الباقة</th><th>إجراءات</th></tr></thead><tbody>
     ${rows.map(h=>`<tr>
-      <td data-label="الفندق">${h.name}</td>
+      <td data-label="الفندق"><strong>${h.name}</strong>${h.id===cur?' <span class="badge b-green" style="margin-right:6px"><span class="dot"></span>مفتوح الآن</span>':''}</td>
       <td data-label="المدينة">${h.city || '—'}</td>
-      <td data-label="المنظمة">${h.organization_name || '—'}</td>
-      <td data-label="إجراء">${rowMenu([
-        {label:'إضافة مدير للفندق', action:`openAddUserModal('${h.id}','${(h.name||'').replace(/'/g,'')}')`},
-        {label:'نسخ معرّف الفندق', action:`navigator.clipboard && navigator.clipboard.writeText('${h.id}'); toast('تم نسخ المعرّف')`}
-      ])}</td>
+      <td data-label="الباقة">${PLAN_AR[h.plan] || h.plan || '—'}</td>
+      <td data-label="إجراءات" style="white-space:nowrap">
+        <button class="mini-btn" onclick="openAddUserModal('${h.id}','${(h.name||'').replace(/'/g,'')}')">إضافة مدير</button>
+        ${h.id===cur ? '' : `<button class="mini-btn" onclick="rhOpenHotel('${h.id}')">فتح</button>`}
+      </td>
     </tr>`).join('')}
   </tbody></table>`;
 }
@@ -2515,8 +2531,8 @@ function renderWizard(){
               <label class="radio-card ${d.priority==='عالية'?'selected':''}">
                 <input type="radio" name="wPrio" value="عالية" ${d.priority==='عالية'?'checked':''}> عالية
               </label>
-              <label class="radio-card ${d.priority==='متوسطة'?'selected':''}">
-                <input type="radio" name="wPrio" value="متوسطة" ${d.priority==='متوسطة'?'checked':''}> متوسطة
+              <label class="radio-card ${(!d.priority || d.priority==='متوسطة')?'selected':''}">
+                <input type="radio" name="wPrio" value="متوسطة" ${(!d.priority || d.priority==='متوسطة')?'checked':''}> متوسطة
               </label>
               <label class="radio-card ${d.priority==='منخفضة'?'selected':''}">
                 <input type="radio" name="wPrio" value="منخفضة" ${d.priority==='منخفضة'?'checked':''}> منخفضة
@@ -2556,6 +2572,10 @@ function renderWizard(){
   }
 }
 
+function rhFocusError(sel){
+  const el = document.querySelector(sel);
+  if(el && el.scrollIntoView) el.scrollIntoView({block:'center', behavior:'smooth'});
+}
 function wizardNext(){
   const step = state.wizardStep;
   const d = state.wizardData;
@@ -2564,9 +2584,9 @@ function wizardNext(){
     const name = $('#wName').value.trim();
     const type = $('#wType').value;
     let ok = true;
-    if(!name){ $('#wName').closest('.field').classList.add('error'); ok=false; }
-    if(!type){ $('#wType').closest('.field').classList.add('error'); ok=false; }
-    if(!ok) return;
+    if(!name){ $('#wName').closest('.field').classList.add('error'); ok=false; rhFocusError('#wName'); }
+    if(!type){ $('#wType').closest('.field').classList.add('error'); ok=false; if(!name) rhFocusError('#wType'); }
+    if(!ok){ if(!name) {} return; }
     d.name = name; d.type = type;
     state.wizardStep = 2;
     renderWizard();
@@ -2590,8 +2610,16 @@ function wizardBack(){
 
 async function wizardSubmit(){
   if(rhNeedAuth()) return;
+  const btn = [...document.querySelectorAll('#modal .modal-foot button')].find(b=>b.textContent.trim()==='إضافة اللافتة');
+  if(btn && btn.dataset.busy) return;
+  if(btn){ btn.dataset.busy = '1'; btn.disabled = true; btn.textContent = 'جاري الحفظ…'; }
   const d = state.wizardData;
-  const newId = `G-${String(Math.floor(Math.random()*900)+100)}`;
+  const used = {};
+  (DATA.survey||[]).forEach(x=>{ used[String(x.id).toUpperCase()] = 1; });
+  (DATA.assets||[]).forEach(x=>{ used[String(x.id).toUpperCase()] = 1; });
+  let n = 1;
+  while(used[('G-' + n).toUpperCase()]) n++;
+  const newId = 'G-' + n;
   if(RH.live && RH.canWrite){
     try{
       const created = await rhPost('assets', {
@@ -2610,12 +2638,13 @@ async function wizardSubmit(){
         if(paths.length) await rhPatch('assets?id=eq.' + assetId, {photo_paths: paths});
       }
       WIZ_PHOTOS.length = 0;
-      await rhLoadLive();
       closeModal();
       toast('تمت إضافة اللافتة ' + newId);
       showPage('survey');
+      rhLoadLive().then(()=>{ if(state.page==='survey') renderSurvey(); }).catch(()=>{});
       return;
     }catch(e){
+      if(btn){ btn.dataset.busy = ''; btn.disabled = false; btn.textContent = 'إضافة اللافتة'; }
       toast('تعذر إضافة اللافتة: ' + rhFriendly(e));
       return;
     }
@@ -4131,7 +4160,7 @@ async function rhLoadLive(){
   DATA.workOrders = workOrders || [];
   try{ rhUpdateProjectsBadge(); }catch(e){}
   try{ rhRenderHomeBlocks(); }catch(e){}
-  try{ DATA.hotels = await rhGet('hotels?select=id,name,city,organization_name&order=created_at'); }catch(e){ DATA.hotels = []; }
+  try{ DATA.hotels = await rhGet('hotels?select=id,name,city,organization_name,plan,status&order=created_at'); }catch(e){ DATA.hotels = []; }
   RH.zoneCount = zones.length;
   await rhLoadHotelAndPlans();
   rhSetupHotelSwitch();
