@@ -2884,7 +2884,7 @@ function openSettingsModal(section){
 function upgradePlan(){
   openConfirmModal(
     'ترقية الباقة',
-    'سيتم الانتقال إلى الباقة المؤسسية بـ ٧٥٠٠ ر.س سنويًا. هل تريد المتابعة؟',
+    'سيتم إرسال طلب للانتقال إلى الباقة المؤسسية. السعر يُحدَّد مع مشغّل المنصة. هل تريد المتابعة؟',
     ()=>toast('تم إرسال طلب الترقية — سيتم التواصل معك')
   );
 }
@@ -3544,7 +3544,7 @@ function renderSubscription(){
   pane.innerHTML = `
     <div class="info-card" style="margin-bottom:16px">
       <div class="info-title">الباقة الحالية: ${cur ? cur.name_ar : (current ? (PLAN_LABEL[current]||current) : 'مش محددة')}</div>
-      <div class="info-desc">${cur ? cur.price_year + ' ر.س / سنة' : 'الباقة مش محددة في بيانات الفندق'}</div>
+      <div class="info-desc">${cur ? (cur.price_year ? cur.price_year + ' ج.م / سنة' : 'السعر يُحدَّد') : 'الباقة مش محددة في بيانات الفندق'}</div>
       ${cur ? `<table style="width:100%;margin-top:12px;font-size:13px">
         <tr><td>المناطق</td><td style="text-align:left">${usage.zones} من ${cur.max_zones ?? '—'}</td></tr>
         <tr><td>اللافتات</td><td style="text-align:left">${usage.signs} من ${cur.max_signs ?? '—'}</td></tr>
@@ -3555,7 +3555,7 @@ function renderSubscription(){
       ${plans.map(p=>`
         <div class="plan-card ${p.id===current?'current':''}">
           <div class="plan-name">${p.name_ar}${p.id===current?' <span class="badge b-green" style="margin-right:8px"><span class="dot"></span>حالية</span>':''}</div>
-          <div class="plan-price">${p.price_year}<span> ر.س / سنة</span></div>
+          <div class="plan-price">${p.price_year ? p.price_year + '<span> ج.م / سنة</span>' : '<span>السعر يُحدَّد</span>'}</div>
           <ul class="plan-features">
             <li>حتى ${p.max_zones ?? '—'} منطقة</li>
             <li>حتى ${p.max_signs ?? '—'} لافتة</li>
