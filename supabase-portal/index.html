@@ -3050,7 +3050,8 @@ function rhAlertDays(){
   return (v === null || v === undefined) ? 3 : Number(v);
 }
 function rhOpenWorkOrders(){
-  return (DATA.workOrders || []).filter(w => w.status !== 'delivered' && w.status !== 'cancelled');
+  // Installed, delivered, and cancelled orders are no longer active dashboard work.
+  return (DATA.workOrders || []).filter(w => !['installed','delivered','cancelled'].includes(w.status));
 }
 function rhWoOverdue(){
   return rhOpenWorkOrders().filter(w=>{
