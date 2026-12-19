@@ -3434,8 +3434,8 @@ async function rhSetTaskStatus(id, status){
 
 function rhDate(v){ if(!v) return '—'; try{ return new Date(v).toLocaleDateString('ar-EG-u-nu-latn'); }catch(e){ return '—'; } }
 const RH_ASSET_TYPE = {signage:'إرشادية', direction:'إرشادية', warning:'تحذيرية', info:'تعريفية', emergency:'طوارئ', safety:'تحذيرية'};
-const RH_ASSET_STATUS = {active:'معتمد', damaged:'تالف', under_maintenance:'معلق', retired:'غير مبدوء'};
-const RH_ASSET_COND = {active:'ممتازة', damaged:'تالفة', under_maintenance:'تحت الصيانة', retired:'مستبعدة'};
+const RH_ASSET_STATUS = {active:'معتمد', damaged:'تالف', under_maintenance:'معلق', retired:'غير مبدوء', planned:'مطلوب'};
+const RH_ASSET_COND = {active:'ممتازة', damaged:'تالفة', under_maintenance:'تحت الصيانة', retired:'مستبعدة', planned:'مطلوبة'};
 const RH_TASK_STATUS = {open:'جديدة', in_progress:'قيد التنفيذ', blocked:'معلقة', completed:'مكتملة', cancelled:'ملغية'};
 const RH_PRIORITY = {urgent:'عاجلة', high:'عالية', normal:'متوسطة', low:'منخفضة'};
 const RH_MAINT_STATUS = {open:'مفتوحة', scheduled:'مجدولة', in_progress:'قيد التنفيذ', completed:'مكتملة', cancelled:'ملغية'};
