@@ -2849,7 +2849,7 @@ function openInviteModal(){
   `);
 }
 
-async async function submitInvite(){
+async function submitInvite(){
   if(!rhCanManageTeam()) return;
   const name = $('#invName').value.trim();
   const email = $('#invEmail').value.trim();
