@@ -211,6 +211,10 @@ tbody tr.clickable{cursor:pointer}
 .fab:hover{transform:translateY(-1px);box-shadow:0 6px 16px rgba(152,203,84,.45)}
 .fab svg{width:16px;height:16px}
 
+.file-btn{display:inline-flex;align-items:center;gap:8px;padding:9px 16px;border:1px solid var(--border);border-radius:10px;background:var(--white);font-size:13px;font-weight:600;color:var(--green-dark);cursor:pointer}
+.file-btn:hover{background:#F4F8EE}
+.file-btn input[type=file]{display:none}
+.file-name{font-size:12px;color:var(--muted)}
 .toast{position:fixed;bottom:24px;right:50%;transform:translate(50%,100px);
   background:var(--green-dark);color:#fff;padding:12px 20px;border-radius:8px;
   font-size:14px;box-shadow:0 4px 12px rgba(0,0,0,.25);opacity:0;
@@ -499,6 +503,9 @@ thead th{position:sticky;top:64px;background:#F0F4EC;z-index:3}
   .main{padding-bottom:78px}
   .fab{bottom:78px}
   .page:has(.fab){padding-bottom:150px}
+  .toast{bottom:auto;top:66px;transform:translate(50%,-20px)}
+  .toast.show{transform:translate(50%,0)}
+  #page-hotels .page-header{padding-top:10px;row-gap:12px}
   .mini-btn,.row-menu-btn,.select,.search-input,.icon-btn,.nav-item{min-height:44px}
   .row-menu-btn{width:44px;height:44px}
   .table-foot{padding:10px 12px}
@@ -1233,6 +1240,7 @@ function badgeClass(status){
   return map[status] || 'b-gray';
 }
 
+function rhLogoName(inp){ const el=document.getElementById('setHLogoName'); if(el) el.textContent=(inp.files&&inp.files[0])?inp.files[0].name:'مفيش ملف مختار'; }
 function toast(msg){
   const t = $('#toast');
   t.textContent = msg;
@@ -4100,7 +4108,8 @@ function renderSettings(){
       ${RH.hotelCols.logo_url ? `<div class="field"><label>الشعار</label>
         <div style="display:flex;align-items:center;gap:12px">
           ${h.logo_url ? `<img src="${h.logo_url}" alt="logo" style="height:44px;border-radius:6px">` : '<span style="color:var(--muted);font-size:13px">مفيش شعار مرفوع</span>'}
-          <input type="file" id="setHLogo" accept="image/png,image/jpeg,image/svg+xml" style="font-size:13px">
+          <label class="file-btn"><input type="file" id="setHLogo" accept="image/png,image/jpeg,image/svg+xml" onchange="rhLogoName(this)"><span>اختيار صورة</span></label>
+          <span class="file-name" id="setHLogoName">مفيش ملف مختار</span>
         </div></div>` : ''}
       ${canEdit ? `<button class="btn-primary" style="margin-top:10px" onclick="saveHotelSettings()">حفظ بيانات الفندق</button>` : ''}
     </div>
