@@ -990,37 +990,10 @@ thead th{position:sticky;top:64px;background:#F0F4EC;z-index:3}
     <div class="page-header">
       <div class="page-header-text">
         <h1 class="page-title">الاشتراك</h1>
-        <p class="page-desc">باقتك الحالية ومقارنة الباقات المتاحة.</p>
+        <p class="page-desc">الباقة الحالية وحدودها من البيانات، والباقات المتاحة للمقارنة.</p>
       </div>
     </div>
-    <div class="info-grid">
-      <div class="plan-card">
-        <div class="plan-name">الأساسية</div>
-        <div class="plan-price">١٢٠٠<span> ر.س / سنة</span></div>
-        <ul class="plan-features">
-          <li>حصر ميداني أساسي</li><li>حتى ١٠٠ لافتة</li><li>مستخدمان</li>
-        </ul>
-        <button class="btn-outline" onclick="confirmDowngrade()">اختيار</button>
-      </div>
-      <div class="plan-card current">
-        <div class="plan-name">الاحترافية <span class="badge b-green" style="margin-right:8px"><span class="dot"></span>حالية</span></div>
-        <div class="plan-price">٣٤٠٠<span> ر.س / سنة</span></div>
-        <ul class="plan-features">
-          <li>كل ميزات الأساسية</li><li>حتى ٥٠٠ لافتة</li>
-          <li>صيانة وطلبات شراء</li><li>تقارير متقدمة</li><li>٥ مستخدمين</li>
-        </ul>
-        <button class="btn-outline" onclick="showToast('أنت على هذه الباقة بالفعل')">الباقة الحالية</button>
-      </div>
-      <div class="plan-card">
-        <div class="plan-name">المؤسسية</div>
-        <div class="plan-price">٧٥٠٠<span> ر.س / سنة</span></div>
-        <ul class="plan-features">
-          <li>كل ميزات الاحترافية</li><li>لافتات غير محدودة</li>
-          <li>مستخدمون غير محدودين</li><li>مدير حساب مخصص</li><li>دعم على مدار الساعة</li>
-        </ul>
-        <button class="btn-primary" onclick="upgradePlan()">ترقية</button>
-      </div>
-    </div>
+    <div id="subscriptionPane"></div>
   </section>
 
   <!-- ===== SETTINGS ===== -->
@@ -1028,41 +1001,10 @@ thead th{position:sticky;top:64px;background:#F0F4EC;z-index:3}
     <div class="page-header">
       <div class="page-header-text">
         <h1 class="page-title">الإعدادات</h1>
-        <p class="page-desc">إعدادات الحساب والفندق والتفضيلات.</p>
+        <p class="page-desc">بيانات الفندق والمناطق وأنواع اللافتات.</p>
       </div>
     </div>
-    <div class="info-grid">
-      <div class="info-card">
-        <div class="info-title">بيانات الفندق</div>
-        <div class="info-desc">الاسم، العنوان، معلومات التواصل.</div>
-        <button class="btn-primary" onclick="openSettingsModal('hotel')">فتح</button>
-      </div>
-      <div class="info-card">
-        <div class="info-title">المناطق</div>
-        <div class="info-desc">إدارة مناطق الفندق المستخدمة في الحصر.</div>
-        <button class="btn-primary" onclick="openSettingsModal('areas')">فتح</button>
-      </div>
-      <div class="info-card">
-        <div class="info-title">أنواع اللافتات</div>
-        <div class="info-desc">تعريف أنواع اللافتات المستخدمة.</div>
-        <button class="btn-primary" onclick="openSettingsModal('types')">فتح</button>
-      </div>
-      <div class="info-card">
-        <div class="info-title">الإشعارات</div>
-        <div class="info-desc">التحكم في تنبيهات البريد والجوال.</div>
-        <button class="btn-primary" onclick="openSettingsModal('notifications')">فتح</button>
-      </div>
-      <div class="info-card">
-        <div class="info-title">الأمان</div>
-        <div class="info-desc">كلمة المرور والجلسات.</div>
-        <button class="btn-primary" onclick="openSettingsModal('security')">فتح</button>
-      </div>
-      <div class="info-card">
-        <div class="info-title">المظهر</div>
-        <div class="info-desc">اللغة، الاتجاه، حجم الخط.</div>
-        <button class="btn-primary" onclick="openSettingsModal('appearance')">فتح</button>
-      </div>
-    </div>
+    <div id="settingsPane"></div>
   </section>
 
 </main>
@@ -1312,6 +1254,8 @@ function renderPage(name){
   else if(name==='hotels') renderHotels();
   else if(name==='team') renderTeam();
   else if(name==='reports') renderReportChart();
+  else if(name==='settings') renderSettings();
+  else if(name==='subscription') renderSubscription();
 }
 
 /* ================================================================
@@ -3468,6 +3412,154 @@ function rhSetupHotelSwitch(){
   }
 }
 
+
+/* ================================================================
+   RHYTHM — settings and subscription (real data, graceful fallback)
+================================================================ */
+const RH_ROLE_LABEL = {platform_operator:'مشغّل المنصة', hotel_manager:'مدير الفندق', survey_engineer:'مهندس الحصر', installation_technician:'فني التركيب'};
+const PLAN_LABEL = {basic:'الأساسية', professional:'الاحترافية', enterprise:'المؤسسية'};
+
+async function rhLoadHotelAndPlans(){
+  RH.hotelCols = {address:false, phone:false, logo_url:false, plan:false};
+  try{
+    await rhGet('hotels?select=id,address,phone,logo_url,plan&id=eq.' + RH.hotelId);
+    RH.hotelCols = {address:true, phone:true, logo_url:true, plan:true};
+  }catch(e){ /* migration not applied yet */ }
+  const cols = 'id,name,city,organization_name' +
+    (RH.hotelCols.address ? ',address' : '') +
+    (RH.hotelCols.phone ? ',phone' : '') +
+    (RH.hotelCols.logo_url ? ',logo_url' : '') +
+    (RH.hotelCols.plan ? ',plan' : '');
+  try{ RH.hotel = (await rhGet('hotels?select=' + cols + '&id=eq.' + RH.hotelId))[0] || null; }catch(e){ RH.hotel = null; }
+  try{ DATA.plans = await rhGet('plans?select=*&order=sort_order'); RH.plansReady = true; }
+  catch(e){ DATA.plans = []; RH.plansReady = false; }
+}
+
+function migrationBanner(){
+  return `<div class="info-card" style="border-color:#f0a12b;margin-bottom:16px">
+    <div class="info-title">الإعدادات الكاملة محتاجة تحديث قاعدة البيانات</div>
+    <div class="info-desc">أعمدة بيانات الفندق الإضافية (العنوان، الهاتف، الشعار، الباقة) لسه مش موجودة. البيانات الأساسية شغالة، والتفاصيل دي هتظهر بعد ما يتنفذ ملف الترحيل.</div>
+  </div>`;
+}
+
+function renderSettings(){
+  const pane = $('#settingsPane'); if(!pane) return;
+  const h = RH.hotel || {};
+  const canEdit = RH.canWrite && RH.profile && (RH.profile.role==='hotel_manager' || RH.profile.role==='platform_operator');
+  const areas = [...new Set((DATA.survey||[]).map(r=>r.area))].filter(Boolean);
+  const cats = [...new Set((DATA.survey||[]).map(r=>r.type))].filter(Boolean);
+  pane.innerHTML = `
+    ${RH.hotelCols.address ? '' : migrationBanner()}
+    <div class="info-card" style="margin-bottom:16px">
+      <div class="info-title">بيانات الفندق</div>
+      <div class="info-desc">تظهر في الهيدر وفي التقارير.</div>
+      <div class="field" style="margin-top:12px"><label>اسم الفندق</label><input id="setHName" value="${(h.name||'').replace(/"/g,'&quot;')}"></div>
+      <div class="field"><label>المدينة</label><input id="setHCity" value="${(h.city||'').replace(/"/g,'&quot;')}"></div>
+      <div class="field"><label>الشركة / المجموعة</label><input id="setHOrg" value="${(h.organization_name||'').replace(/"/g,'&quot;')}"></div>
+      ${RH.hotelCols.address ? `<div class="field"><label>العنوان</label><input id="setHAddress" value="${(h.address||'').replace(/"/g,'&quot;')}"></div>` : ''}
+      ${RH.hotelCols.phone ? `<div class="field"><label>الهاتف</label><input id="setHPhone" value="${(h.phone||'').replace(/"/g,'&quot;')}"></div>` : ''}
+      ${RH.hotelCols.logo_url ? `<div class="field"><label>الشعار</label>
+        <div style="display:flex;align-items:center;gap:12px">
+          ${h.logo_url ? `<img src="${h.logo_url}" alt="logo" style="height:44px;border-radius:6px">` : '<span style="color:var(--muted);font-size:13px">مفيش شعار مرفوع</span>'}
+          <input type="file" id="setHLogo" accept="image/png,image/jpeg,image/svg+xml" style="font-size:13px">
+        </div></div>` : ''}
+      ${canEdit ? `<button class="btn-primary" style="margin-top:10px" onclick="saveHotelSettings()">حفظ بيانات الفندق</button>` : ''}
+    </div>
+    <div class="info-card" style="margin-bottom:16px">
+      <div class="info-title">المناطق (${areas.length})</div>
+      <div class="info-desc">المناطق المستخدمة في الحصر لهذا الفندق.</div>
+      <div style="display:flex;flex-wrap:wrap;gap:8px;margin-top:10px">
+        ${areas.length ? areas.map(a=>`<span class="badge"><span class="dot"></span>${a}</span>`).join('') : '<span style="color:var(--muted)">مفيش مناطق</span>'}
+      </div>
+    </div>
+    <div class="info-card">
+      <div class="info-title">أنواع اللافتات المستخدمة (${cats.length})</div>
+      <div class="info-desc">مستخرجة من اللافتات المسجلة فعليًا.</div>
+      <div style="display:flex;flex-wrap:wrap;gap:8px;margin-top:10px">
+        ${cats.length ? cats.slice(0,40).map(c=>`<span class="badge"><span class="dot"></span>${c}</span>`).join('') : '<span style="color:var(--muted)">مفيش بيانات</span>'}
+      </div>
+    </div>
+  `;
+}
+
+async function saveHotelSettings(){
+  if(rhNeedAuth()) return;
+  const body = {
+    name: ($('#setHName')||{}).value ? $('#setHName').value.trim() : undefined,
+    city: ($('#setHCity')||{}).value ? $('#setHCity').value.trim() : undefined,
+    organization_name: ($('#setHOrg')||{}).value ? $('#setHOrg').value.trim() : undefined
+  };
+  if(RH.hotelCols.address && $('#setHAddress')) body.address = $('#setHAddress').value.trim();
+  if(RH.hotelCols.phone && $('#setHPhone')) body.phone = $('#setHPhone').value.trim();
+  Object.keys(body).forEach(k=>{ if(body[k]===undefined) delete body[k]; });
+  try{
+    const logoInput = $('#setHLogo');
+    if(RH.hotelCols.logo_url && logoInput && logoInput.files && logoInput.files[0]){
+      const file = logoInput.files[0];
+      const ext = (file.name.split('.').pop() || 'png').toLowerCase();
+      const path = RH.hotelId + '/logo.' + ext;
+      const up = await fetch(RH.url + '/storage/v1/object/hotel-logos/' + path, {
+        method:'POST',
+        headers:{apikey:RH.key, Authorization:'Bearer '+RH.session.access_token, 'x-upsert':'true', 'Content-Type':file.type},
+        body:file
+      });
+      if(!up.ok){ const t = await up.text(); throw new Error('رفع الشعار فشل: ' + t.slice(0,120)); }
+      body.logo_url = RH.url + '/storage/v1/object/public/hotel-logos/' + path;
+    }
+    await rhPatch('hotels?id=eq.' + RH.hotelId, body);
+    await rhLoadLive();
+    toast('تم حفظ بيانات الفندق');
+    renderSettings();
+  }catch(e){ toast('تعذر الحفظ: ' + rhFriendly(e)); }
+}
+
+function renderSubscription(){
+  const pane = $('#subscriptionPane'); if(!pane) return;
+  const current = (RH.hotel && RH.hotel.plan) || null;
+  const plans = DATA.plans || [];
+  const usage = {
+    zones: RH.zoneCount || [...new Set((DATA.survey||[]).map(r=>r.area))].length,
+    signs: (DATA.assets||[]).length,
+    users: (DATA.team||[]).length
+  };
+  if(!RH.plansReady){
+    pane.innerHTML = `${migrationBanner()}
+      <div class="info-card">
+        <div class="info-title">الباقة الحالية</div>
+        <div class="info-desc">${current ? (PLAN_LABEL[current]||current) : 'مش محددة'} — الحدود هتظهر بعد تفعيل جدول الباقات.</div>
+        <div style="margin-top:10px;color:var(--muted);font-size:13px">الاستخدام الحالي: ${usage.zones} منطقة · ${usage.signs} لافتة · ${usage.users} مستخدم</div>
+      </div>`;
+    return;
+  }
+  const cur = plans.find(p=>p.id===current) || null;
+  pane.innerHTML = `
+    <div class="info-card" style="margin-bottom:16px">
+      <div class="info-title">الباقة الحالية: ${cur ? cur.name_ar : (current ? (PLAN_LABEL[current]||current) : 'مش محددة')}</div>
+      <div class="info-desc">${cur ? cur.price_year + ' ر.س / سنة' : 'الباقة مش محددة في بيانات الفندق'}</div>
+      ${cur ? `<table style="width:100%;margin-top:12px;font-size:13px">
+        <tr><td>المناطق</td><td style="text-align:left">${usage.zones} من ${cur.max_zones ?? '—'}</td></tr>
+        <tr><td>اللافتات</td><td style="text-align:left">${usage.signs} من ${cur.max_signs ?? '—'}</td></tr>
+        <tr><td>المستخدمون</td><td style="text-align:left">${usage.users} من ${cur.max_users ?? '—'}</td></tr>
+      </table>` : ''}
+    </div>
+    <div class="info-grid">
+      ${plans.map(p=>`
+        <div class="plan-card ${p.id===current?'current':''}">
+          <div class="plan-name">${p.name_ar}${p.id===current?' <span class="badge b-green" style="margin-right:8px"><span class="dot"></span>حالية</span>':''}</div>
+          <div class="plan-price">${p.price_year}<span> ر.س / سنة</span></div>
+          <ul class="plan-features">
+            <li>حتى ${p.max_zones ?? '—'} منطقة</li>
+            <li>حتى ${p.max_signs ?? '—'} لافتة</li>
+            <li>${p.max_users ?? '—'} مستخدم</li>
+            ${(p.features||[]).map(f=>`<li>${f}</li>`).join('')}
+          </ul>
+          ${p.id===current
+            ? '<button class="btn-outline" disabled>الباقة الحالية</button>'
+            : '<div style="color:var(--muted);font-size:12px;padding:6px 0">للتغيير كلّم مشغّل المنصة</div>'}
+        </div>`).join('')}
+    </div>`;
+}
+
 async function rhLoadLive(){
   RH.profile = (await rhGet('profiles?id=eq.' + RH.session.user.id + '&select=*'))[0] || null;
   if(!RH.profile) throw new Error('مفيش ملف شخصي للحساب ده. كلّم مدير الفندق.');
@@ -3525,6 +3617,8 @@ async function rhLoadLive(){
   }));
   DATA.reports = reports;
   try{ DATA.hotels = await rhGet('hotels?select=id,name,city,organization_name&order=created_at'); }catch(e){ DATA.hotels = []; }
+  RH.zoneCount = zones.length;
+  await rhLoadHotelAndPlans();
   rhSetupHotelSwitch();
   const kpis = document.querySelectorAll('.kpi-val');
   if(kpis.length === 4){
