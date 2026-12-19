@@ -1,6 +1,6 @@
 <!DOCTYPE html>
 <html dir="rtl" lang="ar">
-<!-- rhythm-portal build 2026-12-19.4 (role guard + live work-order modal) -->
+<!-- rhythm-portal build 2026-12-19.5 (no plan gating, no demo flash) -->
 <head>
 <meta charset="UTF-8">
 <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline' https://cdn.jsdelivr.net; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' https://fonts.gstatic.com data:; img-src 'self' data: blob: https://ekmaaahsqnxdwszdxjjw.supabase.co; connect-src 'self' https://ekmaaahsqnxdwszdxjjw.supabase.co wss://ekmaaahsqnxdwszdxjjw.supabase.co; media-src 'self' blob:; object-src 'none'; base-uri 'none'; form-action 'none'">
@@ -1190,6 +1190,7 @@ const REPORT_DATA = {
 /* ================================================================
    STATE
 ================================================================ */
+const DATA_SEED = JSON.parse(JSON.stringify(DATA));
 const state = {
   page: 'home',
   role: 'manager',
@@ -1447,6 +1448,14 @@ function renderAssets(){
    RENDER: TASKS (with clickable rows → task drawer)
 ================================================================ */
 function renderTasks(){
+  const asg = document.querySelector('select[data-filter="tasks"][data-key="assignee"]');
+  if(asg){
+    const cur = asg.value;
+    const names = [];
+    (DATA.tasks||[]).forEach(t=>{ const n=(t.assignee||'').trim(); if(n && n!=='—' && names.indexOf(n)===-1) names.push(n); });
+    asg.innerHTML = '<option value="">كل المسؤولين</option><option>أنا</option>' + names.map(n=>'<option>'+n+'</option>').join('');
+    if(cur) asg.value = cur;
+  }
   const f = state.tasksFilters;
   let rows = DATA.tasks.filter(r=>{
     if(f.status && r.status !== f.status) return false;
@@ -2245,14 +2254,11 @@ function syncBottomNav(page){
   document.querySelectorAll('#bottomNav button').forEach(b=>b.classList.toggle('active', b.dataset.page === page));
 }
 function addUpgradeButtons(){
+  /* plan gating removed: every block is open for every hotel */
   document.querySelectorAll('.block.locked').forEach(b=>{
-    if(b.querySelector('.upgrade-btn')) return;
-    const btn = document.createElement('button');
-    btn.type = 'button';
-    btn.className = 'upgrade-btn';
-    btn.textContent = 'ترقية الباقة';
-    btn.onclick = function(ev){ ev.stopPropagation(); if(typeof upgradePlan === 'function') upgradePlan(); };
-    b.appendChild(btn);
+    b.classList.remove('locked');
+    b.querySelectorAll('.lock-pill').forEach(p=>p.remove());
+    const u = b.querySelector('.upgrade-btn'); if(u) u.remove();
   });
 }
 
@@ -3419,6 +3425,7 @@ async function saveWo(projectId, woId){
     await rhLoadLive();
     toast('تم حفظ أمر الشغل');
     if(state.page==='projects') renderProjects();
+    setTimeout(()=>{ if(state.page==='projects'){ try{ renderProjects(); }catch(e){} } }, 700);
   }catch(e){ toast('تعذر حفظ أمر الشغل: ' + rhFriendly(e)); }
 }
 
@@ -4234,6 +4241,8 @@ function rhRealtimeStop(){
 }
 function rhApplyIdentity(){
   const role = RH_ROLE[RH.profile.role] || 'manager';
+  /* live data only: drop the demo seed so nothing fake flashes before the first load */
+  Object.keys(DATA).forEach(k=>{ if(Array.isArray(DATA[k])) DATA[k] = []; });
   RH.canWrite = ['platform_operator','hotel_manager','survey_engineer','project_coordinator'].indexOf(RH.profile.role) !== -1;
   const sel = $('#roleSelect');
   if(sel){ sel.value = role; sel.style.display = 'none'; }
@@ -4256,6 +4265,7 @@ function rhApplyIdentity(){
 }
 function enterDemoMode(){
   RH.live = false;
+  Object.keys(DATA_SEED).forEach(k=>{ if(Array.isArray(DATA_SEED[k])) DATA[k] = JSON.parse(JSON.stringify(DATA_SEED[k])); });
   try{ localStorage.setItem('rh_demo', '1'); }catch(e){}
   rhHideLogin();
   let chip = document.querySelector('.rh-chip');
