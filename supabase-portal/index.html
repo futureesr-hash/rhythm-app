@@ -928,35 +928,16 @@ thead th{position:sticky;top:64px;background:#F0F4EC;z-index:3}
 
     <div class="info-grid">
       <div class="info-card">
-        <div class="info-title">تقرير الحصر الشهري</div>
-        <div class="info-desc">ملخص حالة جميع اللافتات آخر 30 يومًا.</div>
-        <button class="btn-primary" onclick="generateReport('الحصر الشهري')">توليد</button>
+        <div class="info-title">تقرير اللافتات — PDF</div>
+        <div class="info-desc">غلاف وملخص وجداول لكل منطقة وصفحات مواصفات، من بيانات الفندق الحالية.</div>
+        <button class="btn-primary" onclick="exportReportPdf()">تنزيل PDF</button>
       </div>
       <div class="info-card">
-        <div class="info-title">تقرير الصيانة</div>
-        <div class="info-desc">سجل طلبات الصيانة وحالة كل طلب.</div>
-        <button class="btn-primary" onclick="generateReport('الصيانة')">توليد</button>
+        <div class="info-title">نفس البيانات — Excel</div>
+        <div class="info-desc">ثلاث أوراق: الحصر، الملخص، المناطق.</div>
+        <button class="btn-primary" onclick="exportReportExcel()">تنزيل Excel</button>
       </div>
-      <div class="info-card">
-        <div class="info-title">تقرير المشتريات</div>
-        <div class="info-desc">قائمة طلبات الشراء وحالة التوريد.</div>
-        <button class="btn-primary" onclick="generateReport('المشتريات')">توليد</button>
-      </div>
-      <div class="info-card">
-        <div class="info-title">تقرير الأداء</div>
-        <div class="info-desc">مؤشرات الإنجاز والفريق خلال الفترة.</div>
-        <button class="btn-primary" onclick="generateReport('الأداء')">توليد</button>
-      </div>
-      <div class="info-card">
-        <div class="info-title">تقرير الامتثال</div>
-        <div class="info-desc">مدى استيفاء اللافتات لمعايير السلامة.</div>
-        <button class="btn-primary" onclick="generateReport('الامتثال')">توليد</button>
-      </div>
-      <div class="info-card">
-        <div class="info-title">تقرير مخصص</div>
-        <div class="info-desc">اختر المناطق والفترات لبناء تقرير مخصص.</div>
-        <button class="btn-outline" onclick="showToast('منشئ التقارير المخصصة — قيد التطوير')">فتح المنشئ</button>
-      </div>
+    </div>
     </div>
   </section>
 
@@ -3227,6 +3208,128 @@ window.addEventListener('load',()=>{
 });
 
 /* ================================================================
+   RHYTHM — real report generation (PDF via html2pdf, Excel via SheetJS)
+================================================================ */
+function loadScriptOnce(url, globalName){
+  return new Promise((resolve, reject)=>{
+    if(globalName && window[globalName]) return resolve(true);
+    const sc = document.createElement('script');
+    sc.src = url;
+    sc.onload = ()=>resolve(true);
+    sc.onerror = ()=>reject(new Error('تعذر تحميل مكتبة التقرير'));
+    document.head.appendChild(sc);
+  });
+}
+
+function reportHotelName(){
+  const h = (DATA.hotels||[]).find(x=>x.id===RH.hotelId);
+  return h ? h.name : 'الفندق';
+}
+
+function buildReportData(){
+  const rows = (DATA.survey||[]).slice();
+  const zones = {};
+  rows.forEach(r=>{
+    const z = r.area || '—';
+    (zones[z] = zones[z] || []).push(r);
+  });
+  const cats = {};
+  rows.forEach(r=>{ cats[r.type] = cats[r.type] || {count:0, qty:0}; cats[r.type].count++; cats[r.type].qty += (r._qty||1); });
+  return {rows, zones, cats, hotel: reportHotelName(), total: rows.length};
+}
+
+function reportRows(){
+  return (DATA.survey||[]).map(r=>{
+    return {code:r.id, name:r.name, cat:r.type, zone:r.area, status:r.status, qty:(r._qty||1), notes:(r._notes||'')};
+  });
+}
+
+function exportReportExcel(){
+  toast('جاري تجهيز ملف Excel…');
+  loadScriptOnce('https://cdn.jsdelivr.net/npm/xlsx@0.18.5/dist/xlsx.full.min.js','XLSX').then(()=>{
+    const rows = reportRows();
+    const wb = XLSX.utils.book_new();
+    const aoa = [['الكود','المنطقة','النوع','الفئة','الحالة','الكمية','ملاحظات']];
+    rows.forEach(r=>aoa.push([r.code, r.zone, r.name, r.cat, r.status, r.qty, r.notes]));
+    const ws = XLSX.utils.aoa_to_sheet(aoa);
+    ws['!cols'] = [{wch:12},{wch:22},{wch:30},{wch:16},{wch:12},{wch:10},{wch:60}];
+    XLSX.utils.book_append_sheet(wb, ws, 'الحصر');
+    const byZone = {};
+    rows.forEach(r=>{ byZone[r.zone] = byZone[r.zone] || {n:0,q:0}; byZone[r.zone].n++; byZone[r.zone].q += r.qty; });
+    const zAoa = [['المنطقة','عدد البنود','إجمالي الكمية']];
+    Object.keys(byZone).forEach(z=>zAoa.push([z, byZone[z].n, byZone[z].q]));
+    XLSX.utils.book_append_sheet(wb, XLSX.utils.aoa_to_sheet(zAoa), 'المناطق');
+    const sAoa = [['البيان','القيمة'],['الفندق', reportHotelName()],['عدد البنود', rows.length],
+                  ['إجمالي الكميات', rows.reduce((n,r)=>n+r.qty,0)],['عدد المناطق', Object.keys(byZone).length],
+                  ['التاريخ', new Date().toISOString().slice(0,10)]];
+    XLSX.utils.book_append_sheet(wb, XLSX.utils.aoa_to_sheet(sAoa), 'الملخص');
+    XLSX.writeFile(wb, 'rhythm-report-' + new Date().toISOString().slice(0,10) + '.xlsx');
+    toast('تم تنزيل ملف Excel');
+  }).catch(e=>toast(e.message));
+}
+
+function exportReportPdf(){
+  const rows = reportRows();
+  if(!rows.length){ toast('مفيش بيانات لتقرير'); return; }
+  toast('جاري تجهيز PDF… لو البيانات كبيرة ممكن ياخد دقيقة');
+  loadScriptOnce('https://cdn.jsdelivr.net/npm/html2pdf.js@0.10.1/dist/html2pdf.bundle.min.js','html2pdf').then(()=>{
+    const byZone = {};
+    rows.forEach(r=>{ (byZone[r.zone] = byZone[r.zone]||[]).push(r); });
+    const totalQty = rows.reduce((n,r)=>n+r.qty,0);
+    const esc = t => String(t==null?'':t).replace(/[&<>]/g, c=>({'&':'&amp;','<':'&lt;','>':'&gt;'}[c]));
+    let html = '';
+    html += '<div class="rp-page rp-cover"><div class="rp-brand">RHYTHM</div>' +
+            '<h1>' + esc(reportHotelName()) + '</h1>' +
+            '<div class="rp-sub">تقرير اللافتات</div>' +
+            '<table class="rp-kpis"><tr>' +
+            '<td><b>' + Object.keys(byZone).length + '</b><span>منطقة</span></td>' +
+            '<td><b>' + rows.length + '</b><span>بند</span></td>' +
+            '<td><b>' + totalQty + '</b><span>إجمالي الكميات</span></td></tr></table>' +
+            '<div class="rp-date">التاريخ: ' + new Date().toISOString().slice(0,10) + '</div></div>';
+    Object.keys(byZone).forEach(z=>{
+      const zr = byZone[z];
+      const zq = zr.reduce((n,r)=>n+r.qty,0);
+      html += '<div class="rp-page rp-zone"><h2>' + esc(z) + ' — إجمالي ' + zq + '</h2>' +
+        '<table class="rp-t"><thead><tr><th>الكود</th><th>اللافتة</th><th>الفئة</th><th>الحالة</th><th>الكمية</th><th>ملاحظات</th></tr></thead><tbody>' +
+        zr.map(r=>'<tr><td>'+esc(r.code)+'</td><td>'+esc(r.name)+'</td><td>'+esc(r.cat)+'</td><td>'+esc(r.status)+'</td><td class="rp-n">'+r.qty+'</td><td class="rp-desc">'+esc(r.notes)+'</td></tr>').join('') +
+        '</tbody></table></div>';
+    });
+    const host = document.createElement('div');
+    host.id = 'rpHost';
+    host.setAttribute('dir','rtl');
+    host.style.cssText = 'position:fixed;left:-10000px;top:0;width:794px;background:#fff;color:#12261c;font-family:"Noto Sans Arabic",sans-serif;';
+    host.innerHTML = '<style>' +
+      '.rp-page{padding:28px 30px;background:#fff}' +
+      '.rp-cover{height:1000px;display:flex;flex-direction:column;justify-content:center;align-items:center}' +
+      '.rp-brand{letter-spacing:6px;color:#3f7d4f;font-size:14px;margin-bottom:18px}' +
+      '.rp-cover h1{font-size:34px;margin:0 0 8px}' +
+      '.rp-sub{color:#5b6b62;font-size:16px;margin-bottom:26px}' +
+      '.rp-kpis{border-collapse:collapse;margin-top:10px}.rp-kpis td{border:1px solid #dfe7e1;padding:10px 26px;text-align:center}' +
+      '.rp-kpis b{display:block;font-size:24px;color:#3f7d4f}.rp-kpis span{font-size:13px}' +
+      '.rp-date{margin-top:22px;color:#5b6b62;font-size:13px}' +
+      '.rp-zone h2{font-size:18px;background:#3f7d4f;color:#fff;padding:6px 10px;margin:0 0 8px}' +
+      '.rp-t{width:100%;border-collapse:collapse;font-size:11px}' +
+      '.rp-t th{background:#eef4ef;border:1px solid #d8e2da;padding:4px;text-align:right}' +
+      '.rp-t td{border:1px solid #e6ece7;padding:4px;text-align:right;vertical-align:top}' +
+      '.rp-n{text-align:center;font-weight:700;color:#3f7d4f}' +
+      '.rp-desc{font-size:10px}' +
+      '</style>' + html;
+    document.body.appendChild(host);
+    html2pdf().set({
+      margin: 6,
+      filename: 'rhythm-report-' + new Date().toISOString().slice(0,10) + '.pdf',
+      image: {type:'jpeg', quality:0.95},
+      html2canvas: {scale:2, useCORS:true, backgroundColor:'#ffffff'},
+      jsPDF: {unit:'mm', format:'a4', orientation:'portrait'},
+      pagebreak: {mode:['css','legacy']}
+    }).from(host).save().then(()=>{
+      host.remove();
+      toast('تم تنزيل PDF');
+    }).catch(e=>{ host.remove(); toast('تعذر توليد PDF: ' + e.message); });
+  }).catch(e=>toast(e.message));
+}
+
+/* ================================================================
    RHYTHM — Supabase auth, guard, role and live data
    ================================================================ */
 const RH = {
@@ -3334,7 +3437,8 @@ async function rhLoadLive(){
     id: a.code, name: a.name, area: zoneName[a.zone_id] || a.location || '—',
     status: RH_ASSET_STATUS[a.status] || a.status, priority: 'متوسطة',
     type: RH_ASSET_TYPE[a.category] || a.category || 'إرشادية', updated: rhDate(a.updated_at || a.created_at),
-    _ts: a.updated_at || a.created_at, _aid: a.id, _photos: a.photo_paths || []
+    _ts: a.updated_at || a.created_at, _aid: a.id, _photos: a.photo_paths || [],
+    _qty: a.quantity || 1, _notes: a.notes || ''
   }));
   RH.assetByCode = {}; assets.forEach(a=>{ RH.assetByCode[a.code] = a.id; });
   DATA.assets = assets.map(a=>({
