@@ -1802,7 +1802,7 @@ async function signedUrl(path){
   }catch(e){ return null; }
 }
 async function deletePhoto(assetId, path){
-  if(rhNeedAuth()) return;
+  if(!rhCanManageTeam()) return;
   try{
     const r = await fetch(RH.url + '/storage/v1/object/sign-photos/' + path, {method:'DELETE', headers:{'apikey':RH.key,'Authorization':'Bearer '+RH.session.access_token}});
     if(!r.ok) throw new Error('HTTP ' + r.status);
@@ -1838,7 +1838,7 @@ async function appendPhotoStrip(assetId){
   }
 }
 async function handleDrawerPhoto(input, assetId){
-  if(rhNeedAuth()) return;
+  if(!rhCanEditAssets()) return;
   const files = [...(input.files || [])].slice(0, 6);
   const paths = [];
   for(const f of files){
@@ -1998,6 +1998,7 @@ function renderHotels(){
   </tbody></table>`;
 }
 function openAddHotelModal(){
+  if(!rhCanManageHotels()) return;
   openModal(`
     <div class="modal-head"><div class="modal-title">إضافة فندق</div>
       <button class="modal-close" type="button" onclick="closeModal()" aria-label="إغلاق">×</button></div>
@@ -2010,7 +2011,7 @@ function openAddHotelModal(){
   `);
 }
 async function submitHotel(){
-  if(rhNeedAuth()) return;
+  if(!rhCanManageHotels()) return;
   const name = (document.getElementById('hName').value || '').trim();
   if(!name){ toast('اكتب اسم الفندق'); return; }
   try{
@@ -2022,6 +2023,7 @@ async function submitHotel(){
   }catch(e){ toast('تعذر إنشاء الفندق: ' + rhFriendly(e)); }
 }
 function openAddUserModal(hotelId, hotelName){
+  if(!rhCanManageHotels()) return;
   openModal(`
     <div class="modal-head"><div class="modal-title">إضافة مستخدم — ${hotelName || ''}</div>
       <button class="modal-close" type="button" onclick="closeModal()" aria-label="إغلاق">×</button></div>
@@ -2042,7 +2044,7 @@ function openAddUserModal(hotelId, hotelName){
   `);
 }
 async function submitUser(hotelId){
-  if(rhNeedAuth()) return;
+  if(!rhCanManageHotels()) return;
   const email = (document.getElementById('uEmail').value || '').trim();
   if(!email){ toast('اكتب البريد'); return; }
   try{
@@ -2459,6 +2461,7 @@ function openConfirmModal(title, msg, onConfirm){
    WIZARD: ADD SIGN
 ================================================================ */
 function openWizard(){
+  if(!rhCanEditAssets()) return;
   if(typeof WIZ_PHOTOS !== 'undefined') WIZ_PHOTOS.length = 0;
   state.wizardStep = 1;
   state.wizardData = {name:'', area:'', type:'', priority:'', photo:null};
@@ -2614,7 +2617,7 @@ function wizardBack(){
 }
 
 async function wizardSubmit(){
-  if(rhNeedAuth()) return;
+  if(!rhCanEditAssets()) return;
   const btn = [...document.querySelectorAll('#modal .modal-foot button')].find(b=>b.textContent.trim()==='إضافة اللافتة');
   if(btn && btn.dataset.busy) return;
   if(btn){ btn.dataset.busy = '1'; btn.disabled = true; btn.textContent = 'جاري الحفظ…'; }
@@ -2770,6 +2773,7 @@ async function submitMaintenance(){
    INVITE MEMBER MODAL
 ================================================================ */
 function openInviteModal(){
+  if(!rhCanManageTeam()) return;
   openModal(`
     <div class="modal-head">
       <div class="modal-title">دعوة عضو جديد</div>
@@ -2808,6 +2812,7 @@ function openInviteModal(){
 }
 
 async function submitInvite(){
+  if(!rhCanManageTeam()) return;
   const name = $('#invName').value.trim();
   const email = $('#invEmail').value.trim();
   const ROLE_MAP = {'مدير الفندق':'hotel_manager','مهندس الحصر':'survey_engineer','فني التركيب':'installation_technician','مشغّل المنصة':'platform_operator','منسّق المشاريع':'project_coordinator'};
@@ -2852,6 +2857,7 @@ function showOneTimePassword(name, email, pw){
    MEMBER MODAL
 ================================================================ */
 function openMemberModal(idx){
+  if(rhNeedAuth()) return;
   const m = DATA.team[idx];
   const roles = [['hotel_manager','مدير الفندق'],['survey_engineer','مهندس الحصر'],['installation_technician','فني التركيب'],['platform_operator','مشغّل المنصة']];
   const canEdit = RH.canWrite && RH.profile && (RH.profile.role==='hotel_manager' || RH.profile.role==='platform_operator');
@@ -2881,6 +2887,7 @@ function openMemberModal(idx){
 }
 
 function removeMember(idx){
+  if(!rhCanManageTeam()) return;
   const m = DATA.team[idx];
   openConfirmModal(
     'إيقاف عضو',
@@ -2898,8 +2905,8 @@ function removeMember(idx){
 }
 
 async function activateMember(idx){
+  if(!rhCanManageTeam()) return;
   const m = DATA.team[idx];
-  if(rhNeedAuth()) return;
   try{
     await rhPatch('profiles?id=eq.' + m._id, {active:true});
     await rhLoadLive();
@@ -2909,8 +2916,8 @@ async function activateMember(idx){
 }
 
 async function changeMemberRole(idx, role){
+  if(!rhCanManageTeam()) return;
   const m = DATA.team[idx];
-  if(rhNeedAuth()) return;
   try{
     await rhPatch('profiles?id=eq.' + m._id, {role: role});
     await rhLoadLive();
@@ -3219,6 +3226,31 @@ function rhWoItemsTable(wid){
       <td>${i.quantity || 1}</td>
     </tr>`).join('')}</tbody></table></div>`;
 }
+function rhCanManageTeam(){
+  if(rhNeedAuth()) return false;
+  if(RH.live && (!RH.profile || !['platform_operator','hotel_manager'].includes(RH.profile.role))){
+    toast('مش مسموح لحسابك بإدارة أعضاء الفريق');
+    return false;
+  }
+  return true;
+}
+function rhCanManageHotels(){
+  if(rhNeedAuth()) return false;
+  if(RH.live && (!RH.profile || RH.profile.role!=='platform_operator')){
+    toast('إدارة الفنادق متاحة لمشغّل المنصة فقط');
+    return false;
+  }
+  return true;
+}
+function rhCanEditAssets(){
+  if(rhNeedAuth()) return false;
+  if(RH.live && (!RH.profile || !['platform_operator','hotel_manager','survey_engineer'].includes(RH.profile.role))){
+    toast('مش مسموح لحسابك بتعديل بيانات الأصول');
+    return false;
+  }
+  return true;
+}
+
 function rhCanManageProjectOps(){
   if(rhNeedAuth()) return false;
   if(RH.live && (!RH.profile || !['platform_operator','hotel_manager','project_coordinator'].includes(RH.profile.role))){
@@ -4103,6 +4135,7 @@ function renderSettings(){
 
 async function saveHotelSettings(){
   if(rhNeedAuth()) return;
+  if(RH.live && (!RH.profile || !['platform_operator','hotel_manager'].includes(RH.profile.role))){ toast('مش مسموح لحسابك بتعديل بيانات الفندق'); return; }
   const body = {
     name: ($('#setHName')||{}).value ? $('#setHName').value.trim() : undefined,
     city: ($('#setHCity')||{}).value ? $('#setHCity').value.trim() : undefined,
