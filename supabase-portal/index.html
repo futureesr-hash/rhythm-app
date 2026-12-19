@@ -3431,8 +3431,7 @@ const RH_PURCH_STATUS = {draft:'مسودة', submitted:'قيد المراجعة'
 function rhSetupHotelSwitch(){
   const sel = $('#hotelSelect');
   if(!sel) return;
-  const isOperator = RH.profile && RH.profile.role === 'platform_operator';
-  if(!isOperator || !(DATA.hotels||[]).length){ sel.classList.add('hidden'); return; }
+  if(!RH.profile || (DATA.hotels||[]).length < 2){ sel.classList.add('hidden'); return; }
   sel.innerHTML = (DATA.hotels||[]).map(h=>`<option value="${h.id}" ${h.id===RH.hotelId?'selected':''}>${h.name}</option>`).join('');
   sel.classList.remove('hidden');
   if(!sel.dataset.wired){
