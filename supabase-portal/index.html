@@ -3004,6 +3004,9 @@ const roleData = {
 function applyRole(role){
   state.role = role;
   if(typeof renderBottomNav === 'function') renderBottomNav(role);
+  document.querySelectorAll('.block.locked').forEach(b=>{
+    b.style.display = (role === 'owner' || role === 'manager') ? '' : 'none';
+  });
   $$('.nav-item').forEach(item=>{
     const roles = (item.dataset.roles || '').split(',');
     if(roles.includes(role)) item.classList.remove('hidden');
