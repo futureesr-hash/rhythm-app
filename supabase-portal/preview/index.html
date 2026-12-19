@@ -565,6 +565,19 @@ thead th{position:sticky;top:64px;background:#F0F4EC;z-index:3}
   .rh-step .rh-lbl{font-size:9.5px}
   .rh-conn{min-width:3px;margin:0 3px}
 }
+
+.rh-barrow td{background:#FAFBF9;padding:10px 16px !important;border-top:0 !important}
+.rh-barrow-in{display:flex;align-items:center;gap:14px;margin:4px 0}
+.rh-barrow-lbl{flex:0 0 auto;font-size:11.5px;font-weight:800;color:#4a5a50;white-space:nowrap}
+.rh-barrow .rh-bar{flex:1 1 auto;margin-top:0;min-width:0}
+.rh-bar .rh-step{flex:1 1 0;min-width:0;justify-content:flex-start}
+.rh-bar .rh-lbl{overflow:hidden;text-overflow:ellipsis}
+@media(max-width:520px){
+  .rh-barrow-in{flex-wrap:wrap;gap:6px}
+  .rh-barrow-lbl{width:100%}
+  .rh-bar .rh-step{flex:0 0 auto}
+  .rh-conn{flex:1 1 6px}
+}
 </style>
 
 <style id="rh-auth-css">
@@ -3132,11 +3145,11 @@ function renderProjects(){
             <td data-label="كود المشروع"><strong>${p.code}</strong></td>
             <td data-label="الاسم">${p.title_ar || '—'}</td>
             <td data-label="طلب الشراء">${p.po_reference || '—'}</td>
-            <td data-label="أوامر الشغل">${wos.length}${wos.map(w=>`<div class="rh-mini"><span class="rh-wono">${w.order_number}</span>${rhWoBar(w.status)}</div>`).join('')}</td>
+            <td data-label="أوامر الشغل">${wos.length}</td>
             <td data-label="الحالة"><span class="badge ${p.status==='delivered'?'b-green':''}"><span class="dot"></span>${PROJ_STATUS_AR[p.status]||p.status}</span></td>
             <td data-label="أقرب تسليم">${next ? rhDueCell(next.promised_delivery_at) : '—'}</td>
             <td data-label="إجراء"><button class="mini-btn" onclick="openProject('${p.id}')">فتح</button></td>
-          </tr>`;
+          </tr>` + (wos.length ? `<tr class="rh-barrow"><td colspan="${rhCrossHotel()?8:7}">${wos.map(w=>`<div class="rh-barrow-in"><span class="rh-barrow-lbl">${w.order_number} · ${WO_STATUS_AR[w.status]||w.status}</span>${rhWoBar(w.status)}</div>`).join('')}</td></tr>` : '');
         }).join('')}
       </tbody>
     </table>`;
