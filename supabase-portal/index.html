@@ -1,6 +1,6 @@
 <!DOCTYPE html>
 <html dir="rtl" lang="ar">
-<!-- rhythm-portal build 2026-12-19.3 (role guard on showPage) -->
+<!-- rhythm-portal build 2026-12-19.4 (role guard + live work-order modal) -->
 <head>
 <meta charset="UTF-8">
 <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline' https://cdn.jsdelivr.net; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' https://fonts.gstatic.com data:; img-src 'self' data: blob: https://ekmaaahsqnxdwszdxjjw.supabase.co; connect-src 'self' https://ekmaaahsqnxdwszdxjjw.supabase.co wss://ekmaaahsqnxdwszdxjjw.supabase.co; media-src 'self' blob:; object-src 'none'; base-uri 'none'; form-action 'none'">
@@ -3116,6 +3116,7 @@ function renderProjects(){
 async function openProject(id){
   const p = (DATA.projects||[]).find(x=>x.id===id);
   if(!p) return;
+  state.openProjectId = id;
   const wos = (DATA.workOrders||[]).filter(w=>w.project_id===id);
   try{
     const items = await rhGet('work_order_items?select=*&order=position');
@@ -3309,6 +3310,8 @@ async function setWoStatus(id, status){
     await rhLoadLive();
     toast('الحالة بقت: ' + (WO_STATUS_AR[status]||status));
     if(state.page==='projects') renderProjects();
+    const mo = document.querySelector('#modal');
+    if(mo && state.openProjectId && mo.innerText.indexOf('أوامر الشغل') !== -1){ try{ await openProject(state.openProjectId); }catch(e){} }
   }catch(e){ toast('تعذر تحديث أمر الشغل: ' + rhFriendly(e)); }
 }
 
