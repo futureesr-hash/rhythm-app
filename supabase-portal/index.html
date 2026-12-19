@@ -1570,6 +1570,10 @@ async function setPurchaseStatus(id, status){
 
 function openPurchaseModal(){
   if(rhNeedAuth()) return;
+  if(RH.live && (!RH.profile || !['hotel_manager','platform_operator'].includes(RH.profile.role))){
+    toast('مش مسموح لحسابك بإنشاء طلب شراء');
+    return;
+  }
   openModal(`
     <div class="modal-head">
       <div class="modal-title">طلب شراء جديد</div>
@@ -1609,6 +1613,10 @@ function addPurchaseItemRow(){
 
 async function submitPurchaseRequest(){
   if(rhNeedAuth()) return;
+  if(RH.live && (!RH.profile || !['hotel_manager','platform_operator'].includes(RH.profile.role))){
+    toast('مش مسموح لحسابك بإنشاء طلب شراء');
+    return;
+  }
   const reasonEl = $('#prReason');
   const reason = reasonEl ? reasonEl.value.trim() : '';
   const items = $$('.pr-item').map(el=>({
@@ -2660,6 +2668,10 @@ async function wizardSubmit(){
    MAINTENANCE MODAL
 ================================================================ */
 function openMaintenanceModal(signId){
+  if(RH.live && (!RH.profile || !['hotel_manager','platform_operator','installation_technician'].includes(RH.profile.role))){
+    toast('مش مسموح لحسابك بإنشاء طلب صيانة');
+    return;
+  }
   const signOptions = DATA.survey.map(s=>`<option value="${s.id}">${s.id} — ${s.name}</option>`).join('');
   openModal(`
     <div class="modal-head">
@@ -2710,6 +2722,10 @@ function openMaintenanceModal(signId){
 
 async function submitMaintenance(){
   if(rhNeedAuth()) return;
+  if(RH.live && (!RH.profile || !['hotel_manager','platform_operator','installation_technician'].includes(RH.profile.role))){
+    toast('مش مسموح لحسابك بإنشاء طلب صيانة');
+    return;
+  }
   const sign = $('#mSign').value;
   const desc = $('#mDesc').value.trim();
   const prio = $('input[name="mP"]:checked')?.value || 'عادية';
@@ -2718,7 +2734,7 @@ async function submitMaintenance(){
   if(!desc){ $('#mDesc').closest('.field').classList.add('error'); ok=false; }
   if(!ok) return;
 
-  if(RH.live && RH.canWrite){
+  if(RH.live){
     try{
       await rhPost('maintenance', {
         hotel_id: RH.hotelId,
