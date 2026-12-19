@@ -1,6 +1,6 @@
 <!DOCTYPE html>
 <html dir="rtl" lang="ar">
-<!-- rhythm-portal build 2026-12-19.5 (no plan gating, no demo flash) -->
+<!-- rhythm-portal build 2026-12-19.6 (no plan gating, no demo flash) -->
 <head>
 <meta charset="UTF-8">
 <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline' https://cdn.jsdelivr.net; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' https://fonts.gstatic.com data:; img-src 'self' data: blob: https://ekmaaahsqnxdwszdxjjw.supabase.co; connect-src 'self' https://ekmaaahsqnxdwszdxjjw.supabase.co wss://ekmaaahsqnxdwszdxjjw.supabase.co; media-src 'self' blob:; object-src 'none'; base-uri 'none'; form-action 'none'">
@@ -4121,6 +4121,8 @@ function renderSubscription(){
 }
 
 async function rhLoadLive(){
+  /* live data only: drop the demo seed before fetching so nothing fake flashes */
+  Object.keys(DATA).forEach(k=>{ if(Array.isArray(DATA[k])) DATA[k] = []; });
   RH.profile = (await rhGet('profiles?id=eq.' + RH.session.user.id + '&select=*'))[0] || null;
   if(!RH.profile) throw new Error('مفيش ملف شخصي للحساب ده. كلّم مدير الفندق.');
   if(!RH.switchedHotel) RH.hotelId = RH.profile.hotel_id;
@@ -4241,8 +4243,6 @@ function rhRealtimeStop(){
 }
 function rhApplyIdentity(){
   const role = RH_ROLE[RH.profile.role] || 'manager';
-  /* live data only: drop the demo seed so nothing fake flashes before the first load */
-  Object.keys(DATA).forEach(k=>{ if(Array.isArray(DATA[k])) DATA[k] = []; });
   RH.canWrite = ['platform_operator','hotel_manager','survey_engineer','project_coordinator'].indexOf(RH.profile.role) !== -1;
   const sel = $('#roleSelect');
   if(sel){ sel.value = role; sel.style.display = 'none'; }
