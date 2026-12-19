@@ -2059,9 +2059,9 @@ async function submitUser(hotelId){
       <div class="modal-head"><div class="modal-title">تم إنشاء المستخدم</div>
         <button class="modal-close" type="button" onclick="closeModal()" aria-label="إغلاق">×</button></div>
       <div class="modal-body">
-        <div class="info-row"><span class="k">البريد</span><span class="v">${res.email}</span></div>
-        <div class="info-row"><span class="k">الباسورد</span><span class="v" style="font-weight:700;letter-spacing:.5px">${res.password}</span></div>
-        <button class="btn-primary" type="button" onclick="navigator.clipboard && navigator.clipboard.writeText('${res.email} / ${res.password}'); toast('تم نسخ البيانات')">نسخ البريد والباسورد</button>
+        <div class="info-row"><span class="k">البريد</span><span class="v">${rhEscapeHtml(res.email)}</span></div>
+        <div class="info-row"><span class="k">الباسورد</span><span class="v" style="font-weight:700;letter-spacing:.5px">${rhEscapeHtml(res.password)}</span></div>
+        <button class="btn-primary" type="button" data-email="${rhEscapeHtml(res.email)}" data-password="${rhEscapeHtml(res.password)}" onclick="rhCopyUserCredentials(this)">نسخ البريد والباسورد</button>
         <div class="muted-small">الشاشة دي آخر مرة يظهر فيها الباسورد. سلّمه للمستخدم واطلب منه تغييره.</div>
       </div>
     `);
@@ -2840,17 +2840,32 @@ async function submitInvite(){
   }catch(e){ toast('تعذر إضافة العضو: ' + rhFriendly(e)); }
 }
 
+function rhEscapeHtml(value){
+  return String(value == null ? '' : value).replace(/[&<>"']/g, ch => ({
+    '&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'
+  })[ch]);
+}
+function rhCopyUserCredentials(button){
+  const email = button && button.getAttribute('data-email') || '';
+  const password = button && button.getAttribute('data-password') || '';
+  const value = email + ' / ' + password;
+  if(navigator.clipboard && navigator.clipboard.writeText){
+    navigator.clipboard.writeText(value).then(()=>toast('تم نسخ البيانات')).catch(()=>toast('تعذر النسخ تلقائيًا'));
+  }else{
+    toast('النسخ غير متاح في هذا المتصفح');
+  }
+}
 function showOneTimePassword(name, email, pw){
   openModal(`
     <div class="modal-head">
-      <div class="modal-title">تم إنشاء حساب ${name}</div>
+      <div class="modal-title">تم إنشاء حساب ${rhEscapeHtml(name)}</div>
       <button class="modal-close" onclick="closeModal()" aria-label="إغلاق">
         <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>
       </button>
     </div>
     <div class="modal-body">
-      <div class="info-row"><span class="k">البريد</span><span class="v" style="direction:ltr">${email}</span></div>
-      <div class="info-row"><span class="k">كلمة المرور</span><span class="v" style="direction:ltr;font-weight:700">${pw}</span></div>
+      <div class="info-row"><span class="k">البريد</span><span class="v" style="direction:ltr">${rhEscapeHtml(email)}</span></div>
+      <div class="info-row"><span class="k">كلمة المرور</span><span class="v" style="direction:ltr;font-weight:700">${rhEscapeHtml(pw)}</span></div>
       <p style="color:var(--muted);font-size:13px;line-height:1.7;margin-top:10px">سلّمه للمستخدم وخلّيه يغيّره.</p>
     </div>
     <div class="modal-foot"><button class="btn-primary" onclick="closeModal()">تم</button></div>
