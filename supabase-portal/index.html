@@ -2779,9 +2779,9 @@ function openInviteModal(){
         <label>الدور *</label>
         <select id="invRole">
           <option value="">اختر الدور</option>
-          <option>مدير الفندق</option>
-          <option>مهندس الحصر</option>
-          <option>فني التركيب</option>
+          <option value="hotel_manager">مدير الفندق</option>
+          <option value="survey_engineer">مهندس الحصر</option>
+          <option value="installation_technician">فني التركيب</option>
         </select>
         <div class="err-msg">اختر دورًا</div>
       </div>
@@ -2796,7 +2796,8 @@ function openInviteModal(){
 async function submitInvite(){
   const name = $('#invName').value.trim();
   const email = $('#invEmail').value.trim();
-  const role = $('#invRole').value;
+  const ROLE_MAP = {'مدير الفندق':'hotel_manager','مهندس الحصر':'survey_engineer','فني التركيب':'installation_technician','مشغّل المنصة':'platform_operator'};
+  const role = ROLE_MAP[$('#invRole').value] || $('#invRole').value;
   let ok = true;
   if(!name){ $('#invName').closest('.field').classList.add('error'); ok=false; }
   if(!email || !email.includes('@')){ $('#invEmail').closest('.field').classList.add('error'); ok=false; }
