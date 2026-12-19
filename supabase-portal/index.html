@@ -1838,7 +1838,7 @@ async function appendPhotoStrip(assetId){
   }
 }
 async function handleDrawerPhoto(input, assetId){
-  if(!rhCanEditAssets()) return;
+  if(!rhCanUploadAssetPhotos()) return;
   const files = [...(input.files || [])].slice(0, 6);
   const paths = [];
   for(const f of files){
@@ -3251,6 +3251,23 @@ function rhCanEditAssets(){
   return true;
 }
 
+function rhCanUploadAssetPhotos(){
+  if(rhNeedAuth()) return false;
+  if(RH.live && (!RH.profile || !['platform_operator','hotel_manager','survey_engineer','installation_technician'].includes(RH.profile.role))){
+    toast('مش مسموح لحسابك برفع صور الأصول');
+    return false;
+  }
+  return true;
+}
+function rhCanUpdateTasks(){
+  if(rhNeedAuth()) return false;
+  if(RH.live && (!RH.profile || !['platform_operator','hotel_manager','survey_engineer','installation_technician'].includes(RH.profile.role))){
+    toast('مش مسموح لحسابك بتحديث المهام');
+    return false;
+  }
+  return true;
+}
+
 function rhCanManageProjectOps(){
   if(rhNeedAuth()) return false;
   if(RH.live && (!RH.profile || !['platform_operator','hotel_manager','project_coordinator'].includes(RH.profile.role))){
@@ -4014,7 +4031,7 @@ async function rhPost(path, body, retry){
   return await r.json().catch(()=>[]);
 }
 async function rhSetTaskStatus(id, status){
-  if(rhNeedAuth()){ renderTasks(); return; }
+  if(!rhCanUpdateTasks()){ renderTasks(); return; }
   try{
     await rhPatch('tasks?id=eq.' + id, {status: status});
     const t = DATA.tasks.find(x=>x._id === id);
