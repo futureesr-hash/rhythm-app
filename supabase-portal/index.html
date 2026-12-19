@@ -1556,6 +1556,10 @@ function renderPurchase(){
 
 async function setPurchaseStatus(id, status){
   if(rhNeedAuth()) return;
+  if(!RH.canWrite || !RH.profile || !['hotel_manager','platform_operator'].includes(RH.profile.role)){
+    toast('مش مسموح لحسابك بتغيير حالة طلب الشراء');
+    return;
+  }
   try{
     await rhPatch('purchase_requests?id=eq.' + id, {status: status});
     await rhLoadLive();
@@ -3044,7 +3048,7 @@ function rhRenderHomeBlocks(){
       kind==='overdue'?'متأخر':'خلال ٧ أيام',"openProject('" + String(w.project_id).replace(/'/g, "\\'") + "')")});
   };
   overdue.forEach(w=>addWo(w,'overdue')); dueSoon.forEach(w=>addWo(w,'soon'));
-  (DATA.purchase||[]).filter(p=>p._status==='submitted').forEach(p=>{
+  (DATA.purchase||[]).filter(p=>p._status==='submitted'&&(RH.profile&&RH.profile.role==='platform_operator'||p._hotelId&&p._hotelId===RH.hotelId)).forEach(p=>{
     const canApprove=!!(RH.canWrite&&RH.profile&&(RH.profile.role==='hotel_manager'||RH.profile.role==='platform_operator')&&p._id);
     const action=canApprove?"setPurchaseStatus('" + String(p._id).replace(/'/g, "\\'") + "','approved')":"showPage('purchase')";
     rows.push({rank:2,date:String(p._createdAt||''),html:rhTodayRow('purchase','blue',p.desc||'طلب شراء',
