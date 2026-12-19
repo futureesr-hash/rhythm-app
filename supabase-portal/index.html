@@ -2817,6 +2817,10 @@ async function submitInvite(){
   const email = $('#invEmail').value.trim();
   const ROLE_MAP = {'مدير الفندق':'hotel_manager','مهندس الحصر':'survey_engineer','فني التركيب':'installation_technician','مشغّل المنصة':'platform_operator','منسّق المشاريع':'project_coordinator'};
   const role = ROLE_MAP[$('#invRole').value] || $('#invRole').value;
+  const allowedInviteRoles = RH.profile && RH.profile.role==='platform_operator'
+    ? ['hotel_manager','survey_engineer','installation_technician','project_coordinator']
+    : ['survey_engineer','installation_technician','project_coordinator'];
+  if(!allowedInviteRoles.includes(role)){ toast('مش مسموح لك بدعوة عضو بهذا الدور'); return; }
   let ok = true;
   if(!name){ $('#invName').closest('.field').classList.add('error'); ok=false; }
   if(!email || !email.includes('@')){ $('#invEmail').closest('.field').classList.add('error'); ok=false; }
@@ -2859,9 +2863,11 @@ function showOneTimePassword(name, email, pw){
 function openMemberModal(idx){
   if(rhNeedAuth()) return;
   const m = DATA.team[idx];
-  const roles = [['hotel_manager','مدير الفندق'],['survey_engineer','مهندس الحصر'],['installation_technician','فني التركيب'],['platform_operator','مشغّل المنصة']];
-  const canEdit = RH.canWrite && RH.profile && (RH.profile.role==='hotel_manager' || RH.profile.role==='platform_operator');
-  const roleOptions = roles.map(r=>`<option value="${r[0]}" ${m.role===r[1]?'selected':''}>${r[1]}</option>`).join('');
+  const roles = RH.profile && RH.profile.role==='platform_operator'
+    ? [['hotel_manager','مدير الفندق'],['survey_engineer','مهندس الحصر'],['installation_technician','فني التركيب'],['project_coordinator','منسّق المشاريع']]
+    : [['survey_engineer','مهندس الحصر'],['installation_technician','فني التركيب'],['project_coordinator','منسّق المشاريع']];
+  const canEdit = rhCanManageTeamMember(m);
+  const roleOptions = roles.map(r=>`<option value="${r[0]}" ${m._role===r[0]?'selected':''}>${r[1]}</option>`).join('');
   openModal(`
     <div class="modal-head">
       <div class="modal-title">${m.name}</div>
@@ -2887,13 +2893,13 @@ function openMemberModal(idx){
 }
 
 function removeMember(idx){
-  if(!rhCanManageTeam()) return;
   const m = DATA.team[idx];
+  if(!rhCanManageTeamMember(m)) return;
   openConfirmModal(
     'إيقاف عضو',
     `هل تريد إيقاف ${m.name}؟ مش هيقدر يدخل البوابة بعد كده.`,
     async ()=>{
-      if(rhNeedAuth()) return;
+      if(!rhCanManageTeamMember(m)) return;
       try{
         await rhPatch('profiles?id=eq.' + m._id, {active:false});
         await rhLoadLive();
@@ -2905,8 +2911,8 @@ function removeMember(idx){
 }
 
 async function activateMember(idx){
-  if(!rhCanManageTeam()) return;
   const m = DATA.team[idx];
+  if(!rhCanManageTeamMember(m)) return;
   try{
     await rhPatch('profiles?id=eq.' + m._id, {active:true});
     await rhLoadLive();
@@ -2916,8 +2922,12 @@ async function activateMember(idx){
 }
 
 async function changeMemberRole(idx, role){
-  if(!rhCanManageTeam()) return;
   const m = DATA.team[idx];
+  if(!rhCanManageTeamMember(m)) return;
+  const allowedRoles = RH.profile && RH.profile.role==='platform_operator'
+    ? ['platform_operator','hotel_manager','survey_engineer','installation_technician','project_coordinator']
+    : ['survey_engineer','installation_technician','project_coordinator'];
+  if(!allowedRoles.includes(role)){ toast('الدور المحدد غير مسموح'); return; }
   try{
     await rhPatch('profiles?id=eq.' + m._id, {role: role});
     await rhLoadLive();
@@ -3230,6 +3240,15 @@ function rhCanManageTeam(){
   if(rhNeedAuth()) return false;
   if(RH.live && (!RH.profile || !['platform_operator','hotel_manager'].includes(RH.profile.role))){
     toast('مش مسموح لحسابك بإدارة أعضاء الفريق');
+    return false;
+  }
+  return true;
+}
+function rhCanManageTeamMember(member){
+  if(!rhCanManageTeam() || !member) return false;
+  if(RH.profile && member._id===RH.profile.id){ toast('لا يمكن تعديل حسابك من إدارة الفريق'); return false; }
+  if(RH.live && RH.profile.role==='hotel_manager' && !['survey_engineer','installation_technician','project_coordinator'].includes(member._role)){
+    toast('مدير الفندق يقدر يدير المهندسين والفنيين ومنسّقي المشاريع فقط');
     return false;
   }
   return true;
@@ -4287,7 +4306,7 @@ async function rhLoadLive(){
     vendor: '—', status: RH_PURCH_STATUS[p.status] || p.status, due: rhDate(p.created_at)
   }));
   DATA.team = team.map(m=>({
-    _id: m.id,
+    _id: m.id, _role: m.role,
     name: m.full_name || m.email || '—', role: RH_ROLE_AR[m.role] || m.role,
     email: m.email || '—', status: m.active === false ? 'موقوف' : 'نشط',
     avatar: (m.full_name || m.email || '؟').trim().charAt(0)
