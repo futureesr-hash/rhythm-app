@@ -2796,7 +2796,7 @@ function openInviteModal(){
         <label>الدور *</label>
         <select id="invRole">
           <option value="">اختر الدور</option>
-          <option value="hotel_manager">مدير الفندق</option>
+          ${RH.profile && RH.profile.role==='platform_operator' ? '<option value="hotel_manager">مدير الفندق</option>' : ''}
           <option value="survey_engineer">مهندس الحصر</option>
           <option value="installation_technician">فني التركيب</option>
           <option value="project_coordinator">منسّق المشاريع</option>
