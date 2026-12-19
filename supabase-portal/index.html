@@ -1781,18 +1781,34 @@ function renderWizPhotos(){
   box.innerHTML = WIZ_PHOTOS.map((p,i)=>`<div class="photo-chip"><img src="${p.url}" alt=""><button type="button" aria-label="حذف" onclick="removeWizPhoto(${i})">×</button></div>`).join('');
 }
 function removeWizPhoto(i){ WIZ_PHOTOS.splice(i,1); renderWizPhotos(); }
+async function rhCleanupUploadedPhotos(paths){
+  for(const path of paths || []){
+    try{
+      await fetch(RH.url + '/storage/v1/object/sign-photos/' + path, {
+        method:'DELETE',
+        headers:{'apikey':RH.key,'Authorization':'Bearer '+RH.session.access_token}
+      });
+    }catch(e){}
+  }
+}
 async function uploadPhotos(code){
   const paths = [];
   if(!RH.live || !RH.hotelId || !RH.session) return paths;
-  for(let i=0;i<WIZ_PHOTOS.length;i++){
-    const path = RH.hotelId + '/' + code + '/' + Date.now() + '-' + i + '.jpg';
-    const r = await fetch(RH.url + '/storage/v1/object/sign-photos/' + path, {
-      method:'POST', headers:{'apikey':RH.key,'Authorization':'Bearer '+RH.session.access_token,'Content-Type':'image/jpeg','x-upsert':'true'},
-      body: WIZ_PHOTOS[i].blob
-    });
-    if(r.ok) paths.push(path);
+  try{
+    for(let i=0;i<WIZ_PHOTOS.length;i++){
+      const path = RH.hotelId + '/' + code + '/' + Date.now() + '-' + i + '.jpg';
+      const r = await fetch(RH.url + '/storage/v1/object/sign-photos/' + path, {
+        method:'POST', headers:{'apikey':RH.key,'Authorization':'Bearer '+RH.session.access_token,'Content-Type':'image/jpeg','x-upsert':'true'},
+        body: WIZ_PHOTOS[i].blob
+      });
+      if(!r.ok) throw new Error('رفع صورة اللافتة فشل (' + r.status + ')');
+      paths.push(path);
+    }
+    return paths;
+  }catch(e){
+    await rhCleanupUploadedPhotos(paths);
+    throw e;
   }
-  return paths;
 }
 async function signedUrl(path){
   try{
@@ -2641,23 +2657,32 @@ async function wizardSubmit(){
   let n = 1;
   while(used[('G-' + n).toUpperCase()]) n++;
   const newId = 'G-' + n;
-  if(RH.live && RH.canWrite){
+  if(RH.live){
+    if(!RH.canWrite){
+      if(btn){ btn.dataset.busy = ''; btn.disabled = false; btn.textContent = 'إضافة اللافتة'; }
+      toast('مش مسموح لحسابك بإضافة اللافتات');
+      return;
+    }
+    let uploadedPaths = [];
     try{
-      const created = await rhPost('assets', {
-        hotel_id: RH.hotelId,
-        zone_id: (RH.zoneByName || {})[d.area] || RH.firstZoneId || null,
-        code: newId,
-        name: d.name,
-        category: d.type || 'إرشادية',
-        location: d.area || null,
-        status: 'active',
-        notes: 'أولوية: ' + (d.priority || 'متوسطة')
-      });
-      const assetId = (created && created[0] && created[0].id) || null;
-      if(assetId && WIZ_PHOTOS.length){
-        const paths = await uploadPhotos(newId);
-        if(paths.length) await rhPatch('assets?id=eq.' + assetId, {photo_paths: paths});
+      if(WIZ_PHOTOS.length) uploadedPaths = await uploadPhotos(newId);
+      try{
+        await rhPost('assets', {
+          hotel_id: RH.hotelId,
+          zone_id: (RH.zoneByName || {})[d.area] || RH.firstZoneId || null,
+          code: newId,
+          name: d.name,
+          category: d.type || 'إرشادية',
+          location: d.area || null,
+          status: 'active',
+          notes: 'أولوية: ' + (d.priority || 'متوسطة'),
+          photo_paths: uploadedPaths
+        });
+      }catch(saveError){
+        await rhCleanupUploadedPhotos(uploadedPaths);
+        throw saveError;
       }
+      WIZ_PHOTOS.forEach(p=>{ try{ URL.revokeObjectURL(p.url); }catch(e){} });
       WIZ_PHOTOS.length = 0;
       closeModal();
       toast('تمت إضافة اللافتة ' + newId);
