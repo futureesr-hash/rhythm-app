@@ -3455,6 +3455,8 @@ function rhSetupHotelSwitch(){
       if(!id || id===RH.hotelId) return;
       RH.hotelId = id;
       RH.switchedHotel = id;
+      DATA.survey = []; DATA.assets = []; DATA.tasks = []; DATA.maintenance = []; DATA.purchase = []; DATA.team = [];
+      state.loadedPages = new Set();
       toast('جاري تحميل بيانات الفندق…');
       try{
         await rhLoadLive();
