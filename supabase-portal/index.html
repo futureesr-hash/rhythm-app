@@ -4501,7 +4501,8 @@ async function rhBoot(){
     const authProblem = /انتهت الجلسة|401|JWT|invalid_grant|refresh/i.test(msg);
     if(authProblem){
       try{ localStorage.removeItem('rh_sb_session'); }catch(e){}
-      RH.session = null;
+      RH.session = null; RH.profile = null; RH.live = false;
+      RH.hotelId = null; RH.switchedHotel = null; RH.hotel = null;
       rhShowLogin();
       const e = $('#rhErr'); if(e){ e.textContent = 'انتهت الجلسة، سجّل دخول تاني'; e.classList.add('show'); }
       return;
@@ -4521,6 +4522,7 @@ document.addEventListener('DOMContentLoaded', ()=>{
     if(!email || !pass){ if(err){ err.textContent = 'اكتب البريد وكلمة المرور'; err.classList.add('show'); } return; }
     btn.disabled = true; btn.textContent = 'جاري الدخول…';
     try{
+      RH.hotelId = null; RH.switchedHotel = null; RH.hotel = null;
       await rhToken(email, pass);
       await rhLoadLive();
       rhApplyIdentity();
