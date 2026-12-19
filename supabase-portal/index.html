@@ -1,6 +1,6 @@
 <!DOCTYPE html>
 <html dir="rtl" lang="ar">
-<!-- rhythm-portal build 2026-12-19.6 (no plan gating, no demo flash) -->
+<!-- rhythm-portal build 2026-12-19.7 (print-to-PDF reports) -->
 <head>
 <meta charset="UTF-8">
 <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline' https://cdn.jsdelivr.net; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' https://fonts.gstatic.com data:; img-src 'self' data: blob: https://ekmaaahsqnxdwszdxjjw.supabase.co; connect-src 'self' https://ekmaaahsqnxdwszdxjjw.supabase.co wss://ekmaaahsqnxdwszdxjjw.supabase.co; media-src 'self' blob:; object-src 'none'; base-uri 'none'; form-action 'none'">
@@ -3831,18 +3831,28 @@ function buildReportPdf(rows){
       '.rp-n{text-align:center;font-weight:700;color:#3f7d4f}' +
       '.rp-desc{font-size:10px}' +
       '</style>' + html;
-    document.body.appendChild(host);
-    html2pdf().set({
-      margin: 6,
-      filename: 'rhythm-report-' + new Date().toISOString().slice(0,10) + '.pdf',
-      image: {type:'jpeg', quality:0.95},
-      html2canvas: {scale:2, useCORS:true, backgroundColor:'#ffffff'},
-      jsPDF: {unit:'mm', format:'a4', orientation:'portrait'},
-      pagebreak: {mode:['css','legacy']}
-    }).from(host).save().then(()=>{
+    const w = window.open('', '_blank');
+    if(!w){
       host.remove();
-      toast('تم تنزيل PDF');
-    }).catch(e=>{ host.remove(); toast('تعذر توليد PDF: ' + e.message); });
+      toast('المتصفح منع نافذة الطباعة — اسمح بالنوافذ المنبثقة وحاول تاني');
+      return;
+    }
+    w.document.open();
+    w.document.write('<!DOCTYPE html><html dir="rtl" lang="ar"><head><meta charset="utf-8">' +
+      '<title>تقرير ريزم</title>' +
+      '<style>@page{size:A4;margin:10mm}body{margin:0;background:#fff;font-family:"Cairo","Noto Sans Arabic",sans-serif}' +
+      '.rp-page{padding:0 0 10px}.rp-zone{page-break-before:always}.rp-cover{page-break-after:always;height:auto;padding-top:60px}' +
+      '.rp-kpis{border-collapse:collapse}.rp-kpis td{border:1px solid #dfe7e1;padding:10px 26px;text-align:center}' +
+      '.rp-t{width:100%;border-collapse:collapse;font-size:11px}.rp-t th{background:#eef4ef;border:1px solid #d8e2da;padding:4px;text-align:right}' +
+      '.rp-t td{border:1px solid #e6ece7;padding:4px;text-align:right;vertical-align:top}.rp-zone h2{font-size:18px;background:#3f7d4f;color:#fff;padding:6px 10px;margin:0 0 8px}' +
+      '</style></head><body>' + host.innerHTML + '</body></html>');
+    w.document.close();
+    try{ w.focus(); }catch(e){}
+    setTimeout(()=>{
+      try{ w.print(); }catch(e){}
+      host.remove();
+      toast('نافذة الطباعة اتفتحت — اختر «حفظ كـPDF»');
+    }, 900);
   }).catch(e=>toast(e.message));
 }
 
