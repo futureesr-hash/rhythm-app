@@ -3441,6 +3441,7 @@ function rhSetupHotelSwitch(){
       const id = e.target.value;
       if(!id || id===RH.hotelId) return;
       RH.hotelId = id;
+      RH.switchedHotel = id;
       toast('جاري تحميل بيانات الفندق…');
       try{
         await rhLoadLive();
@@ -3455,7 +3456,7 @@ function rhSetupHotelSwitch(){
 async function rhLoadLive(){
   RH.profile = (await rhGet('profiles?id=eq.' + RH.session.user.id + '&select=*'))[0] || null;
   if(!RH.profile) throw new Error('مفيش ملف شخصي للحساب ده. كلّم مدير الفندق.');
-  RH.hotelId = RH.profile.hotel_id;
+  if(!RH.switchedHotel) RH.hotelId = RH.profile.hotel_id;
   const hid = RH.hotelId ? '&hotel_id=eq.' + RH.hotelId : '';
   const [zones, assets, tasks, maint, purch, reports, team] = await Promise.all([
     rhGet('zones?select=*' + hid + '&order=name'),
