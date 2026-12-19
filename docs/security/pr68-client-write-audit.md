@@ -38,6 +38,8 @@ Previously, `handleDrawerPhoto` swallowed an error from the asset metadata PATCH
 
 Cleanup is best-effort; Storage policy and database policy still require independent verification.
 
+A second upload-path correction was added for new assets: wizard photos are now uploaded and checked before the asset insert; the asset row receives the photo paths in the same insert; failed uploads or a failed asset insert trigger best-effort cleanup. The live path also explicitly refuses to fall through into local demo data when the account lacks write capability.
+
 ## Required before real hotel onboarding or Production
 
 1. Review the real Supabase definitions for `admin_create_user` and `admin_create_hotel`; verify server-side caller role, target hotel authorization, allowed roles, and protection against self-escalation.
