@@ -517,6 +517,58 @@ thead th{position:sticky;top:64px;background:#F0F4EC;z-index:3}
 .qr-cam-wrap video{width:100%;max-height:260px;object-fit:cover;display:block}
 .muted-small{font-size:12px;color:var(--muted);margin-top:8px}
 @media(max-width:600px){ .photo-chip{width:64px;height:64px} }
+
+/* RHYTHM — Today work list and six-stage work-order progress */
+.today-summary{display:flex;align-items:center;gap:18px;flex-wrap:wrap;padding:9px 14px;margin:0 0 14px;border:1px solid #E7EDE4;border-radius:10px;background:#FAFCF9;color:#536257;font-size:12px}
+.today-summary-item{display:inline-flex;align-items:center;gap:6px;white-space:nowrap}
+.today-summary-item strong{font-size:14px;color:#1E3A2F;font-weight:800}
+.today-work-list{display:flex;flex-direction:column;gap:9px}
+.today-work-row{display:grid;grid-template-columns:5px minmax(0,1fr) auto;gap:13px;align-items:center;padding:13px 14px;border:1px solid #E8ECE7;border-radius:12px;background:#fff;box-shadow:0 2px 8px rgba(30,58,47,.035)}
+.today-work-mark{width:5px;height:100%;min-height:48px;border-radius:8px;background:#98CB54}
+.today-work-row.is-overdue .today-work-mark{background:#D94841}
+.today-work-row.is-soon .today-work-mark{background:#E99A32}
+.today-work-row.is-purchase .today-work-mark{background:#3979C8}
+.today-work-row.is-maintenance .today-work-mark{background:#9299A1}
+.today-work-row.is-warranty .today-work-mark{background:#98CB54}
+.today-work-main{min-width:0}
+.today-work-top{display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin-bottom:5px}
+.today-work-title{font-size:14px;font-weight:800;color:#1E3A2F;overflow-wrap:anywhere}
+.today-work-meta{display:flex;gap:7px 12px;flex-wrap:wrap;color:#68736B;font-size:12px;line-height:1.7}
+.today-work-tag{display:inline-flex;align-items:center;border-radius:20px;padding:3px 8px;font-size:11px;font-weight:800;white-space:nowrap}
+.today-work-tag.red{background:#FCE8E7;color:#B42318}
+.today-work-tag.orange{background:#FFF1DD;color:#A45B0A}
+.today-work-tag.blue{background:#E8F1FC;color:#245B9B}
+.today-work-tag.gray{background:#EEF0F1;color:#59616A}
+.today-work-tag.green{background:#EDF6E5;color:#426D2A}
+.today-work-action{white-space:nowrap;border:0;border-radius:8px;padding:9px 13px;background:#1E3A2F;color:#fff;font:inherit;font-size:12px;font-weight:800;cursor:pointer}
+.today-work-action:hover{background:#294D3E}
+.today-work-action:disabled{opacity:.5;cursor:not-allowed}
+.wo-stage{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:5px;margin:12px 0 4px;direction:rtl}
+.wo-stage-step{position:relative;display:flex;flex-direction:column;align-items:center;justify-content:flex-start;gap:5px;min-width:0;text-align:center;color:#9AA19B;font-size:10px;line-height:1.3}
+.wo-stage-dot{display:flex;align-items:center;justify-content:center;width:25px;height:25px;border-radius:50%;background:#EEF0ED;color:#9AA19B;font-size:12px;font-weight:900}
+.wo-stage-step.done{color:#507D2E;font-weight:800}
+.wo-stage-step.done .wo-stage-dot{background:#98CB54;color:#1E3A2F}
+.wo-stage-step.current{color:#1E3A2F;font-weight:900}
+.wo-stage-step.current .wo-stage-dot{background:#1E3A2F;color:#fff;animation:woStagePulse 2s ease-in-out infinite}
+@keyframes woStagePulse{0%,100%{box-shadow:0 0 0 0 rgba(30,58,47,.18)}50%{box-shadow:0 0 0 5px rgba(30,58,47,.08)}}
+.wo-stage-step:not(:last-child):after{content:"";position:absolute;top:12px;right:calc(50% + 15px);width:calc(100% - 30px);height:2px;background:#E8ECE7;z-index:0}
+.wo-stage-step.done:not(:last-child):after{background:#98CB54}
+.wo-stage-dot,.wo-stage-step span:last-child{position:relative;z-index:1}
+.project-stage-cell{min-width:180px;max-width:250px}
+.project-stage-cell .wo-stage{margin:3px 0}
+@media(max-width:600px){
+  .today-work-row{grid-template-columns:4px minmax(0,1fr);gap:9px;padding:11px}
+  .today-work-action{grid-column:2;justify-self:start;padding:8px 12px}
+  .today-work-meta{font-size:11px;gap:4px 9px}
+  .today-summary{gap:8px 14px}
+  .wo-stage{grid-template-columns:repeat(3,minmax(0,1fr));row-gap:11px;column-gap:3px}
+  .wo-stage-step{font-size:10px}
+  .wo-stage-step:nth-child(3):after{display:none}
+  .wo-stage-step:not(:last-child):after{width:calc(100% - 24px);right:calc(50% + 13px);top:11px}
+  .wo-stage-dot{width:23px;height:23px}
+  .project-stage-cell{min-width:0;max-width:none}
+}
+
 </style>
 
 <style id="rh-auth-css">
@@ -682,91 +734,11 @@ thead th{position:sticky;top:64px;background:#F0F4EC;z-index:3}
     <div class="page-header">
       <div class="page-header-text">
         <h1 class="page-title">الرئيسية</h1>
-        <p class="page-desc">نظرة عامة على حالة لافتات الفندق ومؤشرات الأداء اليومية.</p>
+        <p class="page-desc">شغل النهاردة — الأولويات المفتوحة حسب موعدها وحالتها.</p>
       </div>
     </div>
-
-    <div class="kpi-grid">
-      <button class="kpi kpi-ok" onclick="filterFromKpi('all')">
-        <div class="kpi-ico" style="background:#E3F5D8;color:#2D7A3F">
-          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 8V6a2 2 0 0 0-2-2H5a2 2 0 0 0-2 2v2"/><rect x="3" y="8" width="18" height="13" rx="2"/></svg>
-        </div>
-        <div class="kpi-val" data-count="0">0</div>
-        <div class="kpi-lbl">إجمالي اللافتات</div>
-      </button>
-      <button class="kpi kpi-warn" onclick="filterFromKpi('missing')">
-        <div class="kpi-ico" style="background:#FDF0D5;color:#A3701A">
-          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><line x1="12" y1="8" x2="12" y2="12"/><line x1="12" y1="16" x2="12.01" y2="16"/></svg>
-        </div>
-        <div class="kpi-val" data-count="0">0</div>
-        <div class="kpi-lbl">ناقصة</div>
-      </button>
-      <button class="kpi kpi-danger" onclick="filterFromKpi('damaged')">
-        <div class="kpi-ico" style="background:#FDE0DC;color:#C0331F">
-          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M10.3 3.7 1.8 18a2 2 0 0 0 1.7 3h17a2 2 0 0 0 1.7-3L13.7 3.7a2 2 0 0 0-3.4 0Z"/><line x1="12" y1="9" x2="12" y2="13"/><line x1="12" y1="17" x2="12.01" y2="17"/></svg>
-        </div>
-        <div class="kpi-val" data-count="0">0</div>
-        <div class="kpi-lbl">تالفة</div>
-      </button>
-      <button class="kpi kpi-muted" onclick="filterFromKpi('replace')">
-        <div class="kpi-ico" style="background:#E8E8ED;color:#555A6B">
-          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12a9 9 0 1 1-9-9c2.5 0 4.8 1 6.4 2.6"/><polyline points="21 3 21 9 15 9"/></svg>
-        </div>
-        <div class="kpi-val" data-count="0">0</div>
-        <div class="kpi-lbl">محتاجة استبدال</div>
-      </button>
-    </div>
-
-    <div class="blocks">
-      <div class="block">
-        <div class="block-head"><div class="block-title">تسليمات مستحقة</div></div>
-        <div class="block-body" id="blockDue">—</div>
-      </div>
-      <div class="block">
-        <div class="block-head"><div class="block-title">ضمانات قرب تنتهي</div></div>
-        <div class="block-body" id="blockWarranty">—</div>
-      </div>
-      <div class="block locked">
-        <div class="block-head">
-          <div class="block-title">طلبات الشراء</div>
-          <span class="lock-pill">
-            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="11" width="18" height="11" rx="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/></svg>
-            الباقة الاحترافية
-          </span>
-        </div>
-        <div class="block-body" id="blockPurchase">—</div>
-      </div>
-      <div class="block locked">
-        <div class="block-head">
-          <div class="block-title">صيانة مستحقة</div>
-          <span class="lock-pill">
-            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="11" width="18" height="11" rx="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/></svg>
-            الباقة الاحترافية
-          </span>
-        </div>
-        <div class="block-body" id="blockMaint">—</div>
-      </div>
-      <div class="block locked">
-        <div class="block-head">
-          <div class="block-title">التسليمات</div>
-          <span class="lock-pill">
-            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="11" width="18" height="11" rx="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/></svg>
-            الباقة الاحترافية
-          </span>
-        </div>
-        <div class="block-body" id="blockDeliveries">—</div>
-      </div>
-      <div class="block locked">
-        <div class="block-head">
-          <div class="block-title">آخر تقرير</div>
-          <span class="lock-pill">
-            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="11" width="18" height="11" rx="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/></svg>
-            الباقة الاحترافية
-          </span>
-        </div>
-        <div class="block-body" id="blockReport">—</div>
-      </div>
-    </div>
+    <div class="today-summary" id="todaySummary" aria-live="polite"></div>
+    <div class="today-work-list" id="todayWorkList"></div>
   </section>
 
   <!-- ===== SURVEY ===== -->
@@ -3041,29 +3013,60 @@ function rhWarrantyCell(r){
   if(st === 'soon') return '<span class="badge" style="background:#FEF3C7;color:#92400E">باقي ' + (left <= 60 ? left + ' يوم' : months + ' شهر') + '</span>';
   return '<span class="badge b-green">باقي ' + months + ' شهر</span>';
 }
+function rhTodayEsc(v){
+  return String(v===null||v===undefined?'':v).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+}
+function rhTodayHotelName(id){
+  if(id && typeof rhHotelName==='function'){ const n=rhHotelName(id); if(n&&n!=='—') return n; }
+  return (RH.hotel&&RH.hotel.name)||'الفندق الحالي';
+}
+function rhTodayDayLabel(date,kind){
+  const days=rhDaysLeft(date); if(days===null) return '';
+  if(kind==='due') return days<0?'متأخر '+Math.abs(days)+' يوم':(days===0?'مستحق النهاردة':'باقي '+days+' يوم');
+  return 'مفتوح منذ '+Math.max(0,Math.abs(days))+' يوم';
+}
+function rhTodayRow(kind,tone,title,meta,tag,action){
+  return '<article class="today-work-row is-'+kind+'"><span class="today-work-mark" aria-hidden="true"></span>'+
+    '<div class="today-work-main"><div class="today-work-top"><span class="today-work-title">'+rhTodayEsc(title)+'</span><span class="today-work-tag '+tone+'">'+rhTodayEsc(tag)+'</span></div>'+
+    '<div class="today-work-meta">'+meta.map(x=>'<span>'+rhTodayEsc(x)+'</span>').join('')+'</div></div>'+
+    '<button type="button" class="today-work-action" onclick="'+action+'">'+
+    (kind==='overdue'||kind==='soon'?'فتح المشروع':kind==='purchase'?'اعتماد':kind==='maintenance'?'فتح الصيانة':'فتح الأصول')+'</button></article>';
+}
 function rhRenderHomeBlocks(){
-  const set = (id, html)=>{ const el = document.getElementById(id); if(el) el.innerHTML = html; };
-  const p = (DATA.purchase||[])[0];
-  set('blockPurchase', p ? ('آخر طلب: ' + p.id + ' — ' + p.status) : 'مفيش طلبات شراء مسجلة.');
-  const mt = (DATA.maintenance||[]).length;
-  set('blockMaint', mt ? (mt + ' طلب صيانة مسجل على الفندق.') : 'مفيش طلبات صيانة مسجلة.');
-  const wos = (DATA.workOrders||[]).filter(w=>w.promised_delivery_at && w.status!=='delivered' && w.status!=='cancelled')
-    .sort((a,b)=> String(a.promised_delivery_at).localeCompare(String(b.promised_delivery_at)));
-  set('blockDeliveries', wos.length ? ('أقرب تسليم: ' + wos[0].order_number + ' — ' + String(wos[0].promised_delivery_at).slice(0,10)) : 'مفيش أوامر شغل بميعاد تسليم.');
-  const od = rhWoOverdue(), dueSoon = rhWoDueSoon();
-  if(od.length){
-    set('blockDue', od.length + ' أمر شغل متأخر عن ميعاد التسليم' + (dueSoon.length ? ' · ' + dueSoon.length + ' مستحق خلال ٧ أيام' : '') + ' — افتح المشاريع.');
-  }else if(dueSoon.length){
-    set('blockDue', dueSoon.length + ' أمر شغل مستحق التسليم خلال ٧ أيام — افتح المشاريع.');
-  }else{
-    set('blockDue', 'مفيش تسليمات متأخرة أو مستحقة خلال ٧ أيام.');
-  }
-  const soon = (DATA.assets||[]).filter(x=>{ const st = rhWarrantyState(x); return st==='soon' || st==='expired'; });
-  set('blockWarranty', soon.length
-    ? (soon.length + ' لافتة ضمانها قرب ينتهي أو منتهي — راجع شاشة الأصول.')
-    : 'مفيش ضمانات قرب تنتهي.');
-  const r = (DATA.reports||[])[0];
-  set('blockReport', r && r.created_at ? ('آخر تقرير: ' + rhDate(r.created_at)) : 'مفيش تقارير مسجلة.');
+  const list=document.getElementById('todayWorkList'), summary=document.getElementById('todaySummary');
+  if(!list||!summary) return;
+  const rows=[], overdue=rhWoOverdue(), dueSoon=rhWoDueSoon();
+  const addWo=(w,kind)=>{
+    const p=(DATA.projects||[]).find(x=>x.id===w.project_id);
+    rows.push({rank:kind==='overdue'?0:1,date:String(w.promised_delivery_at||'9999'),html:rhTodayRow(kind,kind==='overdue'?'red':'orange',
+      (p&&p.title_ar)||(p&&p.code)||rhTodayHotelName(p&&p.hotel_id),
+      ['الفندق: '+rhTodayHotelName(p&&p.hotel_id),'أمر الشغل: '+(w.order_number||'—'),'الحالة: '+(WO_STATUS_AR[w.status]||w.status||'—'),rhTodayDayLabel(w.promised_delivery_at,'due')],
+      kind==='overdue'?'متأخر':'خلال ٧ أيام','openProject('+JSON.stringify(w.project_id)+')')});
+  };
+  overdue.forEach(w=>addWo(w,'overdue')); dueSoon.forEach(w=>addWo(w,'soon'));
+  (DATA.purchase||[]).filter(p=>p._status==='submitted').forEach(p=>{
+    const canApprove=!!(RH.canWrite&&RH.profile&&(RH.profile.role==='hotel_manager'||RH.profile.role==='platform_operator')&&p._id);
+    const action=canApprove?'setPurchaseStatus('+JSON.stringify(p._id)+',"approved")':"showPage('purchase')";
+    rows.push({rank:2,date:String(p._createdAt||''),html:rhTodayRow('purchase','blue',p.desc||'طلب شراء',
+      ['الفندق: '+rhTodayHotelName(p._hotelId),'رقم الطلب: '+(p.id||'—'),'الحالة: قيد الاعتماد',p._createdAt?rhTodayDayLabel(p._createdAt,'age'):''],
+      'مستني الاعتماد',action)});
+  });
+  (DATA.maintenance||[]).filter(m=>['open','scheduled','in_progress'].includes(m._rawStatus)).forEach(m=>{
+    rows.push({rank:3,date:String(m._createdAt||''),html:rhTodayRow('maintenance','gray',m.sign||m.id||'طلب صيانة',
+      ['الفندق: '+rhTodayHotelName(m._hotelId),'رقم الطلب: '+(m.id||'—'),'الحالة: '+(m.status||'مفتوحة'),m._createdAt?rhTodayDayLabel(m._createdAt,'age'):''],
+      'صيانة مفتوحة',"showPage('maintenance')")});
+  });
+  (DATA.assets||[]).filter(a=>rhWarrantyState(a)==='soon').sort((a,b)=>String(a._wEnd||'').localeCompare(String(b._wEnd||''))).forEach(a=>{
+    rows.push({rank:4,date:String(a._wEnd||''),html:rhTodayRow('warranty','green',a.name||a.id||'أصل',
+      ['الفندق: '+rhTodayHotelName(a._hotelId),'كود الأصل: '+(a.id||'—'),'الضمان ينتهي: '+String(a._wEnd||'').slice(0,10),'باقي '+rhDaysLeft(a._wEnd)+' يوم'],
+      'ضمان قرب ينتهي',"showPage('assets')")});
+  });
+  rows.sort((x,y)=>x.rank-y.rank||x.date.localeCompare(y.date));
+  list.innerHTML=rows.map(x=>x.html).join('');
+  const counts=[['متأخر',0],['خلال ٧ أيام',1],['شراء',2],['صيانة',3],['ضمان',4]];
+  summary.innerHTML=counts.map(x=>[x[0],rows.filter(r=>r.rank===x[1]).length]).filter(x=>x[1]>0)
+    .map(x=>'<span class="today-summary-item">'+x[0]+' <strong>'+x[1]+'</strong></span>').join('');
+  summary.style.display=rows.length?'flex':'none';
 }
 function rhCrossHotel(){
   return !!(RH.profile && (RH.profile.role === 'project_coordinator' || RH.profile.role === 'platform_operator'));
@@ -3071,6 +3074,22 @@ function rhCrossHotel(){
 function rhHotelName(id){
   const h = (DATA.hotels||[]).find(x=>x.id===id);
   return h ? h.name : '—';
+}
+function rhWoStageIndex(status){
+  if(status==='draft') return 0;
+  if(status==='sent') return 1;
+  if(status==='in_production'||status==='ready') return 2;
+  if(status==='shipped') return 3;
+  if(status==='in_sharm') return 4;
+  if(status==='installed'||status==='delivered') return 5;
+  return -1;
+}
+function rhWoStageBar(status){
+  const labels=['حصر','تصميم','مصنع','شحن','وصل شرم','تركيب'], current=rhWoStageIndex(status);
+  return '<div class="wo-stage" role="img" aria-label="مراحل أمر الشغل: '+labels.join('، ')+'">'+labels.map((label,i)=>{
+    const done=current>=0&&i<current, active=current===i, cls=done?'done':active?'current':'';
+    return '<div class="wo-stage-step '+cls+'"><span class="wo-stage-dot">'+(done?'✓':String(i+1))+'</span><span>'+label+'</span></div>';
+  }).join('')+'</div>';
 }
 function renderProjects(){
   const box = $('#projectsTable');
@@ -3109,7 +3128,7 @@ function renderProjects(){
             <td data-label="كود المشروع"><strong>${p.code}</strong></td>
             <td data-label="الاسم">${p.title_ar || '—'}</td>
             <td data-label="طلب الشراء">${p.po_reference || '—'}</td>
-            <td data-label="أوامر الشغل">${wos.length}</td>
+            <td data-label="أوامر الشغل"><div>${wos.length}</div>${wos.length ? '<div class="project-stage-cell">' + rhWoStageBar(wos.slice().sort((a,b)=>String(b.updated_at||b.created_at||'').localeCompare(String(a.updated_at||a.created_at||'')))[0].status) + '</div>' : ''}</td>
             <td data-label="الحالة"><span class="badge ${p.status==='delivered'?'b-green':''}"><span class="dot"></span>${PROJ_STATUS_AR[p.status]||p.status}</span></td>
             <td data-label="أقرب تسليم">${next ? rhDueCell(next.promised_delivery_at) : '—'}</td>
             <td data-label="إجراء"><button class="mini-btn" onclick="openProject('${p.id}')">فتح</button></td>
@@ -3146,6 +3165,7 @@ async function openProject(id){
             <span class="badge ${w.status==='delivered'?'b-green':''}"><span class="dot"></span>${WO_STATUS_AR[w.status]||w.status}</span>
           </div>
           <div class="info-desc" style="margin-top:6px">ميعاد التسليم: ${w.promised_delivery_at || '—'} · ${rhDueCell(w.promised_delivery_at)}</div>
+          ${rhWoStageBar(w.status)}
           ${w.sent_at ? `<div class="info-desc">أُرسل للمصنع: ${rhDate(w.sent_at)}${w.sent_to ? ' — ' + w.sent_to : ''}</div>` : ''}
           ${rhWoItemsTable(w.id)}
           <div style="margin-top:8px;display:flex;gap:6px;flex-wrap:wrap">
@@ -4166,7 +4186,7 @@ async function rhLoadLive(){
   DATA.assets = assets.map(a=>({
     id: a.code, name: a.name, location: zoneName[a.zone_id] || a.location || '—',
     condition: RH_ASSET_COND[a.status] || a.status, last: rhDate(a.updated_at || a.created_at),
-    _ts: a.updated_at || a.created_at,
+    _ts: a.updated_at || a.created_at, _aid: a.id, _hotelId: a.hotel_id || RH.hotelId,
     _wStart: a.warranty_start || null, _wMonths: a.warranty_months || null, _wEnd: a.warranty_end || null
   }));
   DATA.tasks = tasks.map(t=>({
@@ -4176,11 +4196,12 @@ async function rhLoadLive(){
     status: RH_TASK_STATUS[t.status] || t.status, due: t.due_at ? rhDate(t.due_at) : 'بدون ميعاد'
   }));
   DATA.maintenance = maint.map(m=>({
+    _id: m.id, _rawStatus: m.status, _createdAt: m.created_at || null, _hotelId: m.hotel_id || RH.hotelId,
     id: '#' + String(m.id).slice(0,6), sign: m.asset_id ? (assetName[m.asset_id] || '—') : '—',
     location: '—', status: RH_MAINT_STATUS[m.status] || m.status, priority: 'متوسطة'
   }));
   DATA.purchase = purch.map(p=>({
-    _id: p.id, _status: p.status,
+    _id: p.id, _status: p.status, _createdAt: p.created_at || null, _hotelId: p.hotel_id || RH.hotelId,
     id: p.request_number || '#' + String(p.id).slice(0,6),
     desc: p.reason || (p.purchase_request_items && p.purchase_request_items[0] && p.purchase_request_items[0].description) || 'طلب شراء',
     qty: (p.purchase_request_items || []).reduce((n,i)=>n + Number(i.quantity||0), 0),
@@ -4200,6 +4221,7 @@ async function rhLoadLive(){
   try{ DATA.hotels = await rhGet('hotels?select=id,name,city,organization_name,plan,status&order=created_at'); }catch(e){ DATA.hotels = []; }
   RH.zoneCount = zones.length;
   await rhLoadHotelAndPlans();
+  try{ rhRenderHomeBlocks(); }catch(e){}
   rhSetupHotelSwitch();
   const kpis = document.querySelectorAll('.kpi-val');
   if(kpis.length === 4){
