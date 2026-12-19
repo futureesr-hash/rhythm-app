@@ -3115,12 +3115,12 @@ function rhTodayDayLabel(date,kind){
   if(kind==='due') return days<0?'متأخر '+Math.abs(days)+' يوم':(days===0?'مستحق النهاردة':'باقي '+days+' يوم');
   return 'مفتوح منذ '+Math.max(0,Math.abs(days))+' يوم';
 }
-function rhTodayRow(kind,tone,title,meta,tag,action){
+function rhTodayRow(kind,tone,title,meta,tag,action,buttonLabel){
   return '<article class="today-work-row is-'+kind+'"><span class="today-work-mark" aria-hidden="true"></span>'+
     '<div class="today-work-main"><div class="today-work-top"><span class="today-work-title">'+rhTodayEsc(title)+'</span><span class="today-work-tag '+tone+'">'+rhTodayEsc(tag)+'</span></div>'+
     '<div class="today-work-meta">'+meta.map(x=>'<span>'+rhTodayEsc(x)+'</span>').join('')+'</div></div>'+
     '<button type="button" class="today-work-action" onclick="'+action+'">'+
-    (kind==='overdue'||kind==='soon'?'فتح المشروع':kind==='purchase'?'اعتماد':kind==='maintenance'?'فتح الصيانة':'فتح الأصول')+'</button></article>';
+    (buttonLabel||(kind==='overdue'||kind==='soon'?'فتح المشروع':kind==='purchase'?'اعتماد':kind==='maintenance'?'فتح الصيانة':'فتح الأصول'))+'</button></article>';
 }
 function rhRenderHomeBlocks(){
   const list=document.getElementById('todayWorkList'), summary=document.getElementById('todaySummary');
@@ -3139,7 +3139,7 @@ function rhRenderHomeBlocks(){
     const action=canApprove?"setPurchaseStatus('" + String(p._id).replace(/'/g, "\\'") + "','approved')":"showPage('purchase')";
     rows.push({rank:2,date:String(p._createdAt||''),html:rhTodayRow('purchase','blue',p.desc||'طلب شراء',
       ['الفندق: '+rhTodayHotelName(p._hotelId),'رقم الطلب: '+(p.id||'—'),'الحالة: قيد الاعتماد',p._createdAt?rhTodayDayLabel(p._createdAt,'age'):''],
-      'مستني الاعتماد',action)});
+      'مستني الاعتماد',action,canApprove?'اعتماد':'عرض الطلب')});
   });
   (DATA.maintenance||[]).filter(m=>['open','scheduled','in_progress'].includes(m._rawStatus)).forEach(m=>{
     rows.push({rank:3,date:String(m._createdAt||''),html:rhTodayRow('maintenance','gray',m.sign||m.id||'طلب صيانة',
