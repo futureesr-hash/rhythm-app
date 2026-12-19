@@ -582,6 +582,7 @@ thead th{position:sticky;top:64px;background:#F0F4EC;z-index:3}
     </div>
   </div>
   <div class="header-left">
+    <select class="role-select hidden" id="hotelSelect" aria-label="تبديل الفندق"></select>
     <select class="role-select" id="roleSelect" aria-label="تبديل الدور">
       <option value="owner">مشغّل المنصة</option>
       <option value="manager" selected>مدير الفندق</option>
@@ -3426,6 +3427,31 @@ const RH_PRIORITY = {urgent:'عاجلة', high:'عالية', normal:'متوسط�
 const RH_MAINT_STATUS = {open:'مفتوحة', scheduled:'مجدولة', in_progress:'قيد التنفيذ', completed:'مكتملة', cancelled:'ملغية'};
 const RH_PURCH_STATUS = {draft:'مسودة', submitted:'قيد المراجعة', approved:'معتمد', rejected:'مرفوض', ordered:'تم الطلب', received:'تم الاستلام', cancelled:'ملغي'};
 
+
+function rhSetupHotelSwitch(){
+  const sel = $('#hotelSelect');
+  if(!sel) return;
+  const isOperator = RH.profile && RH.profile.role === 'platform_operator';
+  if(!isOperator || !(DATA.hotels||[]).length){ sel.classList.add('hidden'); return; }
+  sel.innerHTML = (DATA.hotels||[]).map(h=>`<option value="${h.id}" ${h.id===RH.hotelId?'selected':''}>${h.name}</option>`).join('');
+  sel.classList.remove('hidden');
+  if(!sel.dataset.wired){
+    sel.dataset.wired = '1';
+    sel.addEventListener('change', async e=>{
+      const id = e.target.value;
+      if(!id || id===RH.hotelId) return;
+      RH.hotelId = id;
+      toast('جاري تحميل بيانات الفندق…');
+      try{
+        await rhLoadLive();
+        state.loadedPages = new Set();
+        showPage(state.page || 'home');
+        toast('تم التبديل إلى ' + ((DATA.hotels||[]).find(h=>h.id===id)||{}).name);
+      }catch(err){ toast('تعذر تحميل الفندق: ' + rhFriendly(err)); }
+    });
+  }
+}
+
 async function rhLoadLive(){
   RH.profile = (await rhGet('profiles?id=eq.' + RH.session.user.id + '&select=*'))[0] || null;
   if(!RH.profile) throw new Error('مفيش ملف شخصي للحساب ده. كلّم مدير الفندق.');
@@ -3483,6 +3509,7 @@ async function rhLoadLive(){
   }));
   DATA.reports = reports;
   try{ DATA.hotels = await rhGet('hotels?select=id,name,city,organization_name&order=created_at'); }catch(e){ DATA.hotels = []; }
+  rhSetupHotelSwitch();
   const kpis = document.querySelectorAll('.kpi-val');
   if(kpis.length === 4){
     const total = assets.length;
