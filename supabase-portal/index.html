@@ -901,7 +901,7 @@ thead th{position:sticky;top:64px;background:#F0F4EC;z-index:3}
         <h1 class="page-title">طلبات الشراء</h1>
         <p class="page-desc">طلبات توريد اللافتات الجديدة ومتابعة حالتها.</p>
       </div>
-      <button class="btn-primary" onclick="openPurchaseModal()">طلب شراء جديد</button>
+      <button class="btn-primary" style="margin-top:38px" onclick="openPurchaseModal()">طلب شراء جديد</button>
     </div>
     <div class="table-card" id="purchaseTable"></div>
   </section>
@@ -3271,7 +3271,17 @@ function exportReportExcel(){
 function exportReportPdf(){
   const rows = reportRows();
   if(!rows.length){ toast('مفيش بيانات لتقرير'); return; }
-  toast('جاري تجهيز PDF… لو البيانات كبيرة ممكن ياخد دقيقة');
+  if(rows.length > 400){
+    openConfirmModal('تقرير كبير',
+      'الفندق فيه ' + rows.length + ' بند. الملف هيكون كبير وممكن ياخد دقيقة أو أكتر. تحب تكمّل؟',
+      ()=>buildReportPdf(rows));
+    return;
+  }
+  buildReportPdf(rows);
+}
+
+function buildReportPdf(rows){
+  toast('جاري تجهيز PDF… (0%)');
   loadScriptOnce('https://cdn.jsdelivr.net/npm/html2pdf.js@0.10.1/dist/html2pdf.bundle.min.js','html2pdf').then(()=>{
     const byZone = {};
     rows.forEach(r=>{ (byZone[r.zone] = byZone[r.zone]||[]).push(r); });
@@ -3286,7 +3296,9 @@ function exportReportPdf(){
             '<td><b>' + rows.length + '</b><span>بند</span></td>' +
             '<td><b>' + totalQty + '</b><span>إجمالي الكميات</span></td></tr></table>' +
             '<div class="rp-date">التاريخ: ' + new Date().toISOString().slice(0,10) + '</div></div>';
-    Object.keys(byZone).forEach(z=>{
+    const zoneKeys = Object.keys(byZone);
+    zoneKeys.forEach((z, zi)=>{
+      if(zi % 5 === 0) toast('جاري تجهيز PDF… (' + Math.round(zi/zoneKeys.length*100) + '%)');
       const zr = byZone[z];
       const zq = zr.reduce((n,r)=>n+r.qty,0);
       html += '<div class="rp-page rp-zone"><h2>' + esc(z) + ' — إجمالي ' + zq + '</h2>' +
