@@ -1846,17 +1846,30 @@ async function handleDrawerPhoto(input, assetId){
       const blob = await compressImage(f, 1400, 0.75);
       const row = (DATA.survey||[]).find(x=>x._aid === assetId) || {};
       const code = row.id || 'asset';
-      const path = RH.hotelId + '/' + code + '/' + Date.now() + '.jpg';
+      const path = RH.hotelId + '/' + code + '/' + Date.now() + '-' + paths.length + '.jpg';
       const r = await fetch(RH.url + '/storage/v1/object/sign-photos/' + path, {method:'POST', headers:{'apikey':RH.key,'Authorization':'Bearer '+RH.session.access_token,'Content-Type':'image/jpeg','x-upsert':'true'}, body: blob});
-      if(r.ok) paths.push(path);
-    }catch(e){}
+      if(!r.ok) throw new Error('رفع الصورة فشل (' + r.status + ')');
+      paths.push(path);
+    }catch(e){
+      toast('تعذر رفع إحدى الصور: ' + rhFriendly(e));
+    }
   }
-  if(!paths.length){ toast('تعذر رفع الصورة'); return; }
+  if(!paths.length) return;
   const row = (DATA.survey||[]).find(x=>x._aid === assetId) || {};
   const all = ((row._photos)||[]).concat(paths);
-  try{ await rhPatch('assets?id=eq.' + assetId, {photo_paths: all}); }catch(e){}
-  toast('تم رفع الصور');
+  try{
+    await rhPatch('assets?id=eq.' + assetId, {photo_paths: all});
+  }catch(e){
+    for(const path of paths){
+      try{
+        await fetch(RH.url + '/storage/v1/object/sign-photos/' + path, {method:'DELETE', headers:{'apikey':RH.key,'Authorization':'Bearer '+RH.session.access_token}});
+      }catch(cleanupError){}
+    }
+    toast('تم رفع الملفات لكن تعذر ربطها باللافتة؛ أُلغي الرفع قدر الإمكان: ' + rhFriendly(e));
+    return;
+  }
   await rhLoadLive();
+  toast('تم رفع الصور وربطها باللافتة');
   openDrawer(currentDrawerSignId);
   renderSurvey();
 }
