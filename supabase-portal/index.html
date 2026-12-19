@@ -918,10 +918,10 @@ thead th{position:sticky;top:64px;background:#F0F4EC;z-index:3}
 
     <div class="chart-card">
       <div class="chart-head">
-        <div class="chart-title">مقارنة الفترات</div>
+        <div class="chart-title">آخر القياسات اليومية</div>
         <div class="chart-legend">
-          <div class="chart-legend-item"><span class="chart-legend-dot" style="background:var(--green)"></span>نوفمبر</div>
-          <div class="chart-legend-item"><span class="chart-legend-dot" style="background:#C5E39E"></span>أكتوبر</div>
+          <div class="chart-legend-item"><span class="chart-legend-dot" style="background:var(--green)"></span>إجمالي اللافتات</div>
+          <div class="chart-legend-item"><span class="chart-legend-dot" style="background:#C5E39E"></span>محتاجة تصرف</div>
         </div>
       </div>
       <div class="chart-body" id="reportChart"></div>
@@ -1622,30 +1622,39 @@ function renderTeam(){
 /* ================================================================
    RENDER: REPORT CHART
 ================================================================ */
-function renderReportChart(){
+async function renderReportChart(){
   const el = document.getElementById('reportChart');
   if(!el) return;
-  const { labels, november, october } = REPORT_DATA;
-  const max = Math.max(...november, ...october);
-
-  el.innerHTML = labels.map((lbl, i)=>{
-    const h1 = (november[i] / max) * 100;
-    const h2 = (october[i] / max) * 100;
-    return `
+  if(!RH.session){ el.innerHTML = '<div style="color:var(--muted);padding:20px">سجّل الدخول لعرض القياسات</div>'; return; }
+  let rows = [];
+  try{
+    rows = await rhGet('metric_snapshots?select=day,total,missing,damaged,replace_count&hotel_id=eq.' + RH.hotelId + '&order=day.desc&limit=6');
+  }catch(e){ rows = []; }
+  if(!rows || !rows.length){
+    el.innerHTML = '<div style="color:var(--muted);padding:20px;font-size:14px">مفيش قياسات محفوظة لسه. النظام بيسجّل قياس يومي للفندق تلقائيًا.</div>';
+    return;
+  }
+  rows = rows.slice().reverse();
+  const labels = rows.map(r=>{
+    try{ return new Date(r.day).toLocaleDateString('ar-EG-u-nu-latn',{day:'2-digit',month:'2-digit'}); }catch(e){ return r.day; }
+  });
+  const totals = rows.map(r=>Number(r.total||0));
+  const issues = rows.map(r=>Number(r.missing||0)+Number(r.damaged||0)+Number(r.replace_count||0));
+  const max = Math.max(1, ...totals, ...issues);
+  el.innerHTML = labels.map((lbl,i)=>`
       <div class="chart-group">
         <div class="chart-bars">
-          <div class="chart-bar primary" style="height:${h1}%" title="نوفمبر: ${november[i]}">
-            <span class="chart-bar-val">${november[i]}</span>
+          <div class="chart-bar primary" style="height:${(totals[i]/max)*100}%" title="إجمالي: ${totals[i]}">
+            <span class="chart-bar-val">${totals[i]}</span>
           </div>
-          <div class="chart-bar secondary" style="height:${h2}%" title="أكتوبر: ${october[i]}">
-            <span class="chart-bar-val">${october[i]}</span>
+          <div class="chart-bar secondary" style="height:${(issues[i]/max)*100}%" title="محتاجة تصرف: ${issues[i]}">
+            <span class="chart-bar-val">${issues[i]}</span>
           </div>
         </div>
         <div class="chart-label">${lbl}</div>
-      </div>
-    `;
-  }).join('');
+      </div>`).join('');
 }
+
 
 /* ================================================================
    EMPTY STATE
@@ -3240,7 +3249,7 @@ function buildReportPdf(rows){
             '<td><b>' + Object.keys(byZone).length + '</b><span>منطقة</span></td>' +
             '<td><b>' + rows.length + '</b><span>بند</span></td>' +
             '<td><b>' + totalQty + '</b><span>إجمالي الكميات</span></td></tr></table>' +
-            '<div class="rp-date">التاريخ: ' + new Date().toISOString().slice(0,10) + '</div></div>';
+            '<div class="rp-date">التاريخ: ' + new Date().toISOString().slice(0,10) + '</div>' +'<div class="rp-date" style="margin-top:6px;font-size:11px;color:#8a9a90">نسخة سريعة من بوابة ريزم — نسخة المصنع تُصدَر من ملف الويب الطباعي</div></div>';
     const zoneKeys = Object.keys(byZone);
     zoneKeys.forEach((z, zi)=>{
       if(zi % 5 === 0) toast('جاري تجهيز PDF… (' + Math.round(zi/zoneKeys.length*100) + '%)');
