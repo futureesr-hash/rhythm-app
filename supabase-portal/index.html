@@ -4064,15 +4064,21 @@ async function rhRefresh(){
   RH.session = j; localStorage.setItem('rh_sb_session', JSON.stringify(j)); return j;
 }
 
-async function rhGetAll(path){
+async function rhGetAll(path, retry){
   const out = [];
-  for(let page=0; page<12; page++){
+  const maxPages = 100;
+  for(let page=0; page<maxPages; page++){
     const from = page*1000, to = from+999;
     const r = await fetch(RH.url + '/rest/v1/' + path, {headers: Object.assign(rhHdr(RH.session && RH.session.access_token), {'Range-Unit':'items','Range': from+'-'+to})});
+    if(r.status === 401 && !retry){
+      await rhRefresh();
+      return rhGetAll(path, true);
+    }
     if(!r.ok) throw new Error('قراءة البيانات فشلت (' + r.status + ')');
     const rows = await r.json();
     out.push.apply(out, rows);
-    if(rows.length < 1000) break;
+    if(rows.length < 1000) return out;
+    if(page === maxPages-1) throw new Error('تحميل البيانات تجاوز الحد الآمن للصفحات؛ لم يتم اعتماد نتيجة ناقصة.');
   }
   return out;
 }
