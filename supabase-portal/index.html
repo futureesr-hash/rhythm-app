@@ -4469,6 +4469,8 @@ function rhLogout(){
   if(typeof rhRealtimeStop === 'function') rhRealtimeStop();
   try{ localStorage.removeItem('rh_demo'); }catch(e){}
   RH.session = null; RH.profile = null; RH.live = false;
+  RH.hotelId = null; RH.switchedHotel = null; RH.hotel = null;
+  RH.hotelCols = {address:false, phone:false, logo_url:false, plan:false};
   localStorage.removeItem('rh_sb_session');
   const lo = document.getElementById('rhLogout'); if(lo) lo.remove();
   document.querySelectorAll('.rh-chip').forEach(n=>n.remove());
