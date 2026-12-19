@@ -1,5 +1,6 @@
 <!DOCTYPE html>
 <html dir="rtl" lang="ar">
+<!-- rhythm-portal build 2026-12-19.3 (role guard on showPage) -->
 <head>
 <meta charset="UTF-8">
 <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline' https://cdn.jsdelivr.net; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' https://fonts.gstatic.com data:; img-src 'self' data: blob: https://ekmaaahsqnxdwszdxjjw.supabase.co; connect-src 'self' https://ekmaaahsqnxdwszdxjjw.supabase.co wss://ekmaaahsqnxdwszdxjjw.supabase.co; media-src 'self' blob:; object-src 'none'; base-uri 'none'; form-action 'none'">
@@ -1233,7 +1234,21 @@ window.showToast = toast;
 /* ================================================================
    PAGE SWITCHING
 ================================================================ */
+function rhPageAllowed(name){
+  const nav = document.querySelector(`.nav-item[data-page="${name}"]`);
+  if(!nav) return true;
+  const roles = (nav.dataset.roles || '').split(',').map(s=>s.trim()).filter(Boolean);
+  if(!roles.length) return true;
+  const cur = (state && state.role) || '';
+  if(!cur) return true;
+  return roles.includes(cur);
+}
+
 function showPage(name){
+  if(!rhPageAllowed(name)){
+    if(typeof toast === 'function') toast('الصفحة دي مش متاحة لدورك');
+    return;
+  }
   if(typeof syncBottomNav === 'function') setTimeout(()=>syncBottomNav(name),0);
   state.page = name;
   $$('.page').forEach(p=>p.classList.remove('active'));
