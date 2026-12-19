@@ -3219,8 +3219,17 @@ function rhWoItemsTable(wid){
       <td>${i.quantity || 1}</td>
     </tr>`).join('')}</tbody></table></div>`;
 }
+function rhCanManageProjectOps(){
+  if(rhNeedAuth()) return false;
+  if(RH.live && (!RH.profile || !['platform_operator','hotel_manager','project_coordinator'].includes(RH.profile.role))){
+    toast('مش مسموح لحسابك بإدارة المشاريع وأوامر الشغل');
+    return false;
+  }
+  return true;
+}
+
 function openWoItemModal(wid){
-  if(rhNeedAuth()) return;
+  if(!rhCanManageProjectOps()) return;
   openModal(`
     <div class="modal-head">
       <div class="modal-title">بند جديد على أمر الشغل</div>
@@ -3245,7 +3254,7 @@ function openWoItemModal(wid){
   `);
 }
 async function saveWoItem(wid){
-  if(rhNeedAuth()) return;
+  if(!rhCanManageProjectOps()) return;
   const desc = (($('#wiDesc')||{}).value||'').trim();
   if(!desc){ toast('اكتب وصف البند'); return; }
   try{
@@ -3349,7 +3358,7 @@ function rhPrintWo(wid){
 }
 
 async function setWoStatus(id, status){
-  if(rhNeedAuth()) return;
+  if(!rhCanManageProjectOps()) return;
   try{
     await rhPatch('work_orders?id=eq.' + id, {status: status, updated_at: new Date().toISOString()});
     await rhPost('work_order_events', {work_order_id: id, status: status, actor: RH.profile ? RH.profile.id : null, actor_label: RH.profile ? (RH.profile.full_name || RH.profile.email) : null});
@@ -3362,7 +3371,7 @@ async function setWoStatus(id, status){
 }
 
 function openProjectModal(){
-  if(rhNeedAuth()) return;
+  if(!rhCanManageProjectOps()) return;
   const reqs = (DATA.purchase||[]).filter(r=>r._status==='approved' || r._status==='ordered');
   openModal(`
     <div class="modal-head">
@@ -3396,7 +3405,7 @@ function openProjectModal(){
 }
 
 async function saveProject(){
-  if(rhNeedAuth()) return;
+  if(!rhCanManageProjectOps()) return;
   const code = ($('#prCode') && $('#prCode').value || '').trim();
   if(!code){ toast('اكتب كود المشروع'); return; }
   try{
@@ -3416,7 +3425,7 @@ async function saveProject(){
 }
 
 function openWoModal(projectId, woId){
-  if(rhNeedAuth()) return;
+  if(!rhCanManageProjectOps()) return;
   const w = woId ? (DATA.workOrders||[]).find(x=>x.id===woId) : null;
   openModal(`
     <div class="modal-head">
@@ -3441,7 +3450,7 @@ function openWoModal(projectId, woId){
 }
 
 async function saveWo(projectId, woId){
-  if(rhNeedAuth()) return;
+  if(!rhCanManageProjectOps()) return;
   const body = {
     promised_delivery_at: ($('#woPromised')||{}).value || null,
     expected_ready_at: ($('#woReady')||{}).value || null,
