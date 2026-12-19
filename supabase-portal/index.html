@@ -901,6 +901,7 @@ thead th{position:sticky;top:64px;background:#F0F4EC;z-index:3}
         <h1 class="page-title">طلبات الشراء</h1>
         <p class="page-desc">طلبات توريد اللافتات الجديدة ومتابعة حالتها.</p>
       </div>
+      <button class="btn-primary" onclick="openPurchaseModal()">طلب شراء جديد</button>
     </div>
     <div class="table-card" id="purchaseTable"></div>
   </section>
@@ -1556,30 +1557,112 @@ function renderMaintenance(){
    RENDER: PURCHASE
 ================================================================ */
 function renderPurchase(){
-  const rows = DATA.purchase;
+  const rows = DATA.purchase || [];
+  const canAct = RH.canWrite && RH.profile && (RH.profile.role==='hotel_manager' || RH.profile.role==='platform_operator');
+  if(!rows.length){
+    $('#purchaseTable').innerHTML = emptyHTML('مفيش طلبات شراء لسه','ابدأ أول طلب توريد للافتات الجديدة.','طلب شراء جديد','openPurchaseModal()');
+    return;
+  }
   $('#purchaseTable').innerHTML = `
     <table>
       <thead>
         <tr>
           <th>رقم الطلب</th><th>الوصف</th><th>الكمية</th>
-          <th>المورد</th><th>الحالة</th><th>التسليم المتوقع</th>
+          <th>المورد</th><th>الحالة</th><th>التاريخ</th><th style="width:160px">إجراء</th>
         </tr>
       </thead>
       <tbody>
-        ${rows.map(r=>`
-          <tr class="clickable" onclick="toast('فتح الطلب ${r.id}')">
+        ${rows.map(r=>{
+          const st = r._status || '';
+          let actions = '';
+          if(canAct && r._id){
+            if(st==='submitted') actions = `<button class="mini-btn" onclick="setPurchaseStatus('${r._id}','approved')">اعتماد</button> <button class="mini-btn" onclick="setPurchaseStatus('${r._id}','rejected')">رفض</button>`;
+            else if(st==='approved') actions = `<button class="mini-btn" onclick="setPurchaseStatus('${r._id}','ordered')">تم الطلب</button>`;
+            else if(st==='ordered') actions = `<button class="mini-btn" onclick="setPurchaseStatus('${r._id}','received')">تم الاستلام</button>`;
+          }
+          return `<tr>
             <td data-label="رقم الطلب">${r.id}</td>
             <td data-label="الوصف">${r.desc}</td>
             <td data-label="الكمية">${r.qty}</td>
             <td data-label="المورد">${r.vendor}</td>
             <td data-label="الحالة"><span class="badge ${badgeClass(r.status)}"><span class="dot"></span>${r.status}</span></td>
-            <td data-label="التسليم المتوقع">${r.due}</td>
-          </tr>
-        `).join('')}
+            <td data-label="التاريخ">${r.due}</td>
+            <td data-label="إجراء">${actions || '—'}</td>
+          </tr>`;
+        }).join('')}
       </tbody>
     </table>
-      ${pg.foot}
   `;
+}
+
+async function setPurchaseStatus(id, status){
+  if(rhNeedAuth()) return;
+  try{
+    await rhPatch('purchase_requests?id=eq.' + id, {status: status});
+    await rhLoadLive();
+    toast('تم تحديث حالة الطلب');
+    if(state.page==='purchase') renderPurchase();
+  }catch(e){ toast('تعذر تحديث الطلب: ' + rhFriendly(e)); }
+}
+
+function openPurchaseModal(){
+  if(rhNeedAuth()) return;
+  openModal(`
+    <div class="modal-head">
+      <div class="modal-title">طلب شراء جديد</div>
+      <button class="modal-close" onclick="closeModal()" aria-label="إغلاق">
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>
+      </button>
+    </div>
+    <div class="modal-body">
+      <div class="field">
+        <label>سبب الطلب *</label>
+        <textarea id="prReason" placeholder="مثال: لافتات إرشادية للمدخل الجديد"></textarea>
+        <div class="err-msg">السبب مطلوب</div>
+      </div>
+      <div id="prItems"></div>
+      <button class="btn-outline" onclick="addPurchaseItemRow()" style="width:100%">+ إضافة بند</button>
+    </div>
+    <div class="modal-foot">
+      <button class="btn-outline" onclick="closeModal()">إلغاء</button>
+      <button class="btn-primary" onclick="submitPurchaseRequest()">إرسال الطلب</button>
+    </div>
+  `);
+  addPurchaseItemRow();
+}
+
+function addPurchaseItemRow(){
+  const wrap = $('#prItems'); if(!wrap) return;
+  const div = document.createElement('div');
+  div.className = 'field pr-item';
+  div.innerHTML = '<label>البند</label>' +
+    '<input class="pr-desc" placeholder="وصف البند" />' +
+    '<div style="display:flex;gap:8px;margin-top:6px">' +
+      '<input class="pr-qty" type="number" min="1" value="1" style="width:90px" />' +
+      '<input class="pr-unit" placeholder="الوحدة (قطعة)" style="flex:1" />' +
+    '</div>';
+  wrap.appendChild(div);
+}
+
+async function submitPurchaseRequest(){
+  if(rhNeedAuth()) return;
+  const reasonEl = $('#prReason');
+  const reason = reasonEl ? reasonEl.value.trim() : '';
+  const items = $$('.pr-item').map(el=>({
+    description: (el.querySelector('.pr-desc').value||'').trim(),
+    quantity: Number(el.querySelector('.pr-qty').value||1),
+    unit: (el.querySelector('.pr-unit').value||'').trim() || null
+  })).filter(i=>i.description);
+  if(!reason || !items.length){ toast('اكتب سبب الطلب وبند واحد على الأقل'); return; }
+  try{
+    const req = await rhPost('purchase_requests', {hotel_id: RH.hotelId, reason: reason, requested_by: RH.session.user.id, status: 'submitted'});
+    const reqId = req[0].id;
+    await rhPost('purchase_request_items', items.map(i=>({request_id: reqId, description: i.description, quantity: i.quantity, unit: i.unit})));
+    await rhLoadLive();
+    closeModal();
+    toast('تم إرسال طلب الشراء');
+    showPage('purchase');
+  }catch(e){ toast('تعذر إنشاء الطلب: ' + rhFriendly(e)); }
 }
 
 /* ================================================================
@@ -2710,7 +2793,7 @@ function openInviteModal(){
   `);
 }
 
-function submitInvite(){
+async function submitInvite(){
   const name = $('#invName').value.trim();
   const email = $('#invEmail').value.trim();
   const role = $('#invRole').value;
@@ -2719,14 +2802,35 @@ function submitInvite(){
   if(!email || !email.includes('@')){ $('#invEmail').closest('.field').classList.add('error'); ok=false; }
   if(!role){ $('#invRole').closest('.field').classList.add('error'); ok=false; }
   if(!ok) return;
+  if(rhNeedAuth()) return;
+  try{
+    const res = await rhRpc('admin_create_user', {p_email: email, p_full_name: name, p_role: role, p_hotel_id: RH.hotelId});
+    let pw = null;
+    if(Array.isArray(res)) pw = res[0] ? (res[0].password || res[0].p_password || res[0].temp_password) : null;
+    else if(res && typeof res === 'object') pw = res.password || res.p_password || res.temp_password;
+    else if(typeof res === 'string') pw = res;
+    await rhLoadLive();
+    closeModal();
+    if(state.page==='team') renderTeam();
+    if(pw) showOneTimePassword(name, email, pw); else toast('تمت إضافة العضو ' + name);
+  }catch(e){ toast('تعذر إضافة العضو: ' + rhFriendly(e)); }
+}
 
-  DATA.team.push({
-    name, role, email, status:'نشط',
-    avatar: name.slice(0,1)
-  });
-  closeModal();
-  toast(`تمت دعوة ${name}`);
-  if(state.page==='team') renderTeam();
+function showOneTimePassword(name, email, pw){
+  openModal(`
+    <div class="modal-head">
+      <div class="modal-title">تم إنشاء حساب ${name}</div>
+      <button class="modal-close" onclick="closeModal()" aria-label="إغلاق">
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>
+      </button>
+    </div>
+    <div class="modal-body">
+      <div class="info-row"><span class="k">البريد</span><span class="v" style="direction:ltr">${email}</span></div>
+      <div class="info-row"><span class="k">كلمة المرور</span><span class="v" style="direction:ltr;font-weight:700">${pw}</span></div>
+      <p style="color:var(--muted);font-size:13px;line-height:1.7;margin-top:10px">سلّمه للمستخدم وخلّيه يغيّره.</p>
+    </div>
+    <div class="modal-foot"><button class="btn-primary" onclick="closeModal()">تم</button></div>
+  `);
 }
 
 /* ================================================================
@@ -2734,6 +2838,9 @@ function submitInvite(){
 ================================================================ */
 function openMemberModal(idx){
   const m = DATA.team[idx];
+  const roles = [['hotel_manager','مدير الفندق'],['survey_engineer','مهندس الحصر'],['installation_technician','فني التركيب'],['platform_operator','مشغّل المنصة']];
+  const canEdit = RH.canWrite && RH.profile && (RH.profile.role==='hotel_manager' || RH.profile.role==='platform_operator');
+  const roleOptions = roles.map(r=>`<option value="${r[0]}" ${m.role===r[1]?'selected':''}>${r[1]}</option>`).join('');
   openModal(`
     <div class="modal-head">
       <div class="modal-title">${m.name}</div>
@@ -2742,13 +2849,18 @@ function openMemberModal(idx){
       </button>
     </div>
     <div class="modal-body">
-      <div class="info-row"><span class="k">الدور</span><span class="v">${m.role}</span></div>
-      <div class="info-row"><span class="k">البريد</span><span class="v">${m.email}</span></div>
+      <div class="info-row"><span class="k">البريد</span><span class="v" style="direction:ltr">${m.email}</span></div>
       <div class="info-row"><span class="k">الحالة</span><span class="v"><span class="badge ${badgeClass(m.status)}"><span class="dot"></span>${m.status}</span></span></div>
+      ${canEdit ? `<div class="field" style="margin-top:12px">
+        <label>الدور</label>
+        <select id="mRole" onchange="changeMemberRole(${idx}, this.value)">${roleOptions}</select>
+      </div>` : ''}
     </div>
     <div class="modal-foot">
       <button class="btn-outline" onclick="closeModal()">إغلاق</button>
-      <button class="btn-danger" onclick="removeMember(${idx})">إزالة</button>
+      ${canEdit ? (m.status==='موقوف'
+        ? `<button class="btn-primary" onclick="activateMember(${idx})">تفعيل</button>`
+        : `<button class="btn-danger" onclick="removeMember(${idx})">إيقاف</button>`) : ''}
     </div>
   `);
 }
@@ -2756,14 +2868,40 @@ function openMemberModal(idx){
 function removeMember(idx){
   const m = DATA.team[idx];
   openConfirmModal(
-    'إزالة عضو',
-    `هل تريد إزالة ${m.name} من فريق الفندق؟`,
-    ()=>{
-      DATA.team.splice(idx,1);
-      toast(`تمت إزالة ${m.name}`);
-      renderTeam();
+    'إيقاف عضو',
+    `هل تريد إيقاف ${m.name}؟ مش هيقدر يدخل البوابة بعد كده.`,
+    async ()=>{
+      if(rhNeedAuth()) return;
+      try{
+        await rhPatch('profiles?id=eq.' + m._id, {active:false});
+        await rhLoadLive();
+        renderTeam();
+        toast('تم إيقاف ' + m.name);
+      }catch(e){ toast('تعذر الإيقاف: ' + rhFriendly(e)); }
     }
   );
+}
+
+async function activateMember(idx){
+  const m = DATA.team[idx];
+  if(rhNeedAuth()) return;
+  try{
+    await rhPatch('profiles?id=eq.' + m._id, {active:true});
+    await rhLoadLive();
+    renderTeam();
+    toast('تم تفعيل ' + m.name);
+  }catch(e){ toast('تعذر التفعيل: ' + rhFriendly(e)); }
+}
+
+async function changeMemberRole(idx, role){
+  const m = DATA.team[idx];
+  if(rhNeedAuth()) return;
+  try{
+    await rhPatch('profiles?id=eq.' + m._id, {role: role});
+    await rhLoadLive();
+    renderTeam();
+    toast('تم تحديث الدور');
+  }catch(e){ toast('تعذر تغيير الدور: ' + rhFriendly(e)); }
 }
 
 /* ================================================================
@@ -3214,6 +3352,7 @@ async function rhLoadLive(){
     location: '—', status: RH_MAINT_STATUS[m.status] || m.status, priority: 'متوسطة'
   }));
   DATA.purchase = purch.map(p=>({
+    _id: p.id, _status: p.status,
     id: p.request_number || '#' + String(p.id).slice(0,6),
     desc: p.reason || (p.purchase_request_items && p.purchase_request_items[0] && p.purchase_request_items[0].description) || 'طلب شراء',
     qty: (p.purchase_request_items || []).reduce((n,i)=>n + Number(i.quantity||0), 0),
