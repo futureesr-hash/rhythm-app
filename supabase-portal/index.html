@@ -3041,12 +3041,12 @@ function rhRenderHomeBlocks(){
     rows.push({rank:kind==='overdue'?0:1,date:String(w.promised_delivery_at||'9999'),html:rhTodayRow(kind,kind==='overdue'?'red':'orange',
       (p&&p.title_ar)||(p&&p.code)||rhTodayHotelName(p&&p.hotel_id),
       ['الفندق: '+rhTodayHotelName(p&&p.hotel_id),'أمر الشغل: '+(w.order_number||'—'),'الحالة: '+(WO_STATUS_AR[w.status]||w.status||'—'),rhTodayDayLabel(w.promised_delivery_at,'due')],
-      kind==='overdue'?'متأخر':'خلال ٧ أيام','openProject('+JSON.stringify(w.project_id)+')')});
+      kind==='overdue'?'متأخر':'خلال ٧ أيام',"openProject('" + String(w.project_id).replace(/'/g, "\\'") + "')")});
   };
   overdue.forEach(w=>addWo(w,'overdue')); dueSoon.forEach(w=>addWo(w,'soon'));
   (DATA.purchase||[]).filter(p=>p._status==='submitted').forEach(p=>{
     const canApprove=!!(RH.canWrite&&RH.profile&&(RH.profile.role==='hotel_manager'||RH.profile.role==='platform_operator')&&p._id);
-    const action=canApprove?'setPurchaseStatus('+JSON.stringify(p._id)+',"approved")':"showPage('purchase')";
+    const action=canApprove?"setPurchaseStatus('" + String(p._id).replace(/'/g, "\\'") + "','approved')":"showPage('purchase')";
     rows.push({rank:2,date:String(p._createdAt||''),html:rhTodayRow('purchase','blue',p.desc||'طلب شراء',
       ['الفندق: '+rhTodayHotelName(p._hotelId),'رقم الطلب: '+(p.id||'—'),'الحالة: قيد الاعتماد',p._createdAt?rhTodayDayLabel(p._createdAt,'age'):''],
       'مستني الاعتماد',action)});
