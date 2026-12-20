@@ -1618,7 +1618,7 @@ function renderPurchase(){
           }
           return `<tr>
             <td data-label="رقم الطلب">${r.id}</td>
-            <td data-label="الوصف">${r.desc}${r.est ? `<div style="font-size:11.5px;color:var(--muted);margin-top:3px">القيمة التقديرية: ${r.est.toLocaleString('ar-EG')}</div>` : ''}</td>
+            <td data-label="الوصف"><div style="flex:1;min-width:0;text-align:right;white-space:normal;overflow:visible">${r.desc}${r.est ? `<div style="font-size:11.5px;color:var(--muted);margin-top:3px;white-space:normal">القيمة التقديرية: ${r.est.toLocaleString('ar-EG')}</div>` : ''}</div></td>
             <td data-label="الكمية">${r.qty}</td>
             <td data-label="المورد">${r.vendor}</td>
             <td data-label="الحالة"><span class="badge ${badgeClass(r.status)}"><span class="dot"></span>${r.status}</span></td>
