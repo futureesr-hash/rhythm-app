@@ -4502,6 +4502,7 @@ async function rhLoadLive(){
   try{ rhBuildNotifications(); renderNotifications(); }catch(e){}
   try{ rhUpdateProjectsBadge(); }catch(e){}
   try{ rhRenderHomeBlocks(); }catch(e){}
+  try{ rhRenderToday(); }catch(e){}
   try{ DATA.hotels = await rhGet('hotels?select=id,name,city,organization_name,plan,status&order=created_at'); }catch(e){ DATA.hotels = []; }
   RH.zoneCount = zones.length;
   await rhLoadHotelAndPlans();
