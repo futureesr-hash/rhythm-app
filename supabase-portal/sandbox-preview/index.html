@@ -4657,7 +4657,7 @@ async function rhBoot(){
     const e = $('#rhErr'); if(e){ e.textContent = 'تعذر تحميل البيانات — تأكد من الاتصال وحاول تاني'; e.classList.add('show'); }
   }
 }
-document.addEventListener('DOMContentLoaded', ()=>{
+document.addEventListener('DOMContentLoaded', async ()=>{
   const form = $('#rhForm');
   if(form) form.addEventListener('submit', async ev=>{
     ev.preventDefault();
@@ -4688,7 +4688,9 @@ document.addEventListener('DOMContentLoaded', ()=>{
     const at = hp.get('access_token'), rt = hp.get('refresh_token');
     if(at && rt){
       const exp = parseInt(hp.get('expires_in')||'3600',10);
-      localStorage.setItem('rh_sb_session', JSON.stringify({access_token:at, refresh_token:rt, expires_at: Math.floor(Date.now()/1000)+exp}));
+      let user = null;
+      try{ const ur = await fetch(RH.url + '/auth/v1/user', {headers: rhHdr(at)}); if(ur.ok) user = await ur.json(); }catch(e){}
+      localStorage.setItem('rh_sb_session', JSON.stringify({access_token:at, refresh_token:rt, expires_at: Math.floor(Date.now()/1000)+exp, user:user}));
       history.replaceState(null,'',location.pathname+location.search);
     }
   }catch(e){}
