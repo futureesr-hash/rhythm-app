@@ -4697,7 +4697,7 @@ document.addEventListener('DOMContentLoaded', async ()=>{
     if(at && rt){
       const exp = parseInt(hp.get('expires_in')||'3600',10);
       let user = null;
-      try{ const ur = await fetch(RH.url + '/auth/v1/user', {headers: rhHdr(at)}); if(ur.ok) user = await ur.json(); }catch(e){}
+      try{ const b64 = at.split('.')[1].replace(/-/g,'+').replace(/_/g,'/'); const pl = JSON.parse(atob(b64 + '==='.slice((b64.length+3)%4))); user = {id: pl.sub, email: pl.email, role: pl.role, aud: pl.aud}; }catch(e){}
       localStorage.setItem('rh_sb_session', JSON.stringify({access_token:at, refresh_token:rt, expires_at: Math.floor(Date.now()/1000)+exp, user:user}));
       history.replaceState(null,'',location.pathname+location.search);
     }
