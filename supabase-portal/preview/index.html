@@ -4249,7 +4249,7 @@ function migrationBanner(){
 
 function renderSettings(){
   const pane = $('#settingsPane'); if(!pane) return;
-  const h = RH.hotel || {};
+  const h = RH.hotel || {}; RH.hotelCols = RH.hotelCols || {};
   const canEdit = RH.canWrite && RH.profile && (RH.profile.role==='hotel_manager' || RH.profile.role==='platform_operator');
   const areas = [...new Set((DATA.survey||[]).map(r=>r.area))].filter(Boolean);
   const cats = [...new Set((DATA.survey||[]).map(r=>r.type))].filter(Boolean);
