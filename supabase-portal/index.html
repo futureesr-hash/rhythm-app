@@ -217,6 +217,12 @@ tbody tr.clickable{cursor:pointer}
   transition:transform 220ms,opacity 220ms;z-index:300;pointer-events:none}
 .toast.show{transform:translate(50%,0);opacity:1}
 
+.hotel-directory-summary{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px;margin-bottom:14px}
+.hotel-dir-stat{background:#fff;border:1px solid var(--border);border-radius:12px;padding:12px 16px;display:flex;align-items:center;justify-content:space-between;gap:8px}
+.hotel-dir-stat strong{font-size:22px;color:var(--green-dark);font-weight:800}
+.hotel-dir-stat span{font-size:12px;color:var(--muted)}
+.hotel-directory-tools{display:flex;gap:12px;align-items:end;padding:16px;border-bottom:1px solid var(--border)}
+@media(max-width:640px){.hotel-directory-summary{grid-template-columns:repeat(3,minmax(0,1fr));gap:7px}.hotel-dir-stat{padding:10px 8px;display:block}.hotel-dir-stat strong{display:block;font-size:19px}.hotel-dir-stat span{font-size:10px}.hotel-directory-tools{display:grid;grid-template-columns:1fr;padding:12px}}
 /* ============ Modal ============ */
 .modal-overlay{position:fixed;inset:0;background:rgba(15,30,20,.55);z-index:200;
   opacity:0;pointer-events:none;transition:opacity 200ms;
@@ -966,15 +972,22 @@ thead th{position:sticky;top:64px;background:#F0F4EC;z-index:3}
   <section class="page" id="page-hotels">
     <div class="page-header">
       <div class="page-header-text">
-        <h1 class="page-title">الفنادق</h1>
-        <p class="page-desc">كل فنادق الفرع. أضف الفندق، وبعدها مدير له، وهو يضيف فريقه.</p>
+        <h1 class="page-title">إدارة الفنادق والعملاء</h1>
+        <p class="page-desc">دليل مركزي للفنادق المسجلة، مع بحث سريع وفتح مساحة كل فندق وإدارة مديره.</p>
       </div>
-      <button class="btn-primary" type="button" onclick="openAddHotelModal()">+ إضافة فندق</button>
+      <button class="btn-primary" type="button" onclick="openAddHotelModal()">+ تسجيل فندق جديد</button>
     </div>
-    <div class="info-card" style="margin-bottom:14px;padding:12px 16px">
-      <div style="font-size:13px;color:var(--muted)">الخطوات: <strong>١</strong> أضف الفندق &nbsp;←&nbsp; <strong>٢</strong> «إضافة مدير» للفندق &nbsp;←&nbsp; <strong>٣</strong> المدير يدعو فريقه من «فريق الفندق».</div>
+    <div id="hotelDirectorySummary" class="hotel-directory-summary"></div>
+    <div class="table-card" style="margin-bottom:14px">
+      <div class="hotel-directory-tools">
+        <div class="field" style="margin:0;flex:1;min-width:190px"><label for="hotelDirectorySearch">ابحث باسم الفندق أو المدينة أو المنظمة</label><input id="hotelDirectorySearch" type="search" placeholder="مثال: شرم الشيخ أو ركسوس" oninput="renderHotels()"></div>
+        <div class="field" style="margin:0;min-width:170px"><label for="hotelDirectoryCity">تصفية حسب المدينة</label><select id="hotelDirectoryCity" onchange="renderHotels()"><option value="">كل المدن</option></select></div>
+      </div>
+      <div id="hotelsTable"></div>
     </div>
-    <div class="table-card"><div id="hotelsTable"></div></div>
+    <div class="info-card" style="padding:12px 16px">
+      <div style="font-size:13px;color:var(--muted)">إجراءات تأسيس الفندق: <strong>١</strong> تسجيل بيانات الفندق &nbsp;←&nbsp; <strong>٢</strong> إنشاء حساب مدير الفندق &nbsp;←&nbsp; <strong>٣</strong> المدير يضيف فريقه ويبدأ إدارة الأصول والمشروعات والصيانة.</div>
+    </div>
   </section>
 
   <section class="page" id="page-team">
@@ -2004,24 +2017,49 @@ function rhOpenHotel(id){
     toast('مبدّل الفنادق مش ظاهر لحسابك');
   }
 }
+function rhHotelEscape(value){
+  return String(value == null ? '' : value).replace(/[&<>"']/g, ch => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[ch]));
+}
 function renderHotels(){
   const box = document.getElementById('hotelsTable');
   if(!box) return;
-  const rows = (DATA.hotels || []);
+  const allRows = (DATA.hotels || []);
+  const summary = document.getElementById('hotelDirectorySummary');
+  const citySelect = document.getElementById('hotelDirectoryCity');
+  const search = (document.getElementById('hotelDirectorySearch')?.value || '').trim().toLocaleLowerCase('ar');
+  const selectedCity = citySelect?.value || '';
+  const cities = [...new Set(allRows.map(h=>(h.city||'').trim()).filter(Boolean))].sort((a,b)=>a.localeCompare(b,'ar'));
+  if(citySelect){
+    const previous = citySelect.value;
+    citySelect.innerHTML = '<option value="">كل المدن</option>' + cities.map(c=>'<option value="'+rhHotelEscape(c)+'">'+rhHotelEscape(c)+'</option>').join('');
+    citySelect.value = cities.includes(previous) ? previous : '';
+  }
+  const rows = allRows.filter(h=>{
+    const haystack = [h.name,h.city,h.organization_name].join(' ').toLocaleLowerCase('ar');
+    return (!search || haystack.includes(search)) && (!selectedCity || (h.city||'').trim()===selectedCity);
+  });
+  if(summary){
+    summary.innerHTML = '<div class="hotel-dir-stat"><strong>'+allRows.length+'</strong><span>إجمالي الفنادق</span></div><div class="hotel-dir-stat"><strong>'+cities.length+'</strong><span>مدن التغطية</span></div><div class="hotel-dir-stat"><strong>'+rows.length+'</strong><span>نتائج البحث</span></div>';
+  }
+  if(!allRows.length){
+    box.innerHTML = emptyHTML('مفيش فنادق مسجلة','سجّل أول فندق لبدء إنشاء مساحة مستقلة له.','تسجيل فندق','openAddHotelModal()');
+    return;
+  }
   if(!rows.length){
-    box.innerHTML = emptyHTML('مفيش فنادق مسجلة','ابدأ بإضافة أول فندق وبعدها مدير له.','إضافة فندق','openAddHotelModal()');
+    box.innerHTML = '<div class="empty-state" style="padding:28px;text-align:center"><strong>مفيش نتائج مطابقة</strong><div style="color:var(--muted);margin-top:5px">جرّب اسمًا أو مدينة مختلفة، أو امسح عوامل التصفية.</div><button class="mini-btn" style="margin-top:12px" onclick="document.getElementById(\'hotelDirectorySearch\').value=\'\';document.getElementById(\'hotelDirectoryCity\').value=\'\';renderHotels()">مسح البحث</button></div>';
     return;
   }
   const PLAN_AR = {basic:'الأساسية', professional:'الاحترافية', enterprise:'المؤسسية'};
   const cur = RH.hotelId;
-  box.innerHTML = `<table><thead><tr><th>الفندق</th><th>المدينة</th><th>الباقة</th><th>إجراءات</th></tr></thead><tbody>
+  box.innerHTML = `<table><thead><tr><th>الفندق / المنظمة</th><th>المدينة</th><th>الباقة</th><th>الحالة</th><th>إجراءات</th></tr></thead><tbody>
     ${rows.map(h=>`<tr>
-      <td data-label="الفندق"><strong>${h.name}</strong>${h.id===cur?' <span class="badge b-green" style="margin-right:6px"><span class="dot"></span>مفتوح الآن</span>':''}</td>
-      <td data-label="المدينة">${h.city || '—'}</td>
-      <td data-label="الباقة">${PLAN_AR[h.plan] || h.plan || '—'}</td>
+      <td data-label="الفندق / المنظمة"><strong>${rhHotelEscape(h.name)}</strong><div style="font-size:11px;color:var(--muted)">${rhHotelEscape(h.organization_name || '—')}</div></td>
+      <td data-label="المدينة">${rhHotelEscape(h.city || '—')}</td>
+      <td data-label="الباقة">${rhHotelEscape(PLAN_AR[h.plan] || h.plan || '—')}</td>
+      <td data-label="الحالة">${h.id===cur?' <span class="badge b-green"><span class="dot"></span>المساحة المفتوحة</span>':rhHotelEscape(h.status || 'مسجل')}</td>
       <td data-label="إجراءات" style="white-space:nowrap">
-        <button class="mini-btn" onclick="openAddUserModal('${h.id}','${(h.name||'').replace(/'/g,'')}')">إضافة مدير</button>
-        ${h.id===cur ? '' : `<button class="mini-btn" onclick="rhOpenHotel('${h.id}')">فتح</button>`}
+        <button class="mini-btn" onclick="openAddUserModal('${rhHotelEscape(h.id)}','${rhHotelEscape(h.name)}')">إضافة مدير</button>
+        ${h.id===cur ? '' : `<button class="mini-btn" onclick="rhOpenHotel('${rhHotelEscape(h.id)}')">فتح الفندق</button>`}
       </td>
     </tr>`).join('')}
   </tbody></table>`;
