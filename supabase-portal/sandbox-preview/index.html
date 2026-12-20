@@ -3620,7 +3620,7 @@ function fadeAndRender(tableId, renderFn){
    NOTIFICATIONS
 ================================================================ */
 function rhBuildNotifications(){
-  if(!RH.live) return;
+  if(!RH.rawTasks && !RH.rawMaint && !RH.rawPurch) return;
   const today = new Date(); today.setHours(0,0,0,0);
   const days = (d)=>{ const x=new Date(d); x.setHours(0,0,0,0); return Math.round((x-today)/86400000); };
   const out = [];
@@ -3738,7 +3738,9 @@ document.addEventListener('DOMContentLoaded', ()=>{
   if(!btn) return;
   btn.addEventListener('click', e=>{
     e.stopPropagation();
-    document.getElementById('notifDropdown').classList.toggle('open');
+    const dd = document.getElementById('notifDropdown');
+    if(!dd.classList.contains('open')){ try{ renderNotifications(); }catch(err){} }
+    dd.classList.toggle('open');
   });
   document.addEventListener('click', e=>{
     if(!e.target.closest('.notif-wrap')) closeNotif();
