@@ -1530,12 +1530,14 @@ function renderMaintenance(){
     return;
   }
 
+  const team = (DATA.team||[]).filter(t=>t._id);
+  const canEdit = RH.live && RH.canWrite;
   $('#maintenanceTable').innerHTML = `
     <table>
       <thead>
         <tr>
-          <th>الطلب</th><th>اللافتة</th><th>الموقع</th>
-          <th>الحالة</th><th>الأولوية</th><th style="width:100px">إجراء</th>
+          <th>الطلب</th><th>اللافتة</th><th>الموقع</th><th>الفني</th>
+          <th>الأولوية</th><th>الحالة</th><th>تم الإصلاح</th><th style="width:80px">إجراء</th>
         </tr>
       </thead>
       <tbody>
@@ -1544,12 +1546,19 @@ function renderMaintenance(){
             <td data-label="الطلب">${r.id}</td>
             <td data-label="اللافتة">${r.sign}</td>
             <td data-label="الموقع">${r.location}</td>
-            <td data-label="الحالة"><span class="badge ${badgeClass(r.status)}"><span class="dot"></span>${r.status}</span></td>
-            <td data-label="الأولوية">${r.priority}</td>
+            <td data-label="الفني">${(canEdit && r._id) ? `<select class="task-status" onchange="rhSetMaintAssignee('${r._id}', this.value)">
+              <option value="">بدون فني</option>
+              ${team.map(t=>`<option value="${t._id}" ${t._id===r._assignee?'selected':''}>${t.name}</option>`).join('')}
+            </select>` : (r.assignee || 'بدون فني')}</td>
+            <td data-label="الأولوية">${(canEdit && r._id) ? `<select class="task-status" onchange="rhSetMaintPriority('${r._id}', this.value)">
+              ${Object.keys(RH_PRIORITY).map(k=>`<option value="${k}" ${k===r._priority?'selected':''}>${RH_PRIORITY[k]}</option>`).join('')}
+            </select>` : (r.priority || '—')}</td>
+            <td data-label="الحالة">${(canEdit && r._id) ? `<select class="task-status" onchange="rhSetMaintStatus('${r._id}', this.value)">
+              ${Object.keys(RH_MAINT_STATUS).map(k=>`<option value="${k}" ${k===r._status?'selected':''}>${RH_MAINT_STATUS[k]}</option>`).join('')}
+            </select>` : `<span class="badge ${badgeClass(r.status)}"><span class="dot"></span>${r.status}</span>`}</td>
+            <td data-label="تم الإصلاح">${r.done || '—'}</td>
             <td data-label="إجراء">${rowMenu([
-              {label:'عرض التفاصيل', action:`toast('تم فتح الطلب ${r.id}')`},
-              {label:'تحديث الحالة', action:`toast('تم إرسال تحديث الحالة')`},
-              {label:'نسخ رقم الطلب', action:`toast('تم نسخ رقم الطلب')`}
+              {label:'نسخ رقم الطلب', action:`toast('تم نسخ رقم الطلب ${r.id}')`}
             ])}</td>
           </tr>
         `).join('')}
@@ -2728,8 +2737,10 @@ function openMaintenanceModal(signId){
       <div class="field">
         <label>الأولوية</label>
         <div class="radio-group" id="mPrio">
-          <label class="radio-card selected"><input type="radio" name="mP" value="عاجلة" checked> عاجلة</label>
-          <label class="radio-card"><input type="radio" name="mP" value="عادية"> عادية</label>
+          <label class="radio-card"><input type="radio" name="mP" value="urgent"> عاجلة</label>
+          <label class="radio-card"><input type="radio" name="mP" value="high"> عالية</label>
+          <label class="radio-card selected"><input type="radio" name="mP" value="normal" checked> متوسطة</label>
+          <label class="radio-card"><input type="radio" name="mP" value="low"> منخفضة</label>
         </div>
       </div>
     </div>
@@ -2755,7 +2766,7 @@ async function submitMaintenance(){
   if(rhNeedAuth()) return;
   const sign = $('#mSign').value;
   const desc = $('#mDesc').value.trim();
-  const prio = $('input[name="mP"]:checked')?.value || 'عادية';
+  const prio = $('input[name="mP"]:checked')?.value || 'normal';
   let ok = true;
   if(!sign){ $('#mSign').closest('.field').classList.add('error'); ok=false; }
   if(!desc){ $('#mDesc').closest('.field').classList.add('error'); ok=false; }
@@ -2767,7 +2778,8 @@ async function submitMaintenance(){
         hotel_id: RH.hotelId,
         asset_id: (RH.assetByCode || {})[sign] || null,
         status: 'open',
-        notes: desc + ' — أولوية: ' + prio
+        priority: prio,
+        notes: desc
       });
       await rhLoadLive();
       closeModal();
@@ -2785,7 +2797,7 @@ async function submitMaintenance(){
     id:newId,
     sign: DATA.survey.find(s=>s.id===sign)?.name || sign,
     location: DATA.survey.find(s=>s.id===sign)?.area || '—',
-    status:'مفتوحة', priority:prio
+    status:'مفتوحة', priority: (RH_PRIORITY[prio]||'متوسطة'), _priority: prio, _status:'open', done:'—', assignee:'بدون فني', created: rhDate(new Date().toISOString())
   });
   closeModal();
   toast(`تم إنشاء طلب الصيانة ${newId}`);
@@ -4023,13 +4035,61 @@ async function rhSetTaskStatus(id, status){
   }
 }
 
+async function rhSetMaintStatus(id, status){
+  if(rhNeedAuth()){ renderMaintenance(); return; }
+  const body = {status: status};
+  if(status === 'completed') body.completed_at = new Date().toISOString();
+  if(status === 'open') body.completed_at = null;
+  try{
+    await rhPatch('maintenance?id=eq.' + id, body);
+    const m = DATA.maintenance.find(x=>x._id === id);
+    if(m){ m._status = status; m.status = RH_MAINT_STATUS[status] || status;
+           if(status === 'completed') m.done = rhDate(body.completed_at);
+           if(status === 'open') m.done = '—'; }
+    renderMaintenance();
+    toast('تم تحديث حالة الطلب');
+  }catch(e){
+    toast('تعذر تحديث الطلب: ' + rhFriendly(e));
+    renderMaintenance();
+  }
+}
+
+async function rhSetMaintAssignee(id, uid){
+  if(rhNeedAuth()){ renderMaintenance(); return; }
+  try{
+    await rhPatch('maintenance?id=eq.' + id, {assignee: uid || null});
+    const m = DATA.maintenance.find(x=>x._id === id);
+    const t = (DATA.team||[]).find(x=>x._id === uid);
+    if(m){ m._assignee = uid || ''; m.assignee = uid ? (t ? t.name : '—') : 'بدون فني'; }
+    renderMaintenance();
+    toast(uid ? 'تم إسناد الطلب للفني' : 'تم إلغاء الإسناد');
+  }catch(e){
+    toast('تعذر الإسناد: ' + rhFriendly(e));
+    renderMaintenance();
+  }
+}
+
+async function rhSetMaintPriority(id, pr){
+  if(rhNeedAuth()){ renderMaintenance(); return; }
+  try{
+    await rhPatch('maintenance?id=eq.' + id, {priority: pr});
+    const m = DATA.maintenance.find(x=>x._id === id);
+    if(m){ m._priority = pr; m.priority = RH_PRIORITY[pr] || pr; }
+    renderMaintenance();
+    toast('تم تحديث الأولوية');
+  }catch(e){
+    toast('تعذر تحديث الأولوية: ' + rhFriendly(e));
+    renderMaintenance();
+  }
+}
+
 function rhDate(v){ if(!v) return '—'; try{ return new Date(v).toLocaleDateString('ar-EG-u-nu-latn'); }catch(e){ return '—'; } }
 const RH_ASSET_TYPE = {signage:'إرشادية', direction:'إرشادية', warning:'تحذيرية', info:'تعريفية', emergency:'طوارئ', safety:'تحذيرية'};
 const RH_ASSET_STATUS = {active:'معتمد', damaged:'تالف', under_maintenance:'معلق', retired:'غير مبدوء', planned:'مطلوب'};
 const RH_ASSET_COND = {active:'ممتازة', damaged:'تالفة', under_maintenance:'تحت الصيانة', retired:'مستبعدة', planned:'مطلوبة'};
 const RH_TASK_STATUS = {open:'جديدة', in_progress:'قيد التنفيذ', blocked:'معلقة', completed:'مكتملة', cancelled:'ملغية'};
 const RH_PRIORITY = {urgent:'عاجلة', high:'عالية', normal:'متوسطة', low:'منخفضة'};
-const RH_MAINT_STATUS = {open:'مفتوحة', scheduled:'مجدولة', in_progress:'قيد التنفيذ', completed:'مكتملة', cancelled:'ملغية'};
+const RH_MAINT_STATUS = {open:'مفتوحة', scheduled:'مجدولة', in_progress:'قيد التنفيذ', completed:'تم الإصلاح', closed:'مقفول', cancelled:'ملغية'};
 const RH_PURCH_STATUS = {draft:'مسودة', submitted:'قيد المراجعة', approved:'معتمد', rejected:'مرفوض', ordered:'تم الطلب', received:'تم الاستلام', cancelled:'ملغي'};
 
 
@@ -4230,6 +4290,7 @@ async function rhLoadLive(){
   const zoneName = {}; RH.zoneByName = {}; zones.forEach(z=>{ zoneName[z.id]=z.name; RH.zoneByName[z.name]=z.id; });
   RH.firstZoneId = zones.length ? zones[0].id : null;
   const assetName = {}; assets.forEach(a=>assetName[a.id]=a.code + ' — ' + a.name);
+  const assetZone = {}; assets.forEach(a=>assetZone[a.id]=zoneName[a.zone_id] || a.location || '—');
   const memName = {}; team.forEach(m=>memName[m.id]=m.full_name || m.email || '—');
 
   DATA.survey = assets.map(a=>({
@@ -4254,8 +4315,18 @@ async function rhLoadLive(){
     status: RH_TASK_STATUS[t.status] || t.status, due: t.due_at ? rhDate(t.due_at) : 'بدون ميعاد'
   }));
   DATA.maintenance = maint.map(m=>({
-    id: '#' + String(m.id).slice(0,6), sign: m.asset_id ? (assetName[m.asset_id] || '—') : '—',
-    location: '—', status: RH_MAINT_STATUS[m.status] || m.status, priority: 'متوسطة'
+    _id: m.id, _status: m.status,
+    id: '#' + String(m.id).slice(0,6),
+    sign: m.asset_id ? (assetName[m.asset_id] || '—') : '—',
+    location: m.asset_id ? (assetZone[m.asset_id] || '—') : '—',
+    assignee: m.assignee ? (memName[m.assignee] || '—') : 'بدون فني',
+    _assignee: m.assignee || '',
+    priority: RH_PRIORITY[m.priority] || 'متوسطة',
+    _priority: m.priority || 'normal',
+    status: RH_MAINT_STATUS[m.status] || m.status,
+    created: rhDate(m.created_at),
+    done: m.completed_at ? rhDate(m.completed_at) : '—',
+    notes: m.notes || ''
   }));
   DATA.purchase = purch.map(p=>({
     _id: p.id, _status: p.status,
