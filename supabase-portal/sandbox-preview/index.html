@@ -3105,6 +3105,7 @@ const RH_PHASE_AR = {new_construction:'فندق تحت الإنشاء', existing
 const RH_PRI_AR = {urgent:'عاجلة', high:'عالية', normal:'متوسطة', low:'منخفضة'};
 const RH_COND_AR = {active:'سليمة', damaged:'تالفة', under_maintenance:'تحت الصيانة', retired:'مستبعدة', planned:'ناقصة / مطلوبة'};
 
+function rhToday(){ const d = new Date(); const p = n => String(n).padStart(2,'0'); return d.getFullYear() + '-' + p(d.getMonth()+1) + '-' + p(d.getDate()); }
 function rhEsc(t){ return String(t==null?'':t).replace(/[&<>"]/g, c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c])); }
 function rhSizeTxt(w,h){ if(!w && !h) return '—'; return (w||'—') + ' × ' + (h||'—'); }
 function rhVisitObj(id){ return (DATA.visits||[]).find(v=>v.id===id) || null; }
@@ -3133,7 +3134,7 @@ function openVisitModal(){
   if(rhNeedAuth()) return;
   const zones = RH.zones || [];
   const phase = rhHotelPhase();
-  const today = new Date().toISOString().slice(0,10);
+  const today = rhToday();
   const me = (RH.profile && (RH.profile.full_name || RH.profile.email)) || '';
   openModal(`
     <div class="modal-head">
@@ -3378,7 +3379,7 @@ function quoteHTML(p){
       <tbody>${p.items.map((i,n)=>`<tr>
         <td class="rp-n">${n+1}</td>
         <td>${rhEsc(i.code)}</td>
-        <td>${rhEsc(i.name)}${i.type ? ' — ' + rhEsc(i.type) : ''}</td>
+        <td>${rhEsc(i.name)}${(i.type && String(i.name).indexOf(i.type) < 0) ? ' — ' + rhEsc(i.type) : ''}</td>
         <td class="rp-c">${rhEsc(i.size)}</td>
         <td>${rhEsc(i.material || '—')}</td>
         <td class="rp-n">${i.qty}</td>
@@ -3455,7 +3456,7 @@ async function generateManagementReport(){
   const v = onlyVisit ? rhVisitObj(onlyVisit) : null;
   const p = {
     hotel: reportHotelName(), phase: rhHotelPhase(),
-    date: new Date().toISOString().slice(0,10),
+    date: rhToday(),
     visitLabel: v ? (rhVisitName(v.id) + ' — ' + rhDate(v.visited_at)) : '',
     items: chosen
   };
@@ -3468,7 +3469,7 @@ async function generateManagementReport(){
 function openQuoteModal(){
   if(rhNeedAuth()) return;
   const newItems = rhSurveyItems().filter(i=>i.requestCode==='new');
-  const year = new Date().getFullYear();
+  const year = Number(rhToday().slice(0,4));
   const abbr = (function(){
     const name = reportHotelName() || '';
     const latin = (name.match(/[A-Za-z]+/g)||[]).join('');
@@ -3497,13 +3498,13 @@ function openQuoteModal(){
 async function generateSupplierQuote(){
   const items = rhSurveyItems().filter(i=>i.requestCode==='new');
   if(!items.length){ closeModal(); toast('مفيش لافتات جديدة في الحصر — الطلب بيتكوّن من اللافتات الجديدة'); return; }
-  const no = (($('#qNo')||{}).value || '').trim() || ('RH-QT-HTL-' + new Date().getFullYear() + '-0001');
+  const no = (($('#qNo')||{}).value || '').trim() || ('RH-QT-HTL-' + rhToday().slice(0,4) + '-0001');
   const sup = (($('#qSup')||{}).value || '').trim();
   const notes = (($('#qNotes')||{}).value || '').trim();
   closeModal();
   const p = {
     hotel: reportHotelName(), phase: rhHotelPhase(),
-    date: new Date().toISOString().slice(0,10),
+    date: rhToday(),
     quote_number: no, supplier: sup, notes: notes, items: items
   };
   rhPrintDoc('طلب عرض سعر ' + no, quoteHTML(p));
