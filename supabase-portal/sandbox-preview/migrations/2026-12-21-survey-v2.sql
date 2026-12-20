@@ -52,3 +52,6 @@ alter table public.reports
   add column if not exists sign_count integer,
   add column if not exists total_qty integer;
 select 'mig1 ok' as status;
+
+-- draft reports reuse the reports table: give the share token a default so drafts can be saved without a link
+alter table public.reports alter column token set default encode(gen_random_bytes(16),'hex');
