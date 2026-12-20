@@ -2081,11 +2081,18 @@ async function submitHotel(){
   const name = (document.getElementById('hName').value || '').trim();
   if(!name){ toast('اكتب اسم الفندق'); return; }
   try{
-    await rhRpc('admin_create_hotel', {p_name: name, p_city: (document.getElementById('hCity').value||'').trim(), p_org: (document.getElementById('hOrg').value||'RHYTHM').trim()});
+    const newId = await rhRpc('admin_create_hotel', {p_name: name, p_city: (document.getElementById('hCity').value||'').trim(), p_org: (document.getElementById('hOrg').value||'RHYTHM').trim()});
+    try{
+      if(newId && !RH.hotelId){
+        await rhPatch('profiles?id=eq.' + RH.session.user.id, {hotel_id: newId});
+        RH.hotelId = newId;
+        if(RH.profile) RH.profile.hotel_id = newId;
+      }
+    }catch(e){}
     await rhLoadLive();
     closeModal();
-    toast('تم إنشاء الفندق');
-    showPage('hotels');
+    toast('تم إنشاء الفندق وربطه بحسابك');
+    showPage('home');
   }catch(e){ toast('تعذر إنشاء الفندق: ' + rhFriendly(e)); }
 }
 function openAddUserModal(hotelId, hotelName){
@@ -3164,6 +3171,16 @@ function rhRenderToday(){
   const maint = (DATA.maintenance||[]).filter(m=>m.status==='open'||m._status==='open');
   const warr = (DATA.assets||[]).filter(a=>{ if(!a.warranty_end) return false; const d = days(a.warranty_end); return d!==null && d >= 0 && d <= (a._alertDays||rhAlertDays()); });
   const total = (DATA.assets||[]).length;
+  const noHotels = !((DATA.hotels||[]).length);
+  if(noHotels || !RH.hotelId){
+    list.innerHTML = '<div class="info-card" style="text-align:center;padding:30px 20px">'+
+      '<div style="font-size:18px;font-weight:800;color:#12261c">'+(noHotels?'ابدأ بإضافة فندقك':'اختار فندق للعمل عليه')+'</div>'+
+      '<div style="color:#7b8a80;margin-top:8px;line-height:1.8">'+(noHotels?'مفيش أي فندق على النظام لسه. أضف أول فندق، وهيتفتح لك تلقائيًا، وبعدها تضيف المناطق واللافتات.' :'فيه فنادق مسجلة، افتح واحد من شاشة الفنادق.')+'</div>'+
+      '<button class="btn-primary" style="margin-top:16px" onclick="'+(noHotels?'openAddHotelModal()':'showPage(\'hotels\')')+'">'+(noHotels?'أضف فندقك':'افتح الفنادق')+'</button>'+
+      '</div>';
+    strip.innerHTML = '';
+    return;
+  }
 
   const row = (cls,title,sub,label,fn) =>
     '<div class="rh-row '+cls+'"><div class="rh-row-main"><div class="rh-row-t">'+title+'</div><div class="rh-row-s">'+sub+'</div></div>'+
