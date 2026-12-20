@@ -206,6 +206,46 @@ input,select,textarea{border-radius:12px}
 #mapCoordLine a{color:#34520f;font-weight:600}
 #mapModal.offline #mapBox{display:none}
 a.maplink{display:inline-flex;align-items:center;gap:4px;padding:2px 8px;border:1px solid #cfe3b8;border-radius:999px;color:#34520f;background:#f3f9ec;text-decoration:none;font-weight:600}
+
+/* RHYTHM mobile usability pass — touch, safe areas, and narrow-screen layout */
+@media (max-width:650px){
+  html,body{width:100%;max-width:100%;overflow-x:hidden}
+  body{-webkit-text-size-adjust:100%;padding-bottom:env(safe-area-inset-bottom,0px)}
+  .app-shell,.main{min-width:0;width:100%;max-width:100%}
+  .topbar{padding-inline:12px;gap:8px;min-height:64px;height:auto}
+  .topbar>*{min-width:0}
+  .main{padding-bottom:calc(18px + env(safe-area-inset-bottom,0px))}
+  .view,.page-content,.content,.container{min-width:0;max-width:100%}
+  input:not([type=checkbox]):not([type=radio]),select,textarea{font-size:16px!important;min-height:44px;max-width:100%}
+  textarea{min-height:96px}
+  button,.primary,.secondary,.small-btn,.file-btn,.text-btn{min-height:44px;touch-action:manipulation}
+  .sign-card,.panel,.stat,.pipe,.filters{max-width:100%;min-width:0}
+  .sign-card{overflow-wrap:anywhere}
+  .sign-info,.sign-top{min-width:0;flex-wrap:wrap}
+  .modal-backdrop{padding: max(10px,env(safe-area-inset-top,0px)) 10px max(10px,env(safe-area-inset-bottom,0px));align-items:flex-end}
+  .modal{width:100%;max-width:100%;max-height:calc(100dvh - 20px - env(safe-area-inset-top,0px) - env(safe-area-inset-bottom,0px));overflow-y:auto;overscroll-behavior:contain;padding:16px}
+  .modal form,.modal .form-grid,.modal .grid{min-width:0;max-width:100%}
+  .modal label{min-width:0}
+  .modal input,.modal select,.modal textarea{width:100%;min-width:0}
+  .arow{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
+  .arow>*{min-width:0;max-width:100%;white-space:normal}
+  .map-foot{display:grid;grid-template-columns:1fr}
+  #mapBox{height:42dvh;min-height:220px}
+  .iftabs{max-width:100%;overscroll-behavior-x:contain}
+  table{min-width:0}
+  .table-wrap,.table-scroll,.report-table-wrap{max-width:100%;overflow-x:auto;-webkit-overflow-scrolling:touch}
+}
+@media (max-width:390px){
+  .topbar{padding-inline:9px}
+  .modal{padding:13px}
+  .arow{grid-template-columns:1fr}
+  .sign-card{padding:12px}
+  .stat{min-width:0}
+}
+@supports (height:100dvh){
+  @media (max-width:650px){.modal{max-height:calc(100dvh - 20px - env(safe-area-inset-top,0px) - env(safe-area-inset-bottom,0px))}}
+}
+
 </style>
 <link rel="stylesheet" href="vendor/leaflet/leaflet.css">
 </head>
