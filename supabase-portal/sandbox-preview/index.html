@@ -674,6 +674,7 @@ thead th{position:sticky;top:64px;background:#F0F4EC;z-index:3}
       <div class="rh-field"><label for="rhPass">كلمة المرور</label>
         <input id="rhPass" name="password" type="password" autocomplete="current-password" required placeholder="••••••••"></div>
       <button class="rh-btn" id="rhSubmit" type="submit">دخول</button>
+      <button id="rhLink" type="button" style="margin-top:10px;background:none;border:0;color:#2f6b45;font-weight:700;text-decoration:underline;width:100%;padding:10px;cursor:pointer">أو ابعتلي لينك دخول على الإيميل</button>
       <div class="rh-err" id="rhErr"></div>
     </form>
     <button class="rh-demo" id="rhDemo" type="button">دخول في وضع العرض بدون حساب</button>
@@ -4682,6 +4683,33 @@ document.addEventListener('DOMContentLoaded', ()=>{
   });
   const demo = $('#rhDemo');
   if(demo) demo.onclick = enterDemoMode;
+  try{
+    const hp = new URLSearchParams((location.hash||'').replace(/^#/,''));
+    const at = hp.get('access_token'), rt = hp.get('refresh_token');
+    if(at && rt){
+      const exp = parseInt(hp.get('expires_in')||'3600',10);
+      localStorage.setItem('rh_sb_session', JSON.stringify({access_token:at, refresh_token:rt, expires_at: Math.floor(Date.now()/1000)+exp}));
+      history.replaceState(null,'',location.pathname+location.search);
+    }
+  }catch(e){}
+  const rhLinkBtn = $('#rhLink');
+  if(rhLinkBtn) rhLinkBtn.onclick = async ()=>{
+    const err = $('#rhErr');
+    const email = ($('#rhEmail').value||'').trim();
+    if(!email){ if(err){ err.textContent='اكتب إيميلك الأول'; err.classList.add('show'); } return; }
+    const old = rhLinkBtn.textContent;
+    rhLinkBtn.disabled = true; rhLinkBtn.textContent = 'جاري الإرسال…';
+    try{
+      const redirect = location.origin + location.pathname;
+      const r = await fetch(RH.url + '/auth/v1/otp?redirect_to=' + encodeURIComponent(redirect), {method:'POST', headers: rhHdr(), body: JSON.stringify({email: email, create_user: false})});
+      const j = await r.json().catch(()=>({}));
+      if(!r.ok) throw new Error(rhErrMsg(j.error_code || j.error, j.msg || j.error_description || j.message));
+      if(err){ err.textContent = 'بعتنالك لينك على ' + email + ' — افتح الإيميل واضغط اللينك.'; err.classList.add('show'); }
+      toast('شوف إيميلك: ' + email);
+    }catch(e2){
+      if(err){ err.textContent = (e2 && e2.message) || 'تعذر إرسال اللينك'; err.classList.add('show'); }
+    }finally{ rhLinkBtn.disabled = false; rhLinkBtn.textContent = old; }
+  };
   rhBoot();
 });
 </script>
