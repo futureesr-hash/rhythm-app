@@ -365,12 +365,31 @@ label{color:#344438;font-weight:800}
 <div id="hotelMsg" class="status hidden"></div>
 </div>
 
-<div class="app-layout"><aside class="tabs"><button class="active" data-tab="tasks">المهام</button><button class="secondary" data-tab="hotelProfile">ملف الفندق</button><button class="secondary" data-tab="purchase">طلبات الشراء</button><button class="secondary" data-tab="maintenance">الصيانة</button><button class="secondary" data-tab="team">فريق الفندق</button><button class="secondary" data-tab="assets">الأصول والضمان</button><button class="secondary" data-tab="audit" id="auditTab">سجل العمليات</button><button class="secondary" data-tab="subscription">الباقة والاشتراك</button><button class="secondary" data-tab="settings">إعدادات الحساب</button></aside><div class="app-content">
+<div class="app-layout"><aside class="tabs"><button class="secondary" data-tab="survey">الحصر الميداني</button><button class="active" data-tab="tasks">المهام</button><button class="secondary" data-tab="hotelProfile">ملف الفندق</button><button class="secondary" data-tab="purchase">طلبات الشراء</button><button class="secondary" data-tab="maintenance">الصيانة</button><button class="secondary" data-tab="team">فريق الفندق</button><button class="secondary" data-tab="assets">الأصول والضمان</button><button class="secondary" data-tab="audit" id="auditTab">سجل العمليات</button><button class="secondary" data-tab="subscription">الباقة والاشتراك</button><button class="secondary" data-tab="settings">إعدادات الحساب</button></aside><div class="app-content">
 <section id="hotelProfile" class="card pane hidden"><div class="topline"><div><h2>ملف الفندق الحالي</h2><p class="section-kicker">بيانات الفندق وعضويته داخل مجموعة الفنادق.</p></div><span class="pill" id="profileHotelCount">0 فنادق</span></div><div class="settings-grid"><div class="settings-value"><small>اسم الفندق</small><strong id="profileHotelName">—</strong></div><div class="settings-value"><small>المؤسسة / المجموعة</small><strong id="profileOrganization">—</strong></div><div class="settings-value"><small>صلاحيتك في الفندق</small><strong id="profileRole">—</strong></div><div class="settings-value"><small>حالة الاختيار</small><strong>الفندق النشط حاليًا</strong></div></div><div class="divider" style="border-top:1px solid var(--line);margin:18px 0"></div><h2>فنادق المجموعة</h2><p class="section-kicker">اختار فندقًا لفتح بياناته ووحداته. الصلاحيات تظل مرتبطة بعضويتك في كل فندق.</p><div id="hotelProfileList"></div></section>
 <section id="audit" class="card pane hidden">
 <div class="topline"><div><h2>سجل العمليات</h2><p class="section-kicker">متابعة التعديلات والاعتمادات التي تمت داخل الفندق.</p></div><button type="button" class="secondary" id="reloadAudit">تحديث</button></div>
 <form id="auditSearch" class="actions"><input name="q" placeholder="ابحث باسم المستخدم أو نوع العملية أو السجل" aria-label="بحث في سجل العمليات"><button type="submit" class="secondary">بحث</button><button type="button" class="secondary" data-clear-audit>مسح</button></form>
 <div id="auditList"></div>
+</section>
+<section id="survey" class="card pane hidden">
+<div class="topline"><div><h2>الحصر الميداني للافتات</h2><p class="section-kicker">سجل مستقل عن جرد الأصول — اختر المنطقة ثم أضف كل نقطة لافتة.</p></div><div class="actions"><button type="button" class="secondary" id="printSurveyReport">طباعة تقرير الحصر</button><button type="button" class="secondary" id="reloadSurvey">تحديث</button></div></div>
+<div class="stats" style="grid-template-columns:repeat(3,minmax(0,1fr))"><div class="stat"><b id="surveyZoneCount">0</b><small>المناطق</small></div><div class="stat"><b id="surveyRecordCount">0</b><small>اللافتات</small></div><div class="stat"><b id="surveyPendingCount">0</b><small>مسودات</small></div></div>
+<div class="divider" style="border-top:1px solid var(--line);margin:18px 0"></div>
+<h2>إضافة منطقة</h2><form id="surveyZoneForm"><div class="grid"><div class="field"><label>كود المنطقة</label><input name="zoneCode" maxlength="40" required placeholder="مثال: LOBBY"></div><div class="field"><label>اسم المنطقة</label><input name="name" maxlength="120" required placeholder="اللوبي الرئيسي"></div></div><div class="field"><label>وصف المنطقة</label><input name="description" maxlength="1000" placeholder="وصف اختياري"></div><button>إضافة المنطقة</button></form>
+<div id="surveyZoneList" class="item"></div>
+<div class="divider" style="border-top:1px solid var(--line);margin:18px 0"></div>
+<div class="topline"><h2>تسجيل لافتة جديدة</h2><span class="pill">حصر ميداني</span></div>
+<form id="surveyRecordForm">
+<div class="grid"><div class="field"><label>المنطقة</label><select name="zoneId" id="surveyZoneSelect" required><option value="">أضف منطقة أولًا</option></select></div><div class="field"><label>كود اللافتة</label><input name="signCode" maxlength="80" required placeholder="SG-001"></div><div class="field"><label>التصنيف</label><select name="category" required><option value="">اختر التصنيف</option><option>إرشادية</option><option>تعريفية</option><option>معلوماتية</option><option>تحذيرية</option><option>سلامة وطوارئ</option><option>غرف</option><option>مواقف</option><option>ديكورية</option><option>أخرى</option></select></div><div class="field"><label>تصنيف فرعي</label><input name="subcategory" maxlength="80" placeholder="اختياري"></div><div class="field"><label>الموقع</label><input name="location" maxlength="180" required placeholder="المبنى الرئيسي"></div><div class="field"><label>الموقع التفصيلي</label><input name="subLocation" maxlength="160" placeholder="بجوار المصعد"></div><div class="field"><label>نقطة اللافتة / الاتجاه</label><input name="signPoint" maxlength="160" placeholder="اتجاه المطعم"></div><div class="field"><label>الخامة</label><input name="material" maxlength="120" placeholder="ستانلس / أكريليك / ألومنيوم"></div><div class="field"><label>الإضاءة</label><select name="lighting"><option value="none">بدون</option><option value="internal">داخلية</option><option value="external">خارجية</option><option value="reflective">عاكسة</option><option value="other">أخرى</option></select></div><div class="field"><label>نقطة الكهرباء</label><input name="powerPoint" maxlength="160"></div><div class="field"><label>مسافة الرؤية (متر)</label><input name="visibilityDistance" type="number" min="0" step=".1"></div><div class="field"><label>الأولوية</label><select name="priority"><option value="normal">عادية</option><option value="high">عالية</option><option value="urgent">عاجلة</option><option value="low">منخفضة</option></select></div><div class="field"><label>العرض</label><input name="width" type="number" min=".01" step=".01"></div><div class="field"><label>الارتفاع</label><input name="height" type="number" min=".01" step=".01"></div><div class="field"><label>العمق</label><input name="depth" type="number" min=".01" step=".01"></div><div class="field"><label>وحدة القياس</label><select name="measurementUnit"><option value="cm">سم</option><option value="mm">مم</option><option value="m">متر</option></select></div><div class="field"><label>المهندس / الفني المسؤول</label><select name="assignedTo" id="surveyAssignee"><option value="">بدون إسناد</option></select></div></div>
+<div class="field"><label>ملاحظات المعاينة</label><textarea name="notes" maxlength="2000" placeholder="الحالة الحالية، متطلبات التنفيذ، أي عوائق..."></textarea></div>
+<input type="hidden" name="latitude"><input type="hidden" name="longitude">
+<div class="actions"><button type="button" class="secondary" id="surveyGps">تحديد الموقع GPS</button><button type="submit">حفظ سجل اللافتة</button></div><small id="surveyGpsNote">يمكن تسجيل الموقع الجغرافي من الهاتف عند السماح بالوصول للموقع.</small>
+</form><div id="surveyMsg" class="status hidden"></div>
+<div class="divider" style="border-top:1px solid var(--line);margin:18px 0"></div>
+<div class="topline"><h2>سجلات اللافتات</h2><select id="surveyZoneFilter" aria-label="فلترة حسب المنطقة"><option value="">كل المناطق</option></select></div>
+<div class="grid"><div class="field"><label>الحالة</label><select id="surveyStatusFilter"><option value="">كل الحالات</option><option value="draft">مسودة</option><option value="submitted">مرسلة للمراجعة</option><option value="reviewed">تمت المراجعة</option><option value="changes_requested">مطلوب تعديل</option><option value="approved">معتمدة</option></select></div><div class="field"><label>الأولوية</label><select id="surveyPriorityFilter"><option value="">كل الأولويات</option><option value="urgent">عاجلة</option><option value="high">عالية</option><option value="normal">عادية</option><option value="low">منخفضة</option></select></div></div>
+<div id="surveyRecordList"></div>
 </section>
 <section id="tasks" class="card pane"><div class="topline"><h2>مهام الفندق</h2><button class="secondary" id="reloadTasks">تحديث</button></div>
 <form id="taskForm"><div class="grid"><div class="field"><label>عنوان المهمة</label><input name="title" required maxlength="160"></div><div class="field"><label>الأولوية</label><select name="priority"><option value="normal">عادية</option><option value="high">عالية</option><option value="urgent">عاجلة</option><option value="low">منخفضة</option></select></div></div><div class="field"><label>تفاصيل المهمة</label><textarea name="description"></textarea></div><div class="field"><label>إسناد المهمة إلى</label><select name="assignedUserId" id="taskAssignee"><option value="">بدون مسؤول محدد</option></select></div><button>إضافة مهمة</button></form><form id="taskSearch" class="actions" style="margin-top:14px"><input name="q" placeholder="ابحث بعنوان أو تفاصيل أو حالة المهمة" aria-label="بحث في المهام"><button type="submit" class="secondary">بحث</button><button type="button" class="secondary" data-clear-search>مسح</button></form><div id="taskList"></div></section>
@@ -440,8 +459,8 @@ label{color:#344438;font-weight:800}
 (function(){
 const $=id=>document.getElementById(id);
 let api=localStorage.getItem('rhythmSaasApi')||'https://rhythm-hotels-sync-staging.kareem-wahba.workers.dev', token=sessionStorage.getItem('rhythmSaasToken')||'', hotelId='', currentRole='', members=[], hotels=[];
-const listPages={tasks:1,purchase:1,maintenance:1,assets:1,warranties:1,members:1,invitations:1,audit:1};
-const listSearch={tasks:'',purchase:'',maintenance:'',assets:'',warranties:'',members:'',invitations:'',audit:''};
+const listPages={tasks:1,purchase:1,maintenance:1,assets:1,warranties:1,members:1,invitations:1,audit:1,surveyRecords:1};
+const listSearch={tasks:'',purchase:'',maintenance:'',assets:'',warranties:'',members:'',invitations:'',audit:'',surveyRecords:''};
 const LIST_PAGE_SIZE=20;
 function listUrl(path,key){return path+'?hotelId='+encodeURIComponent(hotelId)+'&page='+listPages[key]+'&pageSize='+LIST_PAGE_SIZE+'&q='+encodeURIComponent(listSearch[key]||'')}
 function renderPager(id,key,meta,loader){let el=$(id+'Pager');if(!el){el=document.createElement('div');el.id=id+'Pager';el.className='actions';el.style.cssText='justify-content:space-between;align-items:center;margin:12px 0';$(id).insertAdjacentElement('afterend',el)}const total=Number(meta?.total||0),pages=Math.max(1,Number(meta?.totalPages||0));el.innerHTML='<small>صفحة '+listPages[key]+' من '+pages+' · إجمالي '+total+' سجل</small><div class="actions"><button type="button" class="secondary" data-page="prev" '+(listPages[key]<=1?'disabled':'')+'>السابق</button><button type="button" class="secondary" data-page="next" '+(listPages[key]>=pages?'disabled':'')+'>التالي</button></div>';el.querySelectorAll('[data-page]').forEach(b=>b.onclick=()=>{const next=listPages[key]+(b.dataset.page==='next'?1:-1);if(next<1||next>pages)return;listPages[key]=next;loader().catch(e=>message('globalMsg',e.message,true))})}
@@ -474,9 +493,72 @@ function authError(error){const messages={invalid_credentials:'البريد ال
 async function authenticate(form,path){clearMessage('authMsg');const body=Object.fromEntries(new FormData(form).entries());try{const d=await call(path,'POST',body);if(!d.token)throw Error('لم يرجع الخادم جلسة دخول صالحة.');token=d.token;sessionStorage.setItem('rhythmSaasToken',token);await loadMe()}catch(e){message('authMsg',authError(e.message),true)}}
 $('loginForm').onsubmit=e=>{e.preventDefault();authenticate(e.currentTarget,'/api/saas/login')};
 $('registerForm').onsubmit=e=>{e.preventDefault();authenticate(e.currentTarget,'/api/saas/register')};
+const surveyStatusLabel={draft:'مسودة',submitted:'بانتظار المراجعة',reviewed:'تمت المراجعة',changes_requested:'مطلوب تعديل',approved:'معتمدة'};
+const surveyPriorityLabel={low:'منخفضة',normal:'عادية',high:'عالية',urgent:'عاجلة'};
+let surveyZones=[];
+async function loadSurveyZones(){
+ const d=await call('/api/saas/survey-zones?hotelId='+encodeURIComponent(hotelId));surveyZones=d.zones||[];
+ $('surveyZoneCount').textContent=surveyZones.length;
+ const selected=$('surveyZoneSelect').value,filter=$('surveyZoneFilter').value;
+ $('surveyZoneSelect').innerHTML='<option value="">اختر المنطقة</option>'+surveyZones.map(z=>'<option value="'+esc(z.id)+'">'+esc(z.zone_code)+' — '+esc(z.name)+'</option>').join('');
+ $('surveyZoneFilter').innerHTML='<option value="">كل المناطق</option>'+surveyZones.map(z=>'<option value="'+esc(z.id)+'">'+esc(z.name)+'</option>').join('');
+ $('surveyZoneSelect').value=surveyZones.some(z=>z.id===selected)?selected:'';
+ $('surveyZoneFilter').value=surveyZones.some(z=>z.id===filter)?filter:'';
+ $('surveyZoneList').innerHTML=surveyZones.length?surveyZones.map(z=>'<div style="display:flex;justify-content:space-between;gap:8px;flex-wrap:wrap"><strong>'+esc(z.zone_code)+' — '+esc(z.name)+'</strong><small>'+esc(z.status==='active'?'نشطة':'غير نشطة')+'</small></div>').join(''):'<p class="empty-state">لسه مفيش مناطق. أضف أول منطقة لبدء الحصر.</p>';
+}
+async function loadSurveyRecords(){
+ if(!hotelId)return;
+ const params=new URLSearchParams({hotelId,page:String(listPages.surveyRecords||1),pageSize:'50'});
+ if($('surveyZoneFilter').value)params.set('zoneId',$('surveyZoneFilter').value);
+ if($('surveyStatusFilter').value)params.set('status',$('surveyStatusFilter').value);
+ const d=await call('/api/saas/survey-records?'+params.toString());const rows=d.records||[];
+ $('surveyRecordCount').textContent=Number(d.pagination?.total??rows.length);
+ $('surveyPendingCount').textContent=rows.filter(x=>x.status==='draft'||x.status==='submitted').length;
+ const filtered=rows.filter(x=>!$('surveyPriorityFilter').value||x.priority===$('surveyPriorityFilter').value);
+ const canReview=['hotel_admin','manager'].includes(currentRole);
+ $('surveyRecordList').innerHTML=filtered.length?filtered.map(x=>'<article class="workflow-card" data-survey-record="'+esc(x.id)+'"><div class="workflow-head"><strong>'+esc(x.sign_code)+' — '+esc(x.category)+'</strong><span class="pill">'+esc(surveyStatusLabel[x.status]||x.status)+'</span></div><div class="workflow-meta"><span>المنطقة: '+esc(x.zone_name)+'</span><span>الموقع: '+esc(x.location)+(x.sub_location?' · '+esc(x.sub_location):'')+'</span><span>الأولوية: '+esc(surveyPriorityLabel[x.priority]||x.priority)+'</span></div><div class="workflow-meta"><span>المقاس: '+[x.width,x.height,x.depth].map(v=>v===null?'—':esc(v)).join(' × ')+' '+esc(x.measurement_unit||'سم')+'</span><span>الخامة: '+esc(x.material||'—')+'</span><span>الإضاءة: '+esc(x.lighting||'—')+'</span></div>'+(x.notes?'<p class="workflow-description">'+esc(x.notes)+'</p>':'')+(canReview?'<div class="workflow-actions"><label>حالة المراجعة</label><div class="actions"><select data-survey-status>'+options(['draft','submitted','reviewed','changes_requested','approved'],x.status)+'</select><button type="button" class="secondary" data-survey-review>حفظ الحالة</button></div></div>':'')+'</article>').join(''):'<p class="empty-state">لا توجد سجلات مطابقة للفلاتر.</p>';
+ renderPager('surveyRecordList','surveyRecords',d.pagination,loadSurveyRecords);
+}
+async function printSurveyReport(){
+ const win=window.open('','_blank');
+ if(!win){message('surveyMsg','اسمح بفتح نافذة جديدة لطباعة التقرير.',true);return}
+ win.document.write('<!doctype html><html lang="ar" dir="rtl"><meta charset="utf-8"><title>جاري تجهيز التقرير</title><body style="font-family:Arial;padding:24px">جاري تجهيز تقرير الحصر...</body></html>');
+ try{
+  const base=new URLSearchParams({hotelId,page:'1',pageSize:'100'});
+  if($('surveyZoneFilter').value)base.set('zoneId',$('surveyZoneFilter').value);
+  if($('surveyStatusFilter').value)base.set('status',$('surveyStatusFilter').value);
+  const first=await call('/api/saas/survey-records?'+base.toString());
+  let rows=[...(first.records||[])];
+  for(let page=2;page<=Number(first.pagination?.totalPages||1);page++){
+   base.set('page',String(page));
+   const next=await call('/api/saas/survey-records?'+base.toString());
+   rows.push(...(next.records||[]));
+  }
+  if($('surveyPriorityFilter').value)rows=rows.filter(x=>x.priority===$('surveyPriorityFilter').value);
+  const selectedHotel=hotels.find(h=>h.hotel_id===hotelId);
+  const zoneName=$('surveyZoneFilter').selectedOptions[0]?.textContent||'كل المناطق';
+  const statusName=$('surveyStatusFilter').selectedOptions[0]?.textContent||'كل الحالات';
+  const priorityName=$('surveyPriorityFilter').selectedOptions[0]?.textContent||'كل الأولويات';
+  const counts={};rows.forEach(x=>{counts[x.zone_name]=(counts[x.zone_name]||0)+1});
+  const zoneSummary=Object.entries(counts).sort((a,b)=>a[0].localeCompare(b[0],'ar')).map(([name,n])=>'<tr><td>'+esc(name)+'</td><td>'+n+'</td></tr>').join('');
+  const body=rows.map(x=>'<tr><td>'+esc(x.sign_code)+'</td><td>'+esc(x.category)+'</td><td>'+esc(x.zone_name)+'</td><td>'+esc(x.location)+(x.sub_location?' — '+esc(x.sub_location):'')+'</td><td>'+[x.width,x.height,x.depth].map(v=>v==null?'—':esc(v)).join(' × ')+' '+esc(x.measurement_unit||'سم')+'</td><td>'+esc(x.material||'—')+'</td><td>'+esc(surveyPriorityLabel[x.priority]||x.priority)+'</td><td>'+esc(surveyStatusLabel[x.status]||x.status)+'</td><td>'+esc(x.notes||'—')+'</td></tr>').join('');
+  const html='<!doctype html><html lang="ar" dir="rtl"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>تقرير الحصر الميداني</title><style>body{font-family:Tahoma,Arial,sans-serif;color:#203229;margin:24px}header{border-bottom:3px solid #287a4b;padding-bottom:14px;margin-bottom:18px}h1{font-size:23px;margin:0 0 8px;color:#1d6540}h2{font-size:17px;margin:22px 0 8px}.meta{display:flex;flex-wrap:wrap;gap:8px 20px;color:#52645a;font-size:12px}.stats{display:flex;gap:10px;margin:16px 0}.stat{border:1px solid #dce6dd;border-radius:8px;padding:10px;min-width:100px}.stat b{display:block;font-size:22px;color:#287a4b}table{width:100%;border-collapse:collapse;font-size:11px;margin-top:8px}th,td{border:1px solid #dce6dd;padding:7px;text-align:right;vertical-align:top}th{background:#edf4ef;color:#1d563f}thead{display:table-header-group}tr{break-inside:avoid}footer{margin-top:20px;color:#718078;font-size:10px}@media print{body{margin:10mm}.no-print{display:none!important}table{font-size:9px}th,td{padding:5px}}</style></head><body><header><h1>RHYTHM | تقرير الحصر الميداني للافتات</h1><div><strong>'+esc(selectedHotel?.hotel_name||'الفندق')+'</strong></div><div class="meta"><span>تاريخ التقرير: '+new Date().toLocaleString('ar-EG')+'</span><span>المنطقة: '+esc(zoneName)+'</span><span>الحالة: '+esc(statusName)+'</span><span>الأولوية: '+esc(priorityName)+'</span></div></header><div class="stats"><div class="stat"><b>'+rows.length+'</b>إجمالي اللافتات</div><div class="stat"><b>'+Object.keys(counts).length+'</b>المناطق التي بها سجلات</div><div class="stat"><b>'+rows.filter(x=>x.status==='approved').length+'</b>لافتات معتمدة</div></div><h2>ملخص المناطق</h2><table><thead><tr><th>المنطقة</th><th>عدد اللافتات</th></tr></thead><tbody>'+zoneSummary+'</tbody></table><h2>تفاصيل الحصر</h2><table><thead><tr><th>الكود</th><th>التصنيف</th><th>المنطقة</th><th>الموقع</th><th>المقاسات</th><th>الخامة</th><th>الأولوية</th><th>الحالة</th><th>ملاحظات</th></tr></thead><tbody>'+(body||'<tr><td colspan="9">لا توجد سجلات مطابقة للفلاتر.</td></tr>')+'</tbody></table><footer>تم إنشاء التقرير من بوابة RHYTHM Hotels. هذا التقرير يعكس سجلات الحصر المسجلة وقت الطباعة.</footer><script>window.onload=()=>window.print()<\/script></body></html>';
+  win.document.open();win.document.write(html);win.document.close();
+ }catch(e){win.close();message('surveyMsg','تعذر تجهيز التقرير: '+e.message,true)}
+}
+async function loadSurvey(){
+ const canSurvey=['hotel_admin','manager','engineer','technician'].includes(currentRole);
+ $('surveyZoneForm').classList.toggle('hidden',!canSurvey);$('surveyRecordForm').classList.toggle('hidden',!canSurvey);
+ await loadSurveyZones();
+ const membersData=await call('/api/saas/members?hotelId='+encodeURIComponent(hotelId)+'&page=1&pageSize=100');
+ const active=(membersData.members||[]).filter(m=>m.status==='active');
+ $('surveyAssignee').innerHTML='<option value="">بدون إسناد</option>'+active.map(m=>'<option value="'+esc(m.user_id)+'">'+esc(m.display_name)+' — '+esc(roleName(m.role))+'</option>').join('');
+ await loadSurveyRecords();
+}
 async function loadWorkspace(){
  await Promise.all([loadMembers(),loadInvitations()]);
  await Promise.all([loadTasks(),loadPurchases(),loadMaintenance(),loadAssets()]);
+ await loadSurvey();
  if(['hotel_admin','manager'].includes(currentRole))await loadAudit();
 }
 function renderHotels(){
@@ -662,6 +744,15 @@ bindAssetLookup('maintenanceAssetSearch','maintenanceAssetOptions','maintenanceA
 $('taskList').addEventListener('click',async e=>{const b=e.target.closest('[data-task-save]');if(!b)return;const row=b.closest('[data-task]');try{await call('/api/saas/tasks','PATCH',{hotelId,taskId:row.dataset.task,status:row.querySelector('[data-task-status]').value,assignedUserId:row.querySelector('[data-task-assignee]').value||null});await loadTasks();message('globalMsg','تم تحديث المهمة والمسؤول.')}catch(x){message('globalMsg',x.message,true)}});
 $('purchaseList').addEventListener('click',async e=>{const b=e.target.closest('[data-purchase-save]');if(!b)return;const row=b.closest('[data-purchase]');try{await call('/api/saas/purchase-requests','PATCH',{hotelId,requestId:row.dataset.purchase,status:row.querySelector('[data-purchase-status]').value});await loadPurchases();message('globalMsg','تم تحديث حالة طلب الشراء.')}catch(x){message('globalMsg',x.message,true)}});
 $('maintenanceList').addEventListener('click',async e=>{const b=e.target.closest('[data-maintenance-save]');if(!b)return;const row=b.closest('[data-maintenance]');try{await call('/api/saas/maintenance','PATCH',{hotelId,recordId:row.dataset.maintenance,status:row.querySelector('[data-maintenance-status]').value,actionTaken:row.querySelector('[data-maintenance-action]').value});await loadMaintenance();message('globalMsg','تم تحديث بلاغ الصيانة.')}catch(x){message('globalMsg',x.message,true)}});
+$('surveyZoneForm').onsubmit=async e=>{e.preventDefault();const f=Object.fromEntries(new FormData(e.currentTarget).entries());try{await call('/api/saas/survey-zones','POST',{hotelId,...f});e.currentTarget.reset();await loadSurveyZones();message('surveyMsg','تمت إضافة المنطقة بنجاح.')}catch(x){message('surveyMsg',x.message,true)}};
+$('surveyRecordForm').onsubmit=async e=>{e.preventDefault();const form=e.currentTarget,f=Object.fromEntries(new FormData(form).entries());for(const k of ['width','height','depth','visibilityDistance','latitude','longitude'])f[k]=f[k]===''?null:Number(f[k]);f.assignedTo=f.assignedTo||null;try{await call('/api/saas/survey-records','POST',{hotelId,...f});form.reset();await loadSurvey();message('surveyMsg','تم حفظ سجل اللافتة كمسودة.')}catch(x){message('surveyMsg',x.message,true)}};
+$('surveyGps').onclick=()=>{if(!navigator.geolocation){message('surveyMsg','تحديد الموقع غير مدعوم على هذا الجهاز.',true);return}navigator.geolocation.getCurrentPosition(pos=>{$('surveyRecordForm').elements.latitude.value=pos.coords.latitude;$('surveyRecordForm').elements.longitude.value=pos.coords.longitude;$('surveyGpsNote').textContent='تم تحديد الموقع الجغرافي بنجاح.'},()=>message('surveyMsg','لم نتمكن من تحديد الموقع. راجع صلاحية الموقع في المتصفح.',true),{enableHighAccuracy:true,timeout:10000})};
+$('printSurveyReport').onclick=()=>printSurveyReport();
+$('reloadSurvey').onclick=()=>loadSurvey().catch(e=>message('surveyMsg',e.message,true));
+$('surveyZoneFilter').onchange=()=>loadSurveyRecords().catch(e=>message('surveyMsg',e.message,true));
+$('surveyStatusFilter').onchange=()=>loadSurveyRecords().catch(e=>message('surveyMsg',e.message,true));
+$('surveyPriorityFilter').onchange=()=>loadSurveyRecords().catch(e=>message('surveyMsg',e.message,true));
+$('surveyRecordList').addEventListener('click',async e=>{const b=e.target.closest('[data-survey-review]');if(!b)return;const row=b.closest('[data-survey-record]');try{await call('/api/saas/survey-records','PATCH',{hotelId,recordId:row.dataset.surveyRecord,status:row.querySelector('[data-survey-status]').value});await loadSurveyRecords();message('surveyMsg','تم تحديث حالة مراجعة اللافتة.')}catch(x){message('surveyMsg',x.message,true)}});
 $('reloadTasks').onclick=()=>loadTasks().catch(e=>message('globalMsg',e.message,true));
 $('reloadMembers').onclick=()=>Promise.all([loadMembers(),loadInvitations()]).catch(e=>message('globalMsg',e.message,true));$('settingsReload').onclick=()=>loadMe();
 $('invitationList').addEventListener('click',async e=>{const b=e.target.closest('[data-invitation-cancel]');if(!b)return;try{await call('/api/saas/invitations','DELETE',{hotelId,invitationId:b.dataset.invitationCancel});await loadInvitations();message('globalMsg','تم إلغاء الدعوة وتحرير المقعد.')}catch(x){message('globalMsg',x.message,true)}});

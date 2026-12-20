@@ -2,7 +2,7 @@
 <html lang="ar" dir="rtl">
 <head><script>try{var t=localStorage.getItem("rhythm-theme");if(!t)t=matchMedia("(prefers-color-scheme:dark)").matches?"dark":"light";document.documentElement.dataset.theme=t}catch(e){}</script>
 <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="theme-color" content="#ffffff">
-<title>RHYTHM Wayfinding V5.3.0 Mobile</title>
+<title>RHYTHM Wayfinding V5.4 Visual Refresh</title>
  <link rel="icon" type="image/x-icon" href="./icons/favicon.ico">
 <link rel="icon" type="image/png" sizes="192x192" href="./icons/icon-192.png">
 <link rel="icon" type="image/png" sizes="512x512" href="./icons/icon-512.png">
@@ -206,6 +206,119 @@ input,select,textarea{border-radius:12px}
 #mapCoordLine a{color:#34520f;font-weight:600}
 #mapModal.offline #mapBox{display:none}
 a.maplink{display:inline-flex;align-items:center;gap:4px;padding:2px 8px;border:1px solid #cfe3b8;border-radius:999px;color:#34520f;background:#f3f9ec;text-decoration:none;font-weight:600}
+
+/* RHYTHM mobile usability pass — touch, safe areas, and narrow-screen layout */
+@media (max-width:650px){
+  html,body{width:100%;max-width:100%;overflow-x:hidden}
+  body{-webkit-text-size-adjust:100%;padding-bottom:env(safe-area-inset-bottom,0px)}
+  .app-shell,.main{min-width:0;width:100%;max-width:100%}
+  .topbar{padding-inline:12px;gap:8px;min-height:64px;height:auto}
+  .topbar>*{min-width:0}
+  .main{padding-bottom:calc(18px + env(safe-area-inset-bottom,0px))}
+  .view,.page-content,.content,.container{min-width:0;max-width:100%}
+  input:not([type=checkbox]):not([type=radio]),select,textarea{font-size:16px!important;min-height:44px;max-width:100%}
+  textarea{min-height:96px}
+  button,.primary,.secondary,.small-btn,.file-btn,.text-btn{min-height:44px;touch-action:manipulation}
+  .sign-card,.panel,.stat,.pipe,.filters{max-width:100%;min-width:0}
+  .sign-card{overflow-wrap:anywhere}
+  .sign-info,.sign-top{min-width:0;flex-wrap:wrap}
+  .modal-backdrop{padding: max(10px,env(safe-area-inset-top,0px)) 10px max(10px,env(safe-area-inset-bottom,0px));align-items:flex-end}
+  .modal{width:100%;max-width:100%;max-height:calc(100dvh - 20px - env(safe-area-inset-top,0px) - env(safe-area-inset-bottom,0px));overflow-y:auto;overscroll-behavior:contain;padding:16px}
+  .modal form,.modal .form-grid,.modal .grid{min-width:0;max-width:100%}
+  .modal label{min-width:0}
+  .modal input,.modal select,.modal textarea{width:100%;min-width:0}
+  .arow{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
+  .arow>*{min-width:0;max-width:100%;white-space:normal}
+  .map-foot{display:grid;grid-template-columns:1fr}
+  #mapBox{height:42dvh;min-height:220px}
+  .iftabs{max-width:100%;overscroll-behavior-x:contain}
+  table{min-width:0}
+  .table-wrap,.table-scroll,.report-table-wrap{max-width:100%;overflow-x:auto;-webkit-overflow-scrolling:touch}
+}
+@media (max-width:390px){
+  .topbar{padding-inline:9px}
+  .modal{padding:13px}
+  .arow{grid-template-columns:1fr}
+  .sign-card{padding:12px}
+  .stat{min-width:0}
+}
+@supports (height:100dvh){
+  @media (max-width:650px){.modal{max-height:calc(100dvh - 20px - env(safe-area-inset-top,0px) - env(safe-area-inset-bottom,0px))}}
+}
+
+
+/* RHYTHM visual refresh — preserved existing workflow and data model */
+:root{
+ --green:#98cb54;--green-dark:#477d25;--ink:#203329;--muted:#718078;
+ --bg:#f4f7f3;--line:#e4ebe2;--white:#fff;
+ --shadow:0 10px 30px rgba(35,65,42,.07);
+}
+body{background:var(--bg);color:var(--ink)}
+.app-shell{background:var(--bg)}
+.sidebar{background:#fff;border-left:1px solid #e7eee5;box-shadow:0 4px 24px rgba(33,59,39,.035)}
+.brand{padding-bottom:26px}
+.brand-mark{background:linear-gradient(145deg,#a7d765,#78b83b);box-shadow:0 7px 16px #76bc2138;border-radius:13px}
+.brand b{color:#203b2b;letter-spacing:.7px}
+.sidebar nav{gap:5px}
+.nav-link{border-radius:12px;padding:11px 13px;transition:background .18s,color .18s,transform .18s}
+.nav-link.active{background:#edf6e5;color:#477d25;box-shadow:inset -3px 0 #98cb54}
+.nav-link:hover{transform:translateX(-2px)}
+.nav-group{padding-top:18px;color:#9aa69d}
+.topbar{background:rgba(255,255,255,.94);backdrop-filter:blur(12px);border-bottom-color:#e8eee7;box-shadow:0 3px 16px rgba(31,55,37,.025)}
+.topbar strong{color:#263b2d}
+.view{padding-top:30px}
+.welcome,.section-head{margin-bottom:22px}
+.welcome h1,.section-head h1{color:#243b2c;font-weight:800;letter-spacing:-.25px}
+.welcome p,.section-head p{color:#7a887f}
+.today{border:1px solid #e8eee6;background:#fff;border-radius:30px}
+.stats{gap:16px}
+.stat,.panel{border:1px solid #e7eee5;border-radius:17px;box-shadow:var(--shadow)}
+.stat{padding:19px 20px;transition:transform .18s,box-shadow .18s}
+.stat:hover{transform:translateY(-2px);box-shadow:0 14px 32px rgba(35,65,42,.10)}
+.stat:before{width:5px;background:linear-gradient(180deg,#a8d968,#75b839)}
+.stat-label{font-weight:600;color:#7b8980}
+.stat-value{color:#263e2d;font-size:30px;letter-spacing:-.5px}
+.panel{padding:22px}
+.panel h2{color:#294332;font-weight:800}
+.primary{background:linear-gradient(135deg,#9dce5b,#7dbb3d);box-shadow:0 5px 12px rgba(118,188,33,.18);transition:transform .16s,box-shadow .16s}
+.primary:hover{background:linear-gradient(135deg,#8fc34c,#68a92e);transform:translateY(-1px);box-shadow:0 7px 16px rgba(118,188,33,.25)}
+.secondary{background:#f0f4ee;color:#4d6252;border:1px solid #e5ece2}
+input,select,textarea{border-color:#e0e8df;background:#fcfdfb;border-radius:10px;min-height:42px}
+input:focus,select:focus,textarea:focus{background:#fff;border-color:#98cb54;box-shadow:0 0 0 3px rgba(152,203,84,.16)}
+.filters{background:#fff;border-color:#e7eee5;border-radius:15px;box-shadow:0 5px 18px rgba(35,65,42,.035)}
+.sign-card{border:1px solid #e7eee5;border-radius:15px;background:#fff;box-shadow:0 5px 16px rgba(35,65,42,.035);transition:transform .18s,border-color .18s,box-shadow .18s}
+.sign-card:hover{transform:translateY(-2px);border-color:#cfe3bd;box-shadow:0 12px 25px rgba(35,65,42,.08)}
+.sign-thumb{background:#f1f6ed;border:1px solid #e8f0e3}
+.sign-id{color:#548d2d}
+.pill{border:1px solid #e7eee5}
+.modal-backdrop{backdrop-filter:blur(4px)}
+.modal{border:1px solid #e8eee6;box-shadow:0 24px 70px rgba(15,35,21,.22);border-radius:20px}
+.modal-head{padding-bottom:13px;border-bottom:1px solid #edf1eb}
+.close{min-width:40px;min-height:40px}
+.empty{background:#fbfdf9;border-color:#d9e6d2;border-radius:16px}
+.tabs{background:rgba(255,255,255,.97);backdrop-filter:blur(14px);box-shadow:0 -6px 22px rgba(34,58,39,.07);border-top-color:#e7eee5}
+.tabs button.on{color:#477d25;background:#eff7e8}
+.tabs .tab-add{background:linear-gradient(145deg,#a5d765,#78b83b);box-shadow:0 6px 16px rgba(118,188,33,.32)}
+@media(max-width:950px){
+ .view{padding-top:22px}
+ .stat{padding:15px}
+ .panel{padding:17px}
+}
+@media(max-width:650px){
+ .topbar{box-shadow:0 3px 14px rgba(31,55,37,.04)}
+ .view{padding-left:13px;padding-right:13px}
+ .welcome{align-items:flex-start}
+ .welcome h1,.section-head h1{font-size:19px}
+ .stats{gap:10px}
+ .stat{border-radius:14px;padding:13px}
+ .stat-value{font-size:25px}
+ .panel{border-radius:15px;padding:15px}
+ .sign-card{border-radius:14px}
+ .modal{border-radius:17px}
+ .tabs button{font-size:10px}
+}
+@media(prefers-reduced-motion:reduce){*,*::before,*::after{scroll-behavior:auto!important;transition:none!important;animation:none!important}}
+
 </style>
 <link rel="stylesheet" href="vendor/leaflet/leaflet.css">
 </head>
@@ -226,7 +339,7 @@ a.maplink{display:inline-flex;align-items:center;gap:4px;padding:2px 8px;border:
 <section class="view" id="view-make"><div class="section-head"><div><h1>التصنيع ومراقبة الجودة</h1><p>أوامر التشغيل، مراحل التصنيع، وفحص الجودة.</p></div></div><div class="panel"><details><summary><b>+ أمر تشغيل جديد</b></summary><form id="woForm"><label>التصميم المعتمد<select name="designId" id="woDesign"></select></label><label>تاريخ التسليم المستهدف<input name="due" type="date"></label><label style="display:flex;gap:8px;align-items:center"><input type="checkbox" name="urgent" style="width:auto"> أمر مستعجل</label><button class="primary" type="submit">إنشاء أمر التشغيل</button></form></details></div><div class="sign-meta" id="woStats" style="margin:10px 2px"></div><div id="woList"></div></section>
 <section class="view" id="view-install"><div class="section-head"><div><h1>التركيب والتسليم</h1><p>تابع تركيب كل يافطة، سجّل العيوب، ووثّق التسليم.</p></div></div><div class="sign-meta" id="inStats" style="margin:4px 2px 10px"></div><div class="iftabs" id="ifTabs"></div><div id="inList"></div><div class="panel"><h2>التسليم النهائي</h2><form id="hoForm"><label>اسم المستلم من الفندق<input name="rep"></label><label>تاريخ التسليم<input name="date" type="date"></label><label>ملاحظات<textarea name="notes" rows="2"></textarea></label><div class="sign-meta" id="hoLast"></div><div style="display:flex;gap:6px;flex-wrap:wrap;margin-top:8px"><button class="primary" type="submit">تسجيل التسليم</button><button type="button" class="secondary" id="hoPrint">تقرير التسليم (طباعة)</button></div></form></div></section>
 <section class="view" id="view-hotels"><div class="section-head"><div><h1>الفنادق والمناطق</h1><p>أنشئ مساحات العمل وحدد مناطق كل فندق.</p></div></div><div class="two-col"><div class="panel"><h2>إضافة فندق</h2><form id="hotelForm"><label>اسم الفندق<input name="name" required placeholder="مثال: فندق شرم الشيخ"></label><label>كود الفندق<input name="code" required maxlength="6" placeholder="HTL01"></label><label>تاريخ الافتتاح المستهدف<input name="opening" type="date"></label><button class="primary" type="submit">حفظ الفندق</button></form></div><div class="panel"><h2>إدارة المناطق</h2><form id="zoneForm"><label>الفندق<select name="hotelId" id="zoneHotel"></select></label><label>اسم المنطقة<input name="name" required placeholder="مثال: Main Lobby"></label><button class="primary" type="submit">إضافة منطقة</button></form><div id="hotelList" class="hotel-list"></div></div></div></section>
-<section class="view" id="view-reports"><div class="section-head"><div><h1>التقارير والنسخ الاحتياطي</h1><p>احتفظ بنسخة من بياناتك أو صدّر سجل اليافطات.</p></div></div><div class="report-cards"><div class="panel"><div class="report-icon">⇩</div><h2>نسخة احتياطية كاملة</h2><p>تصدير الفنادق والمناطق واليافطات وسجل التغييرات بصيغة JSON.</p><button class="primary" id="backupBtn">تنزيل نسخة JSON</button></div><div class="panel"><div class="report-icon">▦</div><h2>تصدير سجل اليافطات</h2><p>تنزيل البيانات الأساسية بصيغة CSV لفتحها في Excel.</p><button class="secondary" id="csvBtn">تصدير CSV</button> <button class="secondary" id="xlsxBtn">تصدير Excel (.xlsx)</button></div><div class="panel"><div class="report-icon">⇧</div><h2>استعادة نسخة</h2><p>استيراد نسخة JSON محفوظة سابقًا. سيتم استبدال البيانات الحالية.</p><label class="file-btn">اختيار ملف JSON<input type="file" id="restoreFile" accept="application/json"></label></div></div><div class="panel"><h2>مساحة التخزين</h2><div id="stInfo" class="sign-meta"></div><div style="height:8px;background:#e8eee9;border-radius:6px;margin:8px 0"><div id="stBar" style="height:8px;background:#76bc21;border-radius:6px;width:0"></div></div><p>البيانات والصور بتتخزن على الجهاز نفسه. خُد نسخة احتياطية JSON بانتظام.</p><div id="backupReminder" class="lockbar" style="display:none;margin-top:12px"><span id="backupReminderTxt"></span><button class="small-btn" id="backupReminderBtn">نسخ الآن</button></div></div><div class="panel"><div class="report-icon">▤</div><h2>تقرير الفندق الشامل (PDF)</h2><p>تقرير منسّق لكل فندق: الملخص، التوزيع، سجل اليافطات بالصور، التصميم، التصنيع، التركيب والتسليم.</p><label>الفندق<select id="rpHotel"></select></label><label style="display:flex;gap:8px;align-items:center"><input type="checkbox" id="rpPhotos" checked style="width:auto"> تضمين الصور</label><div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:8px"><button class="primary" id="rpOpen">معاينة وحفظ PDF</button><button class="secondary" id="rpShare">مشاركة ملخص على واتساب</button></div><div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:8px"><button class="primary" id="rpWaPdf" style="background:#25d366;color:#fff">إرسال PDF على واتساب</button><button class="secondary" id="rpDl">تنزيل PDF</button></div></div></section><section class="view" id="view-settings"><div class="section-head"><div><h1>الإعدادات</h1><p>إعدادات التطبيق والبيانات.</p></div></div><div class="panel"><h2>🔒 قفل التطبيق</h2><p id="pinInfo" class="sign-meta"></p><p>رقم سري يُطلب عند فتح التطبيق، وبعد دقيقة من تركه في الخلفية. هذا قفل للواجهة وليس تشفيراً للبيانات.</p><div class="arow"><button class="primary" id="pinSet">تفعيل / تغيير الرقم</button><button class="small-btn" id="pinOff">إيقاف القفل</button></div></div><div class="panel"><h2>📲 تثبيت التطبيق</h2><p class="sign-meta">ثبّت التطبيق على شاشتك الرئيسية لفتحه كتطبيق كامل بشكل أسرع (يعمل دون اتصال).</p><div class="arow"><button class="primary" id="installAppBtn">⬇ تثبيت التطبيق</button><button class="secondary" id="installHelpBtn">كيف أثبّت؟</button></div></div><div class="panel"><h2>رقم واتساب المصنع</h2><p>اختياري: لو كتبته، زر «إرسال على واتساب» في أمر التشغيل هيفتح المحادثة معاه مباشرة. اكتبه بصيغة دولية بدون + (مثال: 201001234567).</p><input id="waNum" inputmode="numeric" placeholder="201001234567"><button class="secondary" id="saveWa" style="margin-top:8px">حفظ الرقم</button></div><div class="panel"><h2>رابط التطبيق للـ QR</h2><p>اختياري: لو كتبت رابط التطبيق، الـQR هيفتح اليافطة داخل التطبيق. لو تركته فاضي، الـQR هيحمل بيانات اليافطة كنص.</p><input id="appLink" placeholder="https://..."><button class="secondary" id="saveLink" style="margin-top:8px">حفظ الرابط</button></div><div class="panel"><h2>⚙️ الإعدادات</h2></div><div class="panel"><h2>🏢 بيانات الشركة</h2><p class="sign-meta">اسم الشركة والشعار يظهران في التقارير المصدّرة.</p><label>اسم الشركة<input id="compName" placeholder="Rhythm Integrated Solutions"></label><label style="margin-top:10px">شعار الشركة (اختياري)<div class="file-btn" style="margin-top:6px">رفع الشعار<input type="file" id="compLogo" accept="image/*"></div></label><div id="compLogoPrev" style="margin-top:8px"></div></div><div class="panel"><h2>📏 وحدة القياس</h2><label>وحدة الأبعاد في المقاسات</label><select id="unitSelect"><option value="cm">سم (cm)</option><option value="inch">بوصة (inch)</option></select></div><div class="panel warning"><b>ملاحظة:</b> البيانات بتتحفظ على الجهاز نفسه الأول، والمشاركة بين الأجهزة متاحة من «المشاركة بين الأجهزة» فوق — فعّلها وادّي كود الفندق لباقي الفريق.</div></section>
+<section class="view" id="view-reports"><div class="section-head"><div><h1>التقارير والنسخ الاحتياطي</h1><p>احتفظ بنسخة من بياناتك أو صدّر سجل اليافطات.</p></div></div><div class="report-cards"><div class="panel"><div class="report-icon">⇩</div><h2>نسخة احتياطية كاملة</h2><p>تصدير الفنادق والمناطق واليافطات وسجل التغييرات بصيغة JSON.</p><button class="primary" id="backupBtn">تنزيل نسخة JSON</button></div><div class="panel"><div class="report-icon">▦</div><h2>تصدير سجل اليافطات</h2><p>تنزيل البيانات الأساسية بصيغة CSV لفتحها في Excel.</p><button class="secondary" id="csvBtn">تصدير CSV</button> <button class="secondary" id="xlsxBtn">تصدير Excel (.xlsx)</button></div><div class="panel"><div class="report-icon">⇧</div><h2>استعادة نسخة</h2><p>استيراد نسخة JSON محفوظة سابقًا. سيتم استبدال البيانات الحالية.</p><label class="file-btn">اختيار ملف JSON<input type="file" id="restoreFile" accept="application/json"></label></div></div><div class="panel"><h2>مساحة التخزين</h2><div id="stInfo" class="sign-meta"></div><div style="height:8px;background:#e8eee9;border-radius:6px;margin:8px 0"><div id="stBar" style="height:8px;background:#76bc21;border-radius:6px;width:0"></div></div><p>البيانات والصور بتتخزن على الجهاز نفسه. خُد نسخة احتياطية JSON بانتظام.</p><div id="backupReminder" class="lockbar" style="display:none;margin-top:12px"><span id="backupReminderTxt"></span><button class="small-btn" id="backupReminderBtn">نسخ الآن</button></div></div><div class="panel"><div class="report-icon">▤</div><h2>تقرير الفندق الشامل (PDF)</h2><p>تقرير منسّق لكل فندق: الملخص، التوزيع، سجل اليافطات بالصور، التصميم، التصنيع، التركيب والتسليم.</p><label>الفندق<select id="rpHotel"></select></label><label style="display:flex;gap:8px;align-items:center"><input type="checkbox" id="rpPhotos" checked style="width:auto"> تضمين الصور</label><div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:8px"><button class="primary" id="rpOpen">معاينة وحفظ PDF</button><button class="secondary" id="rpShare">مشاركة ملخص على واتساب</button></div><div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:8px"><button class="primary" id="rpWaPdf" style="background:#25d366;color:#fff">إرسال PDF على واتساب</button><button class="secondary" id="rpDl">تنزيل PDF</button></div></div></section><section class="view" id="view-settings"><div class="section-head"><div><h1>الإعدادات</h1><p>إعدادات التطبيق والبيانات.</p></div></div><div class="panel"><h2>🔒 قفل التطبيق</h2><p id="pinInfo" class="sign-meta"></p><p>رقم سري يُطلب عند فتح التطبيق، وبعد دقيقة من تركه في الخلفية. هذا قفل للواجهة وليس تشفيراً للبيانات.</p><div class="arow"><button class="primary" id="pinSet">تفعيل / تغيير الرقم</button><button class="small-btn" id="pinOff">إيقاف القفل</button></div></div><div class="panel"><h2>📲 تثبيت التطبيق</h2><p class="sign-meta">ثبّت التطبيق على شاشتك الرئيسية لفتحه كتطبيق كامل بشكل أسرع (يعمل دون اتصال).</p><div class="arow"><button class="primary" id="installAppBtn">⬇ تثبيت التطبيق</button><button class="secondary" id="installHelpBtn">كيف أثبّت؟</button></div></div><div class="panel"><h2>رقم واتساب المصنع</h2><p>اختياري: لو كتبته، زر «إرسال على واتساب» في أمر التشغيل هيفتح المحادثة معاه مباشرة. اكتبه بصيغة دولية بدون + (مثال: 201001234567).</p><input id="waNum" inputmode="numeric" placeholder="201001234567"><button class="secondary" id="saveWa" style="margin-top:8px">حفظ الرقم</button></div><div class="panel"><h2>رابط التطبيق للـ QR</h2><p>الـQR هيفتح ملف اليافطة مباشرة عند المسح. اتركه فارغاً لاستخدام رابط النسخة الحالية، أو اكتب رابط التطبيق الثابت إذا كان لديك نطاق معتمد.</p><input id="appLink" placeholder="https://..."><button class="secondary" id="saveLink" style="margin-top:8px">حفظ الرابط</button></div><div class="panel"><h2>⚙️ الإعدادات</h2></div><div class="panel"><h2>🏢 بيانات الشركة</h2><p class="sign-meta">اسم الشركة والشعار يظهران في التقارير المصدّرة.</p><label>اسم الشركة<input id="compName" placeholder="Rhythm Integrated Solutions"></label><label style="margin-top:10px">شعار الشركة (اختياري)<div class="file-btn" style="margin-top:6px">رفع الشعار<input type="file" id="compLogo" accept="image/*"></div></label><div id="compLogoPrev" style="margin-top:8px"></div></div><div class="panel"><h2>📏 وحدة القياس</h2><label>وحدة الأبعاد في المقاسات</label><select id="unitSelect"><option value="cm">سم (cm)</option><option value="inch">بوصة (inch)</option></select></div><div class="panel warning"><b>ملاحظة:</b> البيانات بتتحفظ على الجهاز نفسه الأول، والمشاركة بين الأجهزة متاحة من «المشاركة بين الأجهزة» فوق — فعّلها وادّي كود الفندق لباقي الفريق.</div></section>
 </main></div>
 <div class="modal-backdrop" id="signModal"><section class="modal"><div class="modal-head"><div><h2 id="modalTitle">تسجيل يافطة جديدة</h2><small>أدخل بيانات نقطة اللافتة</small></div><button class="close" id="closeModal">×</button></div><form id="signForm"><input type="hidden" name="id">
 <div style="display:none"><label>الفندق<select name="hotelId" id="formHotel" required></select></label></div>
@@ -766,7 +879,7 @@ $('#hoPrint').onclick=()=>{const h=currentHotel(),f=$('#hoForm').elements,L=inLi
 $('#pwSheet').innerHTML=`<h1>تقرير التسليم النهائي</h1><p>${esc(h.name)} · تاريخ التسليم: ${esc(f.date.value)} · المستلم: ${esc(f.rep.value||'—')}</p><p>تم تركيب/تسليم ${all.reduce((t,s)=>t+instQty(s),0)} من ${all.reduce((t,s)=>t+Number(s.quantity||1),0)} قطعة. ${esc(f.notes.value)}</p><table><tr><th>الكود</th><th>النوع / الموقع</th><th>الكمية</th><th>الحالة</th><th>قبل</th><th>بعد</th><th>عيوب مفتوحة</th></tr>${L.map(s=>`<tr><td>${esc(s.code)}</td><td>${esc(signTitle(s))}</td><td>${s.quantity}</td><td>${esc(s.status)}</td><td>${im(s.photo)}</td><td>${im(s.afterPhoto)}</td><td>${openDef(s).map(d=>esc(d.text)).join('، ')||'—'}</td></tr>`).join('')}</table><p style="margin-top:36px">توقيع المستلم: ____________ &nbsp;&nbsp; توقيع المقاول: ____________</p>`;document.body.classList.add('pw');window.print()};
 const QRCode=QRLib.QRCode;
 function qrSvg(t,px=120){const q=new QRCode(-1,QRLib.L.M);q.addData(t);q.make();const n=q.getModuleCount();let d='';for(let r=0;r<n;r++)for(let c=0;c<n;c++)if(q.isDark(r,c))d+=`M${c+4} ${r+4}h1v1h-1z`;return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ${n+8} ${n+8}" width="${px}" height="${px}" shape-rendering="crispEdges"><rect width="100%" height="100%" fill="#fff"/><path d="${d}" fill="#000"/></svg>`}
-function qrPayload(s){const h=data.hotels.find(x=>x.id===s.hotelId);const l=(data.settings?.appLink||'').trim();if(l){const base=l.split('#')[0];return `${base}#sign=${encodeURIComponent(s.code)}`}return `RHYTHM ${s.code}\n${h?.name||''}\n${signTitle(s)}\n${s.width||'-'}x${s.height||'-'} cm | Qty ${s.quantity||1}`}
+function qrPayload(s){const l=(data.settings?.appLink||'').trim();const base=(l||`${location.origin}${location.pathname}${location.search}`).split('#')[0];return `${base}#sign=${encodeURIComponent(s.code)}`}
 const qrLabel=(s,px)=>{const h=data.hotels.find(x=>x.id===s.hotelId);return `<div style="border:1px dashed #999;padding:8px;text-align:center;font-size:11px;break-inside:avoid">${qrSvg(qrPayload(s),px)}<b style="display:block;font-size:13px">${esc(s.code)}</b>${esc(signTitle(s))}<br>${esc(h?.name||'')}</div>`};
 function qrPrint(list,cols){if(!list.length)return toast('لا توجد يافطات');$('#pwSheet').innerHTML=`<div style="display:grid;grid-template-columns:repeat(${cols},1fr);gap:8px">${list.map(s=>qrLabel(s,cols===1?260:130)).join('')}</div>`;document.body.classList.add('pw');window.print()}
 let qrCur=null;
@@ -774,6 +887,38 @@ document.addEventListener('click',e=>{const b=e.target.closest('[data-qr]');if(!
 $('#qrClose').onclick=()=>$('#qrModal').classList.remove('open');$('#qrPrint').onclick=()=>qrPrint([qrCur],1);
 $('#qrAll').onclick=()=>{const h=currentHotel(),z=$('#zoneFilter').value,st=$('#statusFilter').value;qrPrint(data.signs.filter(s=>s.hotelId===h.id&&(!z||s.zone===z)&&(!st||s.status===st)),3)};
 $('#appLink').value=data.settings?.appLink||'';$('#saveLink').onclick=()=>{data.settings=data.settings||{};data.settings.appLink=$('#appLink').value.trim();save();toast('تم حفظ الرابط')};
+function openQrRecord(s){
+  document.getElementById('qrRecordOverlay')?.remove();
+  const h=data.hotels.find(x=>x.id===s.hotelId);
+  const overlay=document.createElement('div');
+  overlay.id='qrRecordOverlay';
+  overlay.className='modal-backdrop open';
+  overlay.style.cssText='z-index:900;position:fixed;inset:0;overflow:auto;padding:14px;align-items:flex-start';
+  const safeImg=v=>/^data:image\/(png|jpeg|jpg|webp|gif);base64,/i.test(String(v||''))?String(v):'';
+  const photo=safeImg(s.photo), after=safeImg(s.afterPhoto), issue=safeImg(s.issuePhoto);
+  const field=(label,value)=>value?'<div style="padding:9px 0;border-bottom:1px solid var(--line)"><small style="color:var(--muted)">'+esc(label)+'</small><div style="font-weight:700;margin-top:3px;overflow-wrap:anywhere">'+esc(String(value))+'</div></div>':'';
+  overlay.innerHTML='<section class="modal" style="width:min(620px,100%);margin:0 auto;max-height:none"><div class="modal-head"><div><h2 style="margin:0">ملف اليافطة</h2><small>'+esc(s.code||'')+'</small></div><button type="button" class="close" data-qr-detail-close>×</button></div>'
+    +(photo?'<img src="'+photo+'" alt="صورة اليافطة" style="width:100%;max-height:240px;object-fit:contain;border-radius:12px;background:var(--bg);margin:8px 0">':'')
+    +'<div style="display:flex;gap:8px;flex-wrap:wrap;margin:8px 0"><span class="pill">'+esc(s.status||'غير محدد')+'</span><span class="pill">'+esc(s.priority||'')+'</span></div>'
+    +field('الفندق',h?.name)+field('النوع والموقع',signTitle(s))+field('المنطقة',zoneAr(s.zone))+field('الأبعاد',String(s.width||'—')+' × '+String(s.height||'—')+' سم')+field('الكمية',s.quantity||1)+field('الخامة',s.material)+field('الإضاءة',s.lighting)+field('الملاحظات',s.notes)
+    +((after||issue)?'<div style="display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;margin-top:10px">'+(after?'<div><small>بعد التنفيذ</small><img src="'+after+'" style="width:100%;border-radius:8px"></div>':'')+(issue?'<div><small>مشكلة / ملاحظة</small><img src="'+issue+'" style="width:100%;border-radius:8px"></div>':'')+'</div>':'')
+    +'<div class="modal-actions" style="margin-top:14px"><button type="button" class="secondary" data-qr-detail-close>إغلاق</button><button type="button" class="primary" data-qr-detail-edit>فتح للتعديل</button></div></section>';
+  document.body.appendChild(overlay);
+  overlay.addEventListener('click',e=>{
+    if(e.target===overlay||e.target.closest('[data-qr-detail-close]')){overlay.remove();if(location.hash.startsWith('#sign='))history.replaceState(null,'',location.pathname+location.search);return}
+    if(e.target.closest('[data-qr-detail-edit]')){overlay.remove();if(location.hash.startsWith('#sign='))history.replaceState(null,'',location.pathname+location.search);openModal(s)}
+  });
+}
+function openQrDeepLink(){
+  const m=location.hash.match(/^#sign=(.+)$/);if(!m)return;
+  let code='';try{code=decodeURIComponent(m[1])}catch{return}
+  const s=data.signs.find(x=>String(x.code||'').toLowerCase()===code.toLowerCase());
+  if(s){openQrRecord(s);return}
+  toast('اللافتة غير موجودة على هذا الجهاز. تأكد من مزامنة بيانات الفندق أولاً.','err');
+}
+window.addEventListener('hashchange',openQrDeepLink);
+setTimeout(openQrDeepLink,500);
+
 const CAT=`Directional|اتجاهية|Wall Directional:اتجاهات حائطية;Ceiling-hung Directional:اتجاهات معلّقة بالسقف;Freestanding Directional:اتجاهات قائمة بذاتها;Blade / Projecting Sign:لافتة بارزة;Pole-mounted Directional:اتجاهات على عمود;Floor Directional Decal:ملصق اتجاهات أرضي;Arrow Marker:سهم توجيه;Corridor Directional:اتجاهات ممرات;Lift Lobby Directional:اتجاهات ردهة المصاعد;Floor / Level Number:رقم الدور;Outdoor Directional:اتجاهات خارجية;Route Marker:علامة مسار
 Identification|تعريفية|Main Entrance ID:تعريف المدخل الرئيسي;Reception:الاستقبال;Restaurant / Outlet ID:مطعم / منفذ;Bar / Lounge ID:بار / صالة;Spa / Gym ID:سبا / نادي رياضي;Meeting Room ID:قاعة اجتماعات;Ballroom ID:قاعة احتفالات;Toilet ID:دورات المياه;Lift ID:مصعد;Stairwell ID:سلم;Business Center:مركز أعمال;Kids Club:نادي أطفال;Shop / Boutique:متجر;Prayer Room:مصلى;Concierge:كونسيرج;Door Plate ID:لوحة باب
 Information|معلومات|Opening Hours:مواعيد العمل;Menu Board:لوحة قائمة الطعام;Rules & Policies:القواعد والسياسات;Wi-Fi Info:معلومات الواي فاي;Welcome Sign:لافتة ترحيب;Event Board:لوحة فعاليات;Notice Board:لوحة إعلانات;Amenities Info:معلومات الخدمات;Check-in / Check-out Info:تسجيل الوصول والمغادرة;Contact Info:معلومات الاتصال
