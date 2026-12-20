@@ -2058,7 +2058,7 @@ function renderHotels(){
       <td data-label="الباقة">${rhHotelEscape(PLAN_AR[h.plan] || h.plan || '—')}</td>
       <td data-label="الحالة">${h.id===cur?' <span class="badge b-green"><span class="dot"></span>المساحة المفتوحة</span>':rhHotelEscape(h.status || 'مسجل')}</td>
       <td data-label="إجراءات" style="white-space:nowrap">
-        <button class="mini-btn" onclick="openAddUserModal('${rhHotelEscape(h.id)}','${rhHotelEscape(h.name)}')">إضافة مدير</button>
+        <button class="mini-btn" data-hotel-id="${rhHotelEscape(h.id)}" data-hotel-name="${rhHotelEscape(h.name)}" onclick="openAddUserFromButton(this)">إضافة مدير</button>
         ${h.id===cur ? '' : `<button class="mini-btn" onclick="rhOpenHotel('${rhHotelEscape(h.id)}')">فتح الفندق</button>`}
       </td>
     </tr>`).join('')}
@@ -2088,6 +2088,10 @@ async function submitHotel(){
     toast('تم إنشاء الفندق');
     showPage('hotels');
   }catch(e){ toast('تعذر إنشاء الفندق: ' + rhFriendly(e)); }
+}
+function openAddUserFromButton(button){
+  if(!button) return;
+  openAddUserModal(button.dataset.hotelId || '', button.dataset.hotelName || '');
 }
 function openAddUserModal(hotelId, hotelName){
   if(!rhCanManageHotels()) return;
