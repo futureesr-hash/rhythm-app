@@ -4633,7 +4633,12 @@ async function rhBoot(){
     }
     RH.session = JSON.parse(saved);
     if(RH.session && !RH.session.user && RH.session.access_token){
-      try{ const ur = await fetch(RH.url + '/auth/v1/user', {headers: rhHdr(RH.session.access_token)}); if(ur.ok){ RH.session.user = await ur.json(); localStorage.setItem('rh_sb_session', JSON.stringify(RH.session)); } }catch(e){}
+      try{
+        const b64 = RH.session.access_token.split('.')[1].replace(/-/g,'+').replace(/_/g,'/');
+        const pl = JSON.parse(decodeURIComponent(escape(atob(b64 + '==='.slice((b64.length+3)%4)))));
+        RH.session.user = {id: pl.sub, email: pl.email, role: pl.role, aud: pl.aud};
+        localStorage.setItem('rh_sb_session', JSON.stringify(RH.session));
+      }catch(e){}
     }
     const exp = RH.session && RH.session.expires_at ? RH.session.expires_at * 1000 : 0;
     if(!RH.session.access_token || (exp && exp - Date.now() < 120000)) await rhRefresh();
