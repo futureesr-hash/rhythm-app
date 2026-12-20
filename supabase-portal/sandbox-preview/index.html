@@ -1537,7 +1537,7 @@ function renderMaintenance(){
       <thead>
         <tr>
           <th>الطلب</th><th>اللافتة</th><th>الموقع</th><th>الفني</th>
-          <th>الأولوية</th><th>الحالة</th><th>تم الإصلاح</th><th style="width:80px">إجراء</th>
+          <th>الأولوية</th><th>الحالة</th><th>تم الإصلاح</th><th>صور</th><th style="width:80px">إجراء</th>
         </tr>
       </thead>
       <tbody>
@@ -1557,7 +1557,13 @@ function renderMaintenance(){
               ${Object.keys(RH_MAINT_STATUS).map(k=>`<option value="${k}" ${k===r._status?'selected':''}>${RH_MAINT_STATUS[k]}</option>`).join('')}
             </select>` : `<span class="badge ${badgeClass(r.status)}"><span class="dot"></span>${r.status}</span>`}</td>
             <td data-label="تم الإصلاح">${r.done || '—'}</td>
+            <td data-label="صور">${(r._photos && r._photos.length) ? `<a href="#" onclick="event.preventDefault();mShowPhotos('${r._id}')" style="color:var(--green-dark);font-weight:600">${r._photos.length} صورة</a>` : '—'}</td>
             <td data-label="إجراء">${rowMenu([
+              ...((canEdit && r._id) ? [
+                {label:'إضافة صورة قبل', action:`mPhotoPick('${r._id}','before')`},
+                {label:'إضافة صورة بعد', action:`mPhotoPick('${r._id}','after')`},
+                {label:`عرض الصور (${(r._photos||[]).length})`, action:`mShowPhotos('${r._id}')`}
+              ] : []),
               {label:'نسخ رقم الطلب', action:`toast('تم نسخ رقم الطلب ${r.id}')`}
             ])}</td>
           </tr>
@@ -4069,6 +4075,53 @@ async function rhSetTaskStatus(id, status){
   }
 }
 
+async function mPhotoPick(id, phase){
+  if(!RH.live || !RH.session){ toast('الصور متاحة بعد تسجيل الدخول'); return; }
+  const inp = document.createElement('input');
+  inp.type = 'file'; inp.accept = 'image/*';
+  inp.onchange = async ()=>{
+    const f = inp.files && inp.files[0];
+    if(!f) return;
+    try{
+      toast('جارٍ رفع الصورة…');
+      const blob = await compressImage(f, 1400, 0.75);
+      const path = RH.hotelId + '/maintenance/' + id + '/' + phase + '-' + Date.now() + '.jpg';
+      const r = await fetch(RH.url + '/storage/v1/object/sign-photos/' + path, {
+        method:'POST',
+        headers:{'apikey':RH.key,'Authorization':'Bearer '+RH.session.access_token,'Content-Type':'image/jpeg','x-upsert':'true'},
+        body: blob
+      });
+      if(!r.ok) throw new Error('HTTP ' + r.status);
+      const m = DATA.maintenance.find(x=>x._id === id);
+      const cur = ((m && m._photos) ? m._photos.slice() : []);
+      cur.push(path);
+      await rhPatch('maintenance?id=eq.' + id, {photo_paths: cur});
+      if(m) m._photos = cur;
+      renderMaintenance();
+      toast(phase === 'before' ? 'تم حفظ صورة قبل' : 'تم حفظ صورة بعد');
+    }catch(e){
+      toast('تعذر رفع الصورة: ' + (e.message || e));
+    }
+  };
+  inp.click();
+}
+
+async function mShowPhotos(id){
+  const m = DATA.maintenance.find(x=>x._id === id);
+  const ps = (m && m._photos) || [];
+  if(!ps.length){ toast('مفيش صور على الطلب ده'); return; }
+  const urls = [];
+  for(const pth of ps){ try{ const u = await signedUrl(pth); if(u) urls.push(u); }catch(e){} }
+  openModal(`
+    <div class="modal-head"><div class="modal-title">صور الطلب ${m.id}</div>
+      <button class="icon-btn" onclick="closeModal()" aria-label="إغلاق">×</button></div>
+    <div class="photo-strip" style="gap:10px">
+      ${urls.length ? urls.map(u=>`<div class="photo-chip" style="width:120px;height:120px"><img src="${u}" alt=""></div>`).join('')
+                    : '<span style="color:var(--muted);font-size:13px">تعذر تحميل الصور دلوقتي</span>'}
+    </div>
+  `);
+}
+
 async function rhSetMaintStatus(id, status){
   if(rhNeedAuth()){ renderMaintenance(); return; }
   const body = {status: status};
@@ -4361,7 +4414,8 @@ async function rhLoadLive(){
     status: RH_MAINT_STATUS[m.status] || m.status,
     created: rhDate(m.created_at),
     done: m.completed_at ? rhDate(m.completed_at) : '—',
-    notes: m.notes || ''
+    notes: m.notes || '',
+    _photos: m.photo_paths || []
   }));
   DATA.purchase = purch.map(p=>({
     _id: p.id, _status: p.status,
