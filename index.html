@@ -2,7 +2,7 @@
 <html lang="ar" dir="rtl">
 <head><script>try{var t=localStorage.getItem("rhythm-theme");if(!t)t=matchMedia("(prefers-color-scheme:dark)").matches?"dark":"light";document.documentElement.dataset.theme=t}catch(e){}</script>
 <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="theme-color" content="#ffffff">
-<title>RHYTHM Wayfinding V5.3.0 Mobile</title>
+<title>RHYTHM Wayfinding V5.4 Visual Refresh</title>
  <link rel="icon" type="image/x-icon" href="./icons/favicon.ico">
 <link rel="icon" type="image/png" sizes="192x192" href="./icons/icon-192.png">
 <link rel="icon" type="image/png" sizes="512x512" href="./icons/icon-512.png">
@@ -245,6 +245,79 @@ a.maplink{display:inline-flex;align-items:center;gap:4px;padding:2px 8px;border:
 @supports (height:100dvh){
   @media (max-width:650px){.modal{max-height:calc(100dvh - 20px - env(safe-area-inset-top,0px) - env(safe-area-inset-bottom,0px))}}
 }
+
+
+/* RHYTHM visual refresh — preserved existing workflow and data model */
+:root{
+ --green:#98cb54;--green-dark:#477d25;--ink:#203329;--muted:#718078;
+ --bg:#f4f7f3;--line:#e4ebe2;--white:#fff;
+ --shadow:0 10px 30px rgba(35,65,42,.07);
+}
+body{background:var(--bg);color:var(--ink)}
+.app-shell{background:var(--bg)}
+.sidebar{background:#fff;border-left:1px solid #e7eee5;box-shadow:0 4px 24px rgba(33,59,39,.035)}
+.brand{padding-bottom:26px}
+.brand-mark{background:linear-gradient(145deg,#a7d765,#78b83b);box-shadow:0 7px 16px #76bc2138;border-radius:13px}
+.brand b{color:#203b2b;letter-spacing:.7px}
+.sidebar nav{gap:5px}
+.nav-link{border-radius:12px;padding:11px 13px;transition:background .18s,color .18s,transform .18s}
+.nav-link.active{background:#edf6e5;color:#477d25;box-shadow:inset -3px 0 #98cb54}
+.nav-link:hover{transform:translateX(-2px)}
+.nav-group{padding-top:18px;color:#9aa69d}
+.topbar{background:rgba(255,255,255,.94);backdrop-filter:blur(12px);border-bottom-color:#e8eee7;box-shadow:0 3px 16px rgba(31,55,37,.025)}
+.topbar strong{color:#263b2d}
+.view{padding-top:30px}
+.welcome,.section-head{margin-bottom:22px}
+.welcome h1,.section-head h1{color:#243b2c;font-weight:800;letter-spacing:-.25px}
+.welcome p,.section-head p{color:#7a887f}
+.today{border:1px solid #e8eee6;background:#fff;border-radius:30px}
+.stats{gap:16px}
+.stat,.panel{border:1px solid #e7eee5;border-radius:17px;box-shadow:var(--shadow)}
+.stat{padding:19px 20px;transition:transform .18s,box-shadow .18s}
+.stat:hover{transform:translateY(-2px);box-shadow:0 14px 32px rgba(35,65,42,.10)}
+.stat:before{width:5px;background:linear-gradient(180deg,#a8d968,#75b839)}
+.stat-label{font-weight:600;color:#7b8980}
+.stat-value{color:#263e2d;font-size:30px;letter-spacing:-.5px}
+.panel{padding:22px}
+.panel h2{color:#294332;font-weight:800}
+.primary{background:linear-gradient(135deg,#9dce5b,#7dbb3d);box-shadow:0 5px 12px rgba(118,188,33,.18);transition:transform .16s,box-shadow .16s}
+.primary:hover{background:linear-gradient(135deg,#8fc34c,#68a92e);transform:translateY(-1px);box-shadow:0 7px 16px rgba(118,188,33,.25)}
+.secondary{background:#f0f4ee;color:#4d6252;border:1px solid #e5ece2}
+input,select,textarea{border-color:#e0e8df;background:#fcfdfb;border-radius:10px;min-height:42px}
+input:focus,select:focus,textarea:focus{background:#fff;border-color:#98cb54;box-shadow:0 0 0 3px rgba(152,203,84,.16)}
+.filters{background:#fff;border-color:#e7eee5;border-radius:15px;box-shadow:0 5px 18px rgba(35,65,42,.035)}
+.sign-card{border:1px solid #e7eee5;border-radius:15px;background:#fff;box-shadow:0 5px 16px rgba(35,65,42,.035);transition:transform .18s,border-color .18s,box-shadow .18s}
+.sign-card:hover{transform:translateY(-2px);border-color:#cfe3bd;box-shadow:0 12px 25px rgba(35,65,42,.08)}
+.sign-thumb{background:#f1f6ed;border:1px solid #e8f0e3}
+.sign-id{color:#548d2d}
+.pill{border:1px solid #e7eee5}
+.modal-backdrop{backdrop-filter:blur(4px)}
+.modal{border:1px solid #e8eee6;box-shadow:0 24px 70px rgba(15,35,21,.22);border-radius:20px}
+.modal-head{padding-bottom:13px;border-bottom:1px solid #edf1eb}
+.close{min-width:40px;min-height:40px}
+.empty{background:#fbfdf9;border-color:#d9e6d2;border-radius:16px}
+.tabs{background:rgba(255,255,255,.97);backdrop-filter:blur(14px);box-shadow:0 -6px 22px rgba(34,58,39,.07);border-top-color:#e7eee5}
+.tabs button.on{color:#477d25;background:#eff7e8}
+.tabs .tab-add{background:linear-gradient(145deg,#a5d765,#78b83b);box-shadow:0 6px 16px rgba(118,188,33,.32)}
+@media(max-width:950px){
+ .view{padding-top:22px}
+ .stat{padding:15px}
+ .panel{padding:17px}
+}
+@media(max-width:650px){
+ .topbar{box-shadow:0 3px 14px rgba(31,55,37,.04)}
+ .view{padding-left:13px;padding-right:13px}
+ .welcome{align-items:flex-start}
+ .welcome h1,.section-head h1{font-size:19px}
+ .stats{gap:10px}
+ .stat{border-radius:14px;padding:13px}
+ .stat-value{font-size:25px}
+ .panel{border-radius:15px;padding:15px}
+ .sign-card{border-radius:14px}
+ .modal{border-radius:17px}
+ .tabs button{font-size:10px}
+}
+@media(prefers-reduced-motion:reduce){*,*::before,*::after{scroll-behavior:auto!important;transition:none!important;animation:none!important}}
 
 </style>
 <link rel="stylesheet" href="vendor/leaflet/leaflet.css">
