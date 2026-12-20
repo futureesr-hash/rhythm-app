@@ -432,7 +432,8 @@ tbody tr.clickable{cursor:pointer}
   .user-chip span{display:none}
   .user-chip{max-width:104px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;padding:6px 8px;font-size:11px}
   body:has(.rh-chip) .main{padding-top:22px}
-  .rh-chip{font-size:10.5px;padding:3px 8px;top:56px;left:8px;max-width:190px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .rh-chip{font-size:10.5px;padding:3px 10px;top:56px;left:12px;right:12px;width:auto;max-width:none;
+    box-sizing:border-box;text-align:center;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
   .brand span{display:none}
   .brand{gap:0}
   .role-select{max-width:94px;font-size:11px;padding:5px 6px}
@@ -514,8 +515,10 @@ thead th{position:sticky;top:64px;background:#F0F4EC;z-index:3}
   .main{padding-bottom:78px}
   .fab{bottom:78px}
   .page:has(.fab){padding-bottom:150px}
-  .toast{bottom:auto;top:66px;transform:translate(50%,-20px)}
-  .toast.show{transform:translate(50%,0)}
+  .toast{top:88px;bottom:auto;right:12px;left:12px;max-width:none;transform:translateY(-8px);
+    padding:7px 12px;border-radius:8px;font-size:12px;line-height:1.4;text-align:center;
+    white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .toast.show{transform:translateY(0)}
   #page-hotels .page-header{padding-top:10px;row-gap:12px}
   .mini-btn,.row-menu-btn,.select,.search-input,.icon-btn,.nav-item{min-height:44px}
   .row-menu-btn{width:44px;height:44px}
@@ -1257,7 +1260,8 @@ function toast(msg){
   t.textContent = msg;
   t.classList.add('show');
   clearTimeout(toast._timer);
-  toast._timer = setTimeout(()=>t.classList.remove('show'),3000);
+  const dur = (window.matchMedia && matchMedia('(max-width:640px)').matches) ? 1500 : 3000;
+  toast._timer = setTimeout(()=>t.classList.remove('show'), dur);
 }
 window.showToast = toast;
 
@@ -4249,6 +4253,47 @@ function migrationBanner(){
   </div>`;
 }
 
+function openZonesModal(){
+  const zs = RH.zones || [];
+  openModal(`
+    <div class="modal-head"><div class="modal-title">إدارة المناطق (${zs.length})</div>
+      <button class="modal-close" type="button" onclick="closeModal()" aria-label="إغلاق">×</button></div>
+    <div class="modal-body">
+      ${zs.length ? zs.map(z=>`<div class="field" style="display:flex;gap:8px;align-items:flex-end">
+        <div style="flex:1"><label>اسم المنطقة</label><input type="text" id="zn-${z.id}" value="${(z.name||'').replace(/"/g,'&quot;')}"></div>
+        <button class="mini-btn" type="button" onclick="rhSaveZone('${z.id}')">حفظ</button>
+      </div>`).join('') : '<div class="info-desc">مفيش مناطق مسجلة.</div>'}
+      <div class="field" style="margin-top:16px;border-top:1px solid var(--border);padding-top:14px">
+        <label>منطقة جديدة</label>
+        <input type="text" id="znNew" placeholder="مثال: جناح العائلات">
+      </div>
+    </div>
+    <div class="modal-foot">
+      <button class="btn-outline" onclick="closeModal()">إغلاق</button>
+      <button class="btn-primary" onclick="rhAddZone()">إضافة منطقة</button>
+    </div>`);
+}
+async function rhSaveZone(id){
+  const el = document.getElementById('zn-' + id); const name = ((el && el.value) || '').trim();
+  if(!name){ toast('اكتب اسم المنطقة'); return; }
+  if(rhNeedAuth()) return;
+  try{
+    await rhPatch('zones?id=eq.' + id, {name: name});
+    toast('تم حفظ اسم المنطقة');
+    await rhLoadLive(); renderPage(state.page); openZonesModal();
+  }catch(e){ toast('تعذر الحفظ: ' + rhFriendly(e)); }
+}
+async function rhAddZone(){
+  const el = document.getElementById('znNew'); const name = ((el && el.value) || '').trim();
+  if(!name){ toast('اكتب اسم المنطقة'); return; }
+  if(rhNeedAuth()) return;
+  try{
+    await rhPost('zones', {name: name, hotel_id: RH.hotelId});
+    toast('تمت إضافة المنطقة');
+    await rhLoadLive(); renderPage(state.page); openZonesModal();
+  }catch(e){ toast('تعذر الإضافة: ' + rhFriendly(e)); }
+}
+
 function renderSettings(){
   const pane = $('#settingsPane'); if(!pane) return;
   const h = RH.hotel || {}; RH.hotelCols = RH.hotelCols || {};
@@ -4279,6 +4324,7 @@ function renderSettings(){
       <div style="display:flex;flex-wrap:wrap;gap:8px;margin-top:10px">
         ${areas.length ? areas.map(a=>`<span class="badge"><span class="dot"></span>${a}</span>`).join('') : '<span style="color:var(--muted)">مفيش مناطق</span>'}
       </div>
+      ${canEdit ? `<button class="btn-outline" style="margin-top:12px" onclick="openZonesModal()">إدارة المناطق</button>` : ''}
     </div>
     <div class="info-card">
       <div class="info-title">أنواع اللافتات المستخدمة (${cats.length})</div>
@@ -4390,6 +4436,7 @@ async function rhLoadLive(){
   RH.rawTasks = tasks; RH.rawMaint = maint; RH.rawPurch = purch; RH.rawAssets = assets;
   const zoneName = {}; RH.zoneByName = {}; zones.forEach(z=>{ zoneName[z.id]=z.name; RH.zoneByName[z.name]=z.id; });
   RH.firstZoneId = zones.length ? zones[0].id : null;
+  RH.zones = zones.map(z=>({id:z.id, name:z.name}));
   const assetName = {}; assets.forEach(a=>assetName[a.id]=a.code + ' — ' + a.name);
   const assetZone = {}; assets.forEach(a=>assetZone[a.id]=zoneName[a.zone_id] || a.location || '—');
   const memName = {}; team.forEach(m=>memName[m.id]=m.full_name || m.email || '—');
