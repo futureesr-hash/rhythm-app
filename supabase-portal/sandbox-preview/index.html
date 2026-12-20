@@ -1182,7 +1182,7 @@ const DATA = {
 };
 
 /* ============ Notifications Data ============ */
-const NOTIFICATIONS = [
+let NOTIFICATIONS = [
   { id:1, type:'alert', title:'لافتة المسبح تحتاج صيانة عاجلة', time:'منذ ٥ دقائق', read:false },
   { id:2, type:'approve', title:'تم اعتماد لافتة المدخل الرئيسي', time:'منذ ساعة', read:false },
   { id:3, type:'task', title:'مهمة جديدة: حصر لافتات المطعم', time:'منذ ٣ ساعات', read:false },
@@ -3613,7 +3613,40 @@ function fadeAndRender(tableId, renderFn){
 /* ================================================================
    NOTIFICATIONS
 ================================================================ */
+function rhBuildNotifications(){
+  if(!RH.live) return;
+  const today = new Date(); today.setHours(0,0,0,0);
+  const days = (d)=>{ const x=new Date(d); x.setHours(0,0,0,0); return Math.round((x-today)/86400000); };
+  const out = [];
+
+  const rawTasks = RH.rawTasks || [];
+  const overdue = rawTasks.filter(t=>t.due_at && t.status!=='completed' && t.status!=='cancelled' && days(t.due_at) < 0);
+  if(overdue.length) out.push({type:'alert', title:`${overdue.length} مهمة متأخرة عن ميعادها`, time:'محتاجة متابعة', page:'tasks'});
+
+  const rawMaint = RH.rawMaint || [];
+  const openM = rawMaint.filter(m=>m.status==='open' || m.status==='in_progress' || m.status==='scheduled');
+  if(openM.length) out.push({type:'alert', title:`${openM.length} طلب صيانة مفتوح`, time:'افتح الصيانة', page:'maintenance'});
+
+  const pending = (RH.rawPurch || []).filter(p=>p.status==='submitted');
+  if(pending.length) out.push({type:'approve', title:`${pending.length} طلب شراء مستني اعتماد`, time:'افتح طلبات الشراء', page:'purchase'});
+
+  const exp = (RH.rawAssets || []).filter(a=>a.warranty_end && days(a.warranty_end) >= 0 && days(a.warranty_end) <= 30);
+  if(exp.length) out.push({type:'alert', title:`${exp.length} لافتة ضمانها قرب ينتهي (خلال ٣٠ يوم)`, time:'راجع الأصول', page:'assets'});
+
+  const wo = DATA.workOrders || [];
+  wo.filter(w=>w.promised_delivery_at || w.expected_ready_at).forEach(w=>{
+    const d = w.promised_delivery_at || w.expected_ready_at;
+    const n = days(d);
+    if(n >= 0 && n <= 7 && w.status !== 'closed' && w.status !== 'cancelled'){
+      out.push({type:'delivery', title:`تسليم قريب: ${w.order_number || 'أمر شغل'} — ${d}`, time:'خلال ٧ أيام', page:'projects'});
+    }
+  });
+
+  NOTIFICATIONS = out.map((n,i)=>Object.assign({id:i+1, read:false}, n));
+}
+
 function renderNotifications(){
+  try{ rhBuildNotifications(); }catch(e){}
   const list = document.getElementById('notifList');
   if(!list) return;
   const unread = NOTIFICATIONS.filter(n=>!n.read).length;
@@ -3649,9 +3682,10 @@ function openNotif(id){
   n.read = true;
   renderNotifications();
   closeNotif();
-  if(n.type==='alert' || n.type==='approve') showPage('survey');
+  if(n.page) showPage(n.page);
   else if(n.type==='task') showPage('tasks');
   else if(n.type==='delivery') showPage('purchase');
+  else showPage('survey');
 }
 
 function markAllRead(){
@@ -4287,6 +4321,7 @@ async function rhLoadLive(){
     rhGet('work_orders?select=*' + hidWork + '&order=created_at.desc&limit=200'),
     rhGet('profiles?select=*' + (RH.hotelId ? '&hotel_id=eq.' + RH.hotelId : '') + '&order=full_name')
   ]);
+  RH.rawTasks = tasks; RH.rawMaint = maint; RH.rawPurch = purch; RH.rawAssets = assets;
   const zoneName = {}; RH.zoneByName = {}; zones.forEach(z=>{ zoneName[z.id]=z.name; RH.zoneByName[z.name]=z.id; });
   RH.firstZoneId = zones.length ? zones[0].id : null;
   const assetName = {}; assets.forEach(a=>assetName[a.id]=a.code + ' — ' + a.name);
@@ -4344,6 +4379,7 @@ async function rhLoadLive(){
   DATA.reports = reports;
   DATA.projects = projects || [];
   DATA.workOrders = workOrders || [];
+  try{ rhBuildNotifications(); renderNotifications(); }catch(e){}
   try{ rhUpdateProjectsBadge(); }catch(e){}
   try{ rhRenderHomeBlocks(); }catch(e){}
   try{ DATA.hotels = await rhGet('hotels?select=id,name,city,organization_name,plan,status&order=created_at'); }catch(e){ DATA.hotels = []; }
