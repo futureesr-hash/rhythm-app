@@ -217,6 +217,11 @@ tbody tr.clickable{cursor:pointer}
   transition:transform 220ms,opacity 220ms;z-index:300;pointer-events:none}
 .toast.show{transform:translate(50%,0);opacity:1}
 
+.hotel-profile-grid{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.hotel-profile-grid .info-row{min-width:0;background:#F8FAF6;border:1px solid var(--border);border-radius:9px;padding:10px 12px;display:flex;flex-direction:column;gap:4px}
+.hotel-profile-grid .info-row .k{font-size:11px;color:var(--muted)}
+.hotel-profile-grid .info-row .v{font-size:13px;font-weight:700;overflow-wrap:anywhere}
+@media(max-width:520px){.hotel-profile-grid{grid-template-columns:1fr}}
 .hotel-directory-summary{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px;margin-bottom:14px}
 .hotel-dir-stat{background:#fff;border:1px solid var(--border);border-radius:12px;padding:12px 16px;display:flex;align-items:center;justify-content:space-between;gap:8px}
 .hotel-dir-stat strong{font-size:22px;color:var(--green-dark);font-weight:800}
@@ -2058,6 +2063,7 @@ function renderHotels(){
       <td data-label="الباقة">${rhHotelEscape(PLAN_AR[h.plan] || h.plan || '—')}</td>
       <td data-label="الحالة">${h.id===cur?' <span class="badge b-green"><span class="dot"></span>المساحة المفتوحة</span>':rhHotelEscape(h.status || 'مسجل')}</td>
       <td data-label="إجراءات" style="white-space:nowrap">
+        <button class="mini-btn" data-hotel-id="${rhHotelEscape(h.id)}" onclick="openHotelProfileFromButton(this)">ملف الفندق</button>
         <button class="mini-btn" data-hotel-id="${rhHotelEscape(h.id)}" data-hotel-name="${rhHotelEscape(h.name)}" onclick="openAddUserFromButton(this)">إضافة مدير</button>
         ${h.id===cur ? '' : `<button class="mini-btn" onclick="rhOpenHotel('${rhHotelEscape(h.id)}')">فتح الفندق</button>`}
       </td>
@@ -2088,6 +2094,30 @@ async function submitHotel(){
     toast('تم إنشاء الفندق');
     showPage('hotels');
   }catch(e){ toast('تعذر إنشاء الفندق: ' + rhFriendly(e)); }
+}
+function openHotelProfileFromButton(button){
+  if(!button) return;
+  openHotelProfile(button.dataset.hotelId || '');
+}
+async function openHotelProfile(hotelId){
+  if(!rhCanManageHotels()) return;
+  if(!hotelId) return;
+  const cached = (DATA.hotels || []).find(h=>String(h.id)===String(hotelId)) || {};
+  openModal('<div class="modal-head"><div class="modal-title">ملف الفندق</div><button class="modal-close" type="button" onclick="closeModal()" aria-label="إغلاق">×</button></div><div class="modal-body"><div class="muted-small">جاري تحميل بيانات الفندق...</div></div>');
+  try{
+    const rows = await rhGet('hotels?select=*&id=eq.' + encodeURIComponent(hotelId));
+    const h = rows[0] || cached;
+    const fields = [
+      ['اسم الفندق',h.name],['المنظمة',h.organization_name],['المدينة',h.city],
+      ['العنوان',h.address],['هاتف التواصل',h.phone],['الباقة',h.plan],
+      ['الحالة',h.status],['تاريخ التسجيل',h.created_at ? rhDate(h.created_at) : null]
+    ].filter(x=>x[1] !== undefined && x[1] !== null && String(x[1]).trim() !== '');
+    const details = fields.length ? fields.map(x=>'<div class="info-row"><span class="k">'+rhHotelEscape(x[0])+'</span><span class="v">'+rhHotelEscape(x[1])+'</span></div>').join('') : '<div class="muted-small">لا توجد بيانات إضافية متاحة لهذا الفندق.</div>';
+    openModal('<div class="modal-head"><div class="modal-title">ملف الفندق — '+rhHotelEscape(h.name || cached.name || 'فندق')+'</div><button class="modal-close" type="button" onclick="closeModal()" aria-label="إغلاق">×</button></div><div class="modal-body"><div class="hotel-profile-grid">'+details+'</div><div class="muted-small" style="margin-top:12px">معرّف الفندق: '+rhHotelEscape(h.id || hotelId)+'</div><div class="modal-foot" style="padding:16px 0 0;margin-top:16px"><button class="btn-outline" type="button" onclick="closeModal()">إغلاق</button><button class="btn-outline" type="button" data-hotel-id="'+rhHotelEscape(h.id || hotelId)+'" onclick="openAddUserFromButton(this)">إضافة مدير</button>'+(String(RH.hotelId)===String(h.id || hotelId)?'':'<button class="btn-primary" type="button" onclick="rhOpenHotel(\''+rhHotelEscape(h.id || hotelId)+'\')">فتح مساحة الفندق</button>')+'</div></div>');
+  }catch(e){
+    const fallback = '<div class="info-row"><span class="k">اسم الفندق</span><span class="v">'+rhHotelEscape(cached.name || '—')+'</span></div><div class="info-row"><span class="k">المدينة</span><span class="v">'+rhHotelEscape(cached.city || '—')+'</span></div><div class="muted-small" style="margin-top:10px">تعذر تحميل التفاصيل الإضافية: '+rhHotelEscape(rhFriendly(e))+'</div>';
+    openModal('<div class="modal-head"><div class="modal-title">ملف الفندق</div><button class="modal-close" type="button" onclick="closeModal()" aria-label="إغلاق">×</button></div><div class="modal-body">'+fallback+'<div class="modal-foot" style="padding:16px 0 0;margin-top:16px"><button class="btn-outline" onclick="closeModal()">إغلاق</button><button class="btn-outline" data-hotel-id="'+rhHotelEscape(hotelId)+'" onclick="openAddUserFromButton(this)">إضافة مدير</button></div></div>');
+  }
 }
 function openAddUserFromButton(button){
   if(!button) return;
