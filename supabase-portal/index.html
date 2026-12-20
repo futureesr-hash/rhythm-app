@@ -217,6 +217,47 @@ tbody tr.clickable{cursor:pointer}
   transition:transform 220ms,opacity 220ms;z-index:300;pointer-events:none}
 .toast.show{transform:translate(50%,0);opacity:1}
 
+.hotel-readiness{margin-top:18px;padding:14px;border:1px solid var(--border);border-radius:12px;background:#fff}
+.hotel-readiness-head{display:flex;justify-content:space-between;align-items:center;gap:10px}
+.hotel-readiness-head h4{font-size:13px;margin:0;color:var(--green-dark)}
+.hotel-readiness-head p{font-size:10px;color:var(--muted);margin:4px 0 0}
+.hotel-readiness-head>strong{font-size:17px;color:var(--green-dark);white-space:nowrap}
+.hotel-readiness-track{height:7px;background:#edf1e9;border-radius:10px;overflow:hidden;margin:12px 0}
+.hotel-readiness-track span{display:block;height:100%;background:#98CB54;border-radius:10px}
+.hotel-readiness-list{display:flex;flex-direction:column;gap:8px}
+.hotel-readiness-item{display:flex;align-items:center;gap:9px;min-width:0}
+.hotel-readiness-icon{width:23px;height:23px;border-radius:50%;display:grid;place-items:center;flex:0 0 23px;background:#f3f4f6;color:#64748b;font-size:11px;font-weight:800}
+.hotel-readiness-icon.is-done{background:#e8f5dc;color:#2f6b27}
+.hotel-readiness-icon.is-unknown{background:#fff4d9;color:#946200}
+.hotel-readiness-item>div{display:flex;flex-direction:column;gap:2px;min-width:0;flex:1}
+.hotel-readiness-item strong{font-size:11px;color:var(--text)}
+.hotel-readiness-item small{font-size:10px;color:var(--muted)}
+.hotel-readiness-item em{font-size:10px;font-style:normal;color:var(--muted);white-space:nowrap}
+@media(max-width:560px){.hotel-profile-metrics{grid-template-columns:repeat(2,minmax(0,1fr))}.hotel-readiness{padding:11px}.hotel-readiness-item{gap:7px}}
+.hotel-profile-heading{font-size:13px;font-weight:800;color:var(--green-dark);margin:18px 0 10px}
+.hotel-profile-metrics{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px;margin-top:10px}
+.hotel-profile-metric{border:1px solid var(--border);border-radius:10px;padding:10px 8px;background:#fff;display:flex;flex-direction:column;align-items:center;gap:3px;text-align:center}
+.hotel-profile-metric strong{font-size:21px;color:var(--green-dark)}
+.hotel-profile-metric span{font-size:11px;color:var(--muted)}
+.hotel-profile-metric small{font-size:9px;color:#9A6700}
+.hotel-profile-highlights{display:flex;flex-wrap:wrap;gap:8px;margin-top:10px}
+.hotel-profile-highlights span{background:#F1F6EB;border-radius:8px;padding:8px 10px;font-size:11px;color:var(--text)}
+.hotel-profile-projects{margin-top:16px;border-top:1px solid var(--border);padding-top:12px}
+.hotel-profile-projects h4{font-size:13px;margin:0 0 8px;color:var(--green-dark)}
+.hotel-profile-project{display:flex;justify-content:space-between;gap:12px;padding:9px 0;border-bottom:1px solid var(--border);font-size:12px}
+.hotel-profile-project span{color:var(--muted);white-space:nowrap}
+.hotel-profile-note{margin-top:10px;padding:9px 11px;border-radius:8px;background:#FFF8E8;color:#805B12;font-size:11px;line-height:1.6}
+.hotel-profile-grid{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.hotel-profile-grid .info-row{min-width:0;background:#F8FAF6;border:1px solid var(--border);border-radius:9px;padding:10px 12px;display:flex;flex-direction:column;gap:4px}
+.hotel-profile-grid .info-row .k{font-size:11px;color:var(--muted)}
+.hotel-profile-grid .info-row .v{font-size:13px;font-weight:700;overflow-wrap:anywhere}
+@media(max-width:520px){.hotel-profile-grid{grid-template-columns:1fr}}
+.hotel-directory-summary{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px;margin-bottom:14px}
+.hotel-dir-stat{background:#fff;border:1px solid var(--border);border-radius:12px;padding:12px 16px;display:flex;align-items:center;justify-content:space-between;gap:8px}
+.hotel-dir-stat strong{font-size:22px;color:var(--green-dark);font-weight:800}
+.hotel-dir-stat span{font-size:12px;color:var(--muted)}
+.hotel-directory-tools{display:flex;gap:12px;align-items:end;padding:16px;border-bottom:1px solid var(--border)}
+@media(max-width:640px){.hotel-directory-summary{grid-template-columns:repeat(3,minmax(0,1fr));gap:7px}.hotel-dir-stat{padding:10px 8px;display:block}.hotel-dir-stat strong{display:block;font-size:19px}.hotel-dir-stat span{font-size:10px}.hotel-directory-tools{display:grid;grid-template-columns:1fr;padding:12px}}
 /* ============ Modal ============ */
 .modal-overlay{position:fixed;inset:0;background:rgba(15,30,20,.55);z-index:200;
   opacity:0;pointer-events:none;transition:opacity 200ms;
@@ -517,6 +558,58 @@ thead th{position:sticky;top:64px;background:#F0F4EC;z-index:3}
 .qr-cam-wrap video{width:100%;max-height:260px;object-fit:cover;display:block}
 .muted-small{font-size:12px;color:var(--muted);margin-top:8px}
 @media(max-width:600px){ .photo-chip{width:64px;height:64px} }
+
+/* RHYTHM — Today work list and six-stage work-order progress */
+.today-summary{display:flex;align-items:center;gap:18px;flex-wrap:wrap;padding:9px 14px;margin:0 0 14px;border:1px solid #E7EDE4;border-radius:10px;background:#FAFCF9;color:#536257;font-size:12px}
+.today-summary-item{display:inline-flex;align-items:center;gap:6px;white-space:nowrap}
+.today-summary-item strong{font-size:14px;color:#1E3A2F;font-weight:800}
+.today-work-list{display:flex;flex-direction:column;gap:9px}
+.today-work-row{display:grid;grid-template-columns:5px minmax(0,1fr) auto;gap:13px;align-items:center;padding:13px 14px;border:1px solid #E8ECE7;border-radius:12px;background:#fff;box-shadow:0 2px 8px rgba(30,58,47,.035)}
+.today-work-mark{width:5px;height:100%;min-height:48px;border-radius:8px;background:#98CB54}
+.today-work-row.is-overdue .today-work-mark{background:#D94841}
+.today-work-row.is-soon .today-work-mark{background:#E99A32}
+.today-work-row.is-purchase .today-work-mark{background:#3979C8}
+.today-work-row.is-maintenance .today-work-mark{background:#9299A1}
+.today-work-row.is-warranty .today-work-mark{background:#98CB54}
+.today-work-main{min-width:0}
+.today-work-top{display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin-bottom:5px}
+.today-work-title{font-size:14px;font-weight:800;color:#1E3A2F;overflow-wrap:anywhere}
+.today-work-meta{display:flex;gap:7px 12px;flex-wrap:wrap;color:#68736B;font-size:12px;line-height:1.7}
+.today-work-tag{display:inline-flex;align-items:center;border-radius:20px;padding:3px 8px;font-size:11px;font-weight:800;white-space:nowrap}
+.today-work-tag.red{background:#FCE8E7;color:#B42318}
+.today-work-tag.orange{background:#FFF1DD;color:#A45B0A}
+.today-work-tag.blue{background:#E8F1FC;color:#245B9B}
+.today-work-tag.gray{background:#EEF0F1;color:#59616A}
+.today-work-tag.green{background:#EDF6E5;color:#426D2A}
+.today-work-action{white-space:nowrap;border:0;border-radius:8px;padding:9px 13px;background:#1E3A2F;color:#fff;font:inherit;font-size:12px;font-weight:800;cursor:pointer}
+.today-work-action:hover{background:#294D3E}
+.today-work-action:disabled{opacity:.5;cursor:not-allowed}
+.wo-stage{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:5px;margin:12px 0 4px;direction:rtl}
+.wo-stage-step{position:relative;display:flex;flex-direction:column;align-items:center;justify-content:flex-start;gap:5px;min-width:0;text-align:center;color:#9AA19B;font-size:10px;line-height:1.3}
+.wo-stage-dot{display:flex;align-items:center;justify-content:center;width:25px;height:25px;border-radius:50%;background:#EEF0ED;color:#9AA19B;font-size:12px;font-weight:900}
+.wo-stage-step.done{color:#507D2E;font-weight:800}
+.wo-stage-step.done .wo-stage-dot{background:#98CB54;color:#1E3A2F}
+.wo-stage-step.current{color:#1E3A2F;font-weight:900}
+.wo-stage-step.current .wo-stage-dot{background:#1E3A2F;color:#fff;animation:woStagePulse 2s ease-in-out infinite}
+@keyframes woStagePulse{0%,100%{box-shadow:0 0 0 0 rgba(30,58,47,.18)}50%{box-shadow:0 0 0 5px rgba(30,58,47,.08)}}
+.wo-stage-step:not(:last-child):after{content:"";position:absolute;top:12px;right:calc(50% + 15px);width:calc(100% - 30px);height:2px;background:#E8ECE7;z-index:0}
+.wo-stage-step.done:not(:last-child):after{background:#98CB54}
+.wo-stage-dot,.wo-stage-step span:last-child{position:relative;z-index:1}
+.project-stage-cell{min-width:180px;max-width:250px}
+.project-stage-cell .wo-stage{margin:3px 0}
+@media(max-width:600px){
+  .today-work-row{grid-template-columns:4px minmax(0,1fr);gap:9px;padding:11px}
+  .today-work-action{grid-column:2;justify-self:start;padding:8px 12px}
+  .today-work-meta{font-size:11px;gap:4px 9px}
+  .today-summary{gap:8px 14px}
+  .wo-stage{grid-template-columns:repeat(3,minmax(0,1fr));row-gap:11px;column-gap:3px}
+  .wo-stage-step{font-size:10px}
+  .wo-stage-step:nth-child(3):after{display:none}
+  .wo-stage-step:not(:last-child):after{width:calc(100% - 24px);right:calc(50% + 13px);top:11px}
+  .wo-stage-dot{width:23px;height:23px}
+  .project-stage-cell{min-width:0;max-width:none}
+}
+
 </style>
 
 <style id="rh-auth-css">
@@ -682,91 +775,11 @@ thead th{position:sticky;top:64px;background:#F0F4EC;z-index:3}
     <div class="page-header">
       <div class="page-header-text">
         <h1 class="page-title">الرئيسية</h1>
-        <p class="page-desc">نظرة عامة على حالة لافتات الفندق ومؤشرات الأداء اليومية.</p>
+        <p class="page-desc">شغل النهاردة — الأولويات المفتوحة حسب موعدها وحالتها.</p>
       </div>
     </div>
-
-    <div class="kpi-grid">
-      <button class="kpi kpi-ok" onclick="filterFromKpi('all')">
-        <div class="kpi-ico" style="background:#E3F5D8;color:#2D7A3F">
-          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 8V6a2 2 0 0 0-2-2H5a2 2 0 0 0-2 2v2"/><rect x="3" y="8" width="18" height="13" rx="2"/></svg>
-        </div>
-        <div class="kpi-val" data-count="0">0</div>
-        <div class="kpi-lbl">إجمالي اللافتات</div>
-      </button>
-      <button class="kpi kpi-warn" onclick="filterFromKpi('missing')">
-        <div class="kpi-ico" style="background:#FDF0D5;color:#A3701A">
-          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><line x1="12" y1="8" x2="12" y2="12"/><line x1="12" y1="16" x2="12.01" y2="16"/></svg>
-        </div>
-        <div class="kpi-val" data-count="0">0</div>
-        <div class="kpi-lbl">ناقصة</div>
-      </button>
-      <button class="kpi kpi-danger" onclick="filterFromKpi('damaged')">
-        <div class="kpi-ico" style="background:#FDE0DC;color:#C0331F">
-          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M10.3 3.7 1.8 18a2 2 0 0 0 1.7 3h17a2 2 0 0 0 1.7-3L13.7 3.7a2 2 0 0 0-3.4 0Z"/><line x1="12" y1="9" x2="12" y2="13"/><line x1="12" y1="17" x2="12.01" y2="17"/></svg>
-        </div>
-        <div class="kpi-val" data-count="0">0</div>
-        <div class="kpi-lbl">تالفة</div>
-      </button>
-      <button class="kpi kpi-muted" onclick="filterFromKpi('replace')">
-        <div class="kpi-ico" style="background:#E8E8ED;color:#555A6B">
-          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12a9 9 0 1 1-9-9c2.5 0 4.8 1 6.4 2.6"/><polyline points="21 3 21 9 15 9"/></svg>
-        </div>
-        <div class="kpi-val" data-count="0">0</div>
-        <div class="kpi-lbl">محتاجة استبدال</div>
-      </button>
-    </div>
-
-    <div class="blocks">
-      <div class="block">
-        <div class="block-head"><div class="block-title">تسليمات مستحقة</div></div>
-        <div class="block-body" id="blockDue">—</div>
-      </div>
-      <div class="block">
-        <div class="block-head"><div class="block-title">ضمانات قرب تنتهي</div></div>
-        <div class="block-body" id="blockWarranty">—</div>
-      </div>
-      <div class="block locked">
-        <div class="block-head">
-          <div class="block-title">طلبات الشراء</div>
-          <span class="lock-pill">
-            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="11" width="18" height="11" rx="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/></svg>
-            الباقة الاحترافية
-          </span>
-        </div>
-        <div class="block-body" id="blockPurchase">—</div>
-      </div>
-      <div class="block locked">
-        <div class="block-head">
-          <div class="block-title">صيانة مستحقة</div>
-          <span class="lock-pill">
-            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="11" width="18" height="11" rx="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/></svg>
-            الباقة الاحترافية
-          </span>
-        </div>
-        <div class="block-body" id="blockMaint">—</div>
-      </div>
-      <div class="block locked">
-        <div class="block-head">
-          <div class="block-title">التسليمات</div>
-          <span class="lock-pill">
-            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="11" width="18" height="11" rx="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/></svg>
-            الباقة الاحترافية
-          </span>
-        </div>
-        <div class="block-body" id="blockDeliveries">—</div>
-      </div>
-      <div class="block locked">
-        <div class="block-head">
-          <div class="block-title">آخر تقرير</div>
-          <span class="lock-pill">
-            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="11" width="18" height="11" rx="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/></svg>
-            الباقة الاحترافية
-          </span>
-        </div>
-        <div class="block-body" id="blockReport">—</div>
-      </div>
-    </div>
+    <div class="today-summary" id="todaySummary" aria-live="polite"></div>
+    <div class="today-work-list" id="todayWorkList"></div>
   </section>
 
   <!-- ===== SURVEY ===== -->
@@ -994,15 +1007,22 @@ thead th{position:sticky;top:64px;background:#F0F4EC;z-index:3}
   <section class="page" id="page-hotels">
     <div class="page-header">
       <div class="page-header-text">
-        <h1 class="page-title">الفنادق</h1>
-        <p class="page-desc">كل فنادق الفرع. أضف الفندق، وبعدها مدير له، وهو يضيف فريقه.</p>
+        <h1 class="page-title">إدارة الفنادق والعملاء</h1>
+        <p class="page-desc">دليل مركزي للفنادق المسجلة، مع بحث سريع وفتح مساحة كل فندق وإدارة مديره.</p>
       </div>
-      <button class="btn-primary" type="button" onclick="openAddHotelModal()">+ إضافة فندق</button>
+      <button class="btn-primary" type="button" onclick="openAddHotelModal()">+ تسجيل فندق جديد</button>
     </div>
-    <div class="info-card" style="margin-bottom:14px;padding:12px 16px">
-      <div style="font-size:13px;color:var(--muted)">الخطوات: <strong>١</strong> أضف الفندق &nbsp;←&nbsp; <strong>٢</strong> «إضافة مدير» للفندق &nbsp;←&nbsp; <strong>٣</strong> المدير يدعو فريقه من «فريق الفندق».</div>
+    <div id="hotelDirectorySummary" class="hotel-directory-summary"></div>
+    <div class="table-card" style="margin-bottom:14px">
+      <div class="hotel-directory-tools">
+        <div class="field" style="margin:0;flex:1;min-width:190px"><label for="hotelDirectorySearch">ابحث باسم الفندق أو المدينة أو المنظمة</label><input id="hotelDirectorySearch" type="search" placeholder="مثال: شرم الشيخ أو ركسوس" oninput="renderHotels()"></div>
+        <div class="field" style="margin:0;min-width:170px"><label for="hotelDirectoryCity">تصفية حسب المدينة</label><select id="hotelDirectoryCity" onchange="renderHotels()"><option value="">كل المدن</option></select></div>
+      </div>
+      <div id="hotelsTable"></div>
     </div>
-    <div class="table-card"><div id="hotelsTable"></div></div>
+    <div class="info-card" style="padding:12px 16px">
+      <div style="font-size:13px;color:var(--muted)">إجراءات تأسيس الفندق: <strong>١</strong> تسجيل بيانات الفندق &nbsp;←&nbsp; <strong>٢</strong> إنشاء حساب مدير الفندق &nbsp;←&nbsp; <strong>٣</strong> المدير يضيف فريقه ويبدأ إدارة الأصول والمشروعات والصيانة.</div>
+    </div>
   </section>
 
   <section class="page" id="page-team">
@@ -1584,6 +1604,10 @@ function renderPurchase(){
 
 async function setPurchaseStatus(id, status){
   if(rhNeedAuth()) return;
+  if(!RH.canWrite || !RH.profile || !['hotel_manager','platform_operator'].includes(RH.profile.role)){
+    toast('مش مسموح لحسابك بتغيير حالة طلب الشراء');
+    return;
+  }
   try{
     await rhPatch('purchase_requests?id=eq.' + id, {status: status});
     await rhLoadLive();
@@ -1594,6 +1618,10 @@ async function setPurchaseStatus(id, status){
 
 function openPurchaseModal(){
   if(rhNeedAuth()) return;
+  if(RH.live && (!RH.profile || !['hotel_manager','platform_operator'].includes(RH.profile.role))){
+    toast('مش مسموح لحسابك بإنشاء طلب شراء');
+    return;
+  }
   openModal(`
     <div class="modal-head">
       <div class="modal-title">طلب شراء جديد</div>
@@ -1633,6 +1661,10 @@ function addPurchaseItemRow(){
 
 async function submitPurchaseRequest(){
   if(rhNeedAuth()) return;
+  if(RH.live && (!RH.profile || !['hotel_manager','platform_operator'].includes(RH.profile.role))){
+    toast('مش مسموح لحسابك بإنشاء طلب شراء');
+    return;
+  }
   const reasonEl = $('#prReason');
   const reason = reasonEl ? reasonEl.value.trim() : '';
   const items = $$('.pr-item').map(el=>({
@@ -1797,18 +1829,34 @@ function renderWizPhotos(){
   box.innerHTML = WIZ_PHOTOS.map((p,i)=>`<div class="photo-chip"><img src="${p.url}" alt=""><button type="button" aria-label="حذف" onclick="removeWizPhoto(${i})">×</button></div>`).join('');
 }
 function removeWizPhoto(i){ WIZ_PHOTOS.splice(i,1); renderWizPhotos(); }
+async function rhCleanupUploadedPhotos(paths){
+  for(const path of paths || []){
+    try{
+      await fetch(RH.url + '/storage/v1/object/sign-photos/' + path, {
+        method:'DELETE',
+        headers:{'apikey':RH.key,'Authorization':'Bearer '+RH.session.access_token}
+      });
+    }catch(e){}
+  }
+}
 async function uploadPhotos(code){
   const paths = [];
   if(!RH.live || !RH.hotelId || !RH.session) return paths;
-  for(let i=0;i<WIZ_PHOTOS.length;i++){
-    const path = RH.hotelId + '/' + code + '/' + Date.now() + '-' + i + '.jpg';
-    const r = await fetch(RH.url + '/storage/v1/object/sign-photos/' + path, {
-      method:'POST', headers:{'apikey':RH.key,'Authorization':'Bearer '+RH.session.access_token,'Content-Type':'image/jpeg','x-upsert':'true'},
-      body: WIZ_PHOTOS[i].blob
-    });
-    if(r.ok) paths.push(path);
+  try{
+    for(let i=0;i<WIZ_PHOTOS.length;i++){
+      const path = RH.hotelId + '/' + code + '/' + Date.now() + '-' + i + '.jpg';
+      const r = await fetch(RH.url + '/storage/v1/object/sign-photos/' + path, {
+        method:'POST', headers:{'apikey':RH.key,'Authorization':'Bearer '+RH.session.access_token,'Content-Type':'image/jpeg','x-upsert':'true'},
+        body: WIZ_PHOTOS[i].blob
+      });
+      if(!r.ok) throw new Error('رفع صورة اللافتة فشل (' + r.status + ')');
+      paths.push(path);
+    }
+    return paths;
+  }catch(e){
+    await rhCleanupUploadedPhotos(paths);
+    throw e;
   }
-  return paths;
 }
 async function signedUrl(path){
   try{
@@ -1818,7 +1866,7 @@ async function signedUrl(path){
   }catch(e){ return null; }
 }
 async function deletePhoto(assetId, path){
-  if(rhNeedAuth()) return;
+  if(!rhCanManageTeam()) return;
   try{
     const r = await fetch(RH.url + '/storage/v1/object/sign-photos/' + path, {method:'DELETE', headers:{'apikey':RH.key,'Authorization':'Bearer '+RH.session.access_token}});
     if(!r.ok) throw new Error('HTTP ' + r.status);
@@ -1854,7 +1902,7 @@ async function appendPhotoStrip(assetId){
   }
 }
 async function handleDrawerPhoto(input, assetId){
-  if(rhNeedAuth()) return;
+  if(!rhCanUploadAssetPhotos()) return;
   const files = [...(input.files || [])].slice(0, 6);
   const paths = [];
   for(const f of files){
@@ -1862,17 +1910,30 @@ async function handleDrawerPhoto(input, assetId){
       const blob = await compressImage(f, 1400, 0.75);
       const row = (DATA.survey||[]).find(x=>x._aid === assetId) || {};
       const code = row.id || 'asset';
-      const path = RH.hotelId + '/' + code + '/' + Date.now() + '.jpg';
+      const path = RH.hotelId + '/' + code + '/' + Date.now() + '-' + paths.length + '.jpg';
       const r = await fetch(RH.url + '/storage/v1/object/sign-photos/' + path, {method:'POST', headers:{'apikey':RH.key,'Authorization':'Bearer '+RH.session.access_token,'Content-Type':'image/jpeg','x-upsert':'true'}, body: blob});
-      if(r.ok) paths.push(path);
-    }catch(e){}
+      if(!r.ok) throw new Error('رفع الصورة فشل (' + r.status + ')');
+      paths.push(path);
+    }catch(e){
+      toast('تعذر رفع إحدى الصور: ' + rhFriendly(e));
+    }
   }
-  if(!paths.length){ toast('تعذر رفع الصورة'); return; }
+  if(!paths.length) return;
   const row = (DATA.survey||[]).find(x=>x._aid === assetId) || {};
   const all = ((row._photos)||[]).concat(paths);
-  try{ await rhPatch('assets?id=eq.' + assetId, {photo_paths: all}); }catch(e){}
-  toast('تم رفع الصور');
+  try{
+    await rhPatch('assets?id=eq.' + assetId, {photo_paths: all});
+  }catch(e){
+    for(const path of paths){
+      try{
+        await fetch(RH.url + '/storage/v1/object/sign-photos/' + path, {method:'DELETE', headers:{'apikey':RH.key,'Authorization':'Bearer '+RH.session.access_token}});
+      }catch(cleanupError){}
+    }
+    toast('تم رفع الملفات لكن تعذر ربطها باللافتة؛ أُلغي الرفع قدر الإمكان: ' + rhFriendly(e));
+    return;
+  }
   await rhLoadLive();
+  toast('تم رفع الصور وربطها باللافتة');
   openDrawer(currentDrawerSignId);
   renderSurvey();
 }
@@ -1991,29 +2052,56 @@ function rhOpenHotel(id){
     toast('مبدّل الفنادق مش ظاهر لحسابك');
   }
 }
+function rhHotelEscape(value){
+  return String(value == null ? '' : value).replace(/[&<>"']/g, ch => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[ch]));
+}
 function renderHotels(){
   const box = document.getElementById('hotelsTable');
   if(!box) return;
-  const rows = (DATA.hotels || []);
+  const allRows = (DATA.hotels || []);
+  const summary = document.getElementById('hotelDirectorySummary');
+  const citySelect = document.getElementById('hotelDirectoryCity');
+  const search = (document.getElementById('hotelDirectorySearch')?.value || '').trim().toLocaleLowerCase('ar');
+  const selectedCity = citySelect?.value || '';
+  const cities = [...new Set(allRows.map(h=>(h.city||'').trim()).filter(Boolean))].sort((a,b)=>a.localeCompare(b,'ar'));
+  if(citySelect){
+    const previous = citySelect.value;
+    citySelect.innerHTML = '<option value="">كل المدن</option>' + cities.map(c=>'<option value="'+rhHotelEscape(c)+'">'+rhHotelEscape(c)+'</option>').join('');
+    citySelect.value = cities.includes(previous) ? previous : '';
+  }
+  const rows = allRows.filter(h=>{
+    const haystack = [h.name,h.city,h.organization_name].join(' ').toLocaleLowerCase('ar');
+    return (!search || haystack.includes(search)) && (!selectedCity || (h.city||'').trim()===selectedCity);
+  });
+  if(summary){
+    summary.innerHTML = '<div class="hotel-dir-stat"><strong>'+allRows.length+'</strong><span>إجمالي الفنادق</span></div><div class="hotel-dir-stat"><strong>'+cities.length+'</strong><span>مدن التغطية</span></div><div class="hotel-dir-stat"><strong>'+rows.length+'</strong><span>نتائج البحث</span></div>';
+  }
+  if(!allRows.length){
+    box.innerHTML = emptyHTML('مفيش فنادق مسجلة','سجّل أول فندق لبدء إنشاء مساحة مستقلة له.','تسجيل فندق','openAddHotelModal()');
+    return;
+  }
   if(!rows.length){
-    box.innerHTML = emptyHTML('مفيش فنادق مسجلة','ابدأ بإضافة أول فندق وبعدها مدير له.','إضافة فندق','openAddHotelModal()');
+    box.innerHTML = '<div class="empty-state" style="padding:28px;text-align:center"><strong>مفيش نتائج مطابقة</strong><div style="color:var(--muted);margin-top:5px">جرّب اسمًا أو مدينة مختلفة، أو امسح عوامل التصفية.</div><button class="mini-btn" style="margin-top:12px" onclick="document.getElementById(\'hotelDirectorySearch\').value=\'\';document.getElementById(\'hotelDirectoryCity\').value=\'\';renderHotels()">مسح البحث</button></div>';
     return;
   }
   const PLAN_AR = {basic:'الأساسية', professional:'الاحترافية', enterprise:'المؤسسية'};
   const cur = RH.hotelId;
-  box.innerHTML = `<table><thead><tr><th>الفندق</th><th>المدينة</th><th>الباقة</th><th>إجراءات</th></tr></thead><tbody>
+  box.innerHTML = `<table><thead><tr><th>الفندق / المنظمة</th><th>المدينة</th><th>الباقة</th><th>الحالة</th><th>إجراءات</th></tr></thead><tbody>
     ${rows.map(h=>`<tr>
-      <td data-label="الفندق"><strong>${h.name}</strong>${h.id===cur?' <span class="badge b-green" style="margin-right:6px"><span class="dot"></span>مفتوح الآن</span>':''}</td>
-      <td data-label="المدينة">${h.city || '—'}</td>
-      <td data-label="الباقة">${PLAN_AR[h.plan] || h.plan || '—'}</td>
+      <td data-label="الفندق / المنظمة"><strong>${rhHotelEscape(h.name)}</strong><div style="font-size:11px;color:var(--muted)">${rhHotelEscape(h.organization_name || '—')}</div></td>
+      <td data-label="المدينة">${rhHotelEscape(h.city || '—')}</td>
+      <td data-label="الباقة">${rhHotelEscape(PLAN_AR[h.plan] || h.plan || '—')}</td>
+      <td data-label="الحالة">${h.id===cur?' <span class="badge b-green"><span class="dot"></span>المساحة المفتوحة</span>':rhHotelEscape(h.status || 'مسجل')}</td>
       <td data-label="إجراءات" style="white-space:nowrap">
-        <button class="mini-btn" onclick="openAddUserModal('${h.id}','${(h.name||'').replace(/'/g,'')}')">إضافة مدير</button>
-        ${h.id===cur ? '' : `<button class="mini-btn" onclick="rhOpenHotel('${h.id}')">فتح</button>`}
+        <button class="mini-btn" data-hotel-id="${rhHotelEscape(h.id)}" onclick="openHotelProfileFromButton(this)">ملف الفندق</button>
+        <button class="mini-btn" data-hotel-id="${rhHotelEscape(h.id)}" data-hotel-name="${rhHotelEscape(h.name)}" onclick="openAddUserFromButton(this)">إضافة مدير</button>
+        ${h.id===cur ? '' : `<button class="mini-btn" onclick="rhOpenHotel('${rhHotelEscape(h.id)}')">فتح الفندق</button>`}
       </td>
     </tr>`).join('')}
   </tbody></table>`;
 }
 function openAddHotelModal(){
+  if(!rhCanManageHotels()) return;
   openModal(`
     <div class="modal-head"><div class="modal-title">إضافة فندق</div>
       <button class="modal-close" type="button" onclick="closeModal()" aria-label="إغلاق">×</button></div>
@@ -2026,7 +2114,7 @@ function openAddHotelModal(){
   `);
 }
 async function submitHotel(){
-  if(rhNeedAuth()) return;
+  if(!rhCanManageHotels()) return;
   const name = (document.getElementById('hName').value || '').trim();
   if(!name){ toast('اكتب اسم الفندق'); return; }
   try{
@@ -2037,7 +2125,88 @@ async function submitHotel(){
     showPage('hotels');
   }catch(e){ toast('تعذر إنشاء الفندق: ' + rhFriendly(e)); }
 }
+function openHotelProfileFromButton(button){
+  if(!button) return;
+  openHotelProfile(button.dataset.hotelId || '');
+}
+async function openHotelProfile(hotelId){
+  if(!rhCanManageHotels()) return;
+  if(!hotelId) return;
+  const cached = (DATA.hotels || []).find(h=>String(h.id)===String(hotelId)) || {};
+  const safeId = encodeURIComponent(hotelId);
+  openModal('<div class="modal-head"><div class="modal-title">ملف الفندق</div><button class="modal-close" type="button" onclick="closeModal()" aria-label="إغلاق">×</button></div><div class="modal-body"><div class="muted-small">جاري تحميل بيانات الفندق ومؤشرات التشغيل...</div></div>');
+  try{
+    const [hotelRows, assets, projects, workOrders, maintenance, purchases, team, zones] = await Promise.all([
+      rhGet('hotels?select=*&id=eq.' + safeId),
+      rhGet('assets?select=id&hotel_id=eq.' + safeId).catch(()=>null),
+      rhGet('projects?select=id,status,title_ar,code&hotel_id=eq.' + safeId + '&order=created_at.desc&limit=5').catch(()=>null),
+      rhGet('work_orders?select=id,status&hotel_id=eq.' + safeId).catch(()=>null),
+      rhGet('maintenance?select=id,status&hotel_id=eq.' + safeId).catch(()=>null),
+      rhGet('purchase_requests?select=id,status&hotel_id=eq.' + safeId).catch(()=>null),
+      rhGet('profiles?select=id,role,active&hotel_id=eq.' + safeId).catch(()=>null),
+      rhGet('zones?select=id&hotel_id=eq.' + safeId).catch(()=>null)
+    ]);
+    const h = hotelRows[0] || cached;
+    const fields = [
+      ['اسم الفندق',h.name],['المنظمة',h.organization_name],['المدينة',h.city],
+      ['العنوان',h.address],['هاتف التواصل',h.phone],['الباقة',h.plan],
+      ['الحالة',h.status],['تاريخ التسجيل',h.created_at ? rhDate(h.created_at) : null]
+    ].filter(x=>x[1] !== undefined && x[1] !== null && String(x[1]).trim() !== '');
+    const details = fields.length ? fields.map(x=>'<div class="info-row"><span class="k">'+rhHotelEscape(x[0])+'</span><span class="v">'+rhHotelEscape(x[1])+'</span></div>').join('') : '<div class="muted-small">لا توجد بيانات إضافية متاحة لهذا الفندق.</div>';
+    const metrics = [
+      ['الأصول',assets],['المشروعات',projects],['أوامر الشغل',workOrders],
+      ['طلبات الصيانة',maintenance],['طلبات الشراء',purchases],['أعضاء الفريق',team],['المناطق',zones]
+    ];
+    const metricHtml = metrics.map(([label,data])=>'<div class="hotel-profile-metric"><strong>'+(Array.isArray(data)?data.length:'—')+'</strong><span>'+label+'</span>'+(data===null?'<small>غير متاح</small>':'')+'</div>').join('');
+    const openWo = Array.isArray(workOrders) ? workOrders.filter(w=>!['installed','delivered','cancelled'].includes(String(w.status||'').toLowerCase())).length : null;
+    const activeTeam = Array.isArray(team) ? team.filter(m=>m.active!==false).length : null;
+    const projectRows = Array.isArray(projects) && projects.length ? '<div class="hotel-profile-projects"><h4>أحدث المشروعات</h4>'+projects.map(p=>'<div class="hotel-profile-project"><strong>'+rhHotelEscape(p.title_ar||p.code||'مشروع بدون اسم')+'</strong><span>'+rhHotelEscape(p.status||'—')+'</span></div>').join('')+'</div>' : (projects===null ? '<div class="muted-small" style="margin-top:12px">تعذر تحميل قائمة المشروعات.</div>' : '<div class="muted-small" style="margin-top:12px">لا توجد مشروعات مسجلة للفندق.</div>');
+    const managerReady = Array.isArray(team) ? team.some(m=>m.role==='hotel_manager' && m.active!==false) : null;
+    const teamReady = Array.isArray(team) ? team.some(m=>m.active!==false) : null;
+    const projectReady = Array.isArray(projects) ? projects.length>0 : null;
+    const assetReady = Array.isArray(assets) ? assets.length>0 : null;
+    const readiness = [
+      ['تسجيل الفندق',true,'تم إنشاء سجل الفندق'],
+      ['تعيين مدير الفندق',managerReady,'إضافة حساب مدير بصلاحية الفندق'],
+      ['تجهيز فريق العمل',teamReady,'إضافة المهندس والفني ومنسّق المشاريع'],
+      ['بدء تجهيز المشروعات',projectReady,'إنشاء أول مشروع وربطه بالفندق'],
+      ['تسجيل الأصول',assetReady,'بدء حصر الأصول واللافتات']
+    ];
+    const readyCount = readiness.filter(x=>x[1]===true).length;
+    const readinessHtml = '<section class="hotel-readiness"><div class="hotel-readiness-head"><div><h4>قائمة تجهيز الفندق</h4><p>متابعة خطوات الإعداد قبل التشغيل</p></div><strong>'+readyCount+' / '+readiness.length+'</strong></div><div class="hotel-readiness-track"><span style="width:'+Math.round(readyCount/readiness.length*100)+'%"></span></div><div class="hotel-readiness-list">'+readiness.map((step,i)=>'<div class="hotel-readiness-item"><span class="hotel-readiness-icon '+(step[1]===true?'is-done':step[1]===null?'is-unknown':'')+'">'+(step[1]===true?'✓':step[1]===null?'?':(i+1))+'</span><div><strong>'+step[0]+'</strong><small>'+step[2]+'</small></div><em>'+(step[1]===true?'مكتمل':step[1]===null?'غير متاح':'مطلوب')+'</em>'+(step[1]===false && i>1?'<button class="mini-btn" type="button" data-setup-action="'+(i===2?'team':i===3?'projects':'assets')+'" data-hotel-id="'+rhHotelEscape(h.id || hotelId)+'" data-hotel-name="'+rhHotelEscape(h.name || cached.name || '')+'" onclick="rhHotelSetupAction(this)">فتح</button>':'')+'</div>').join('')+'</div>'+(managerReady===false?'<button class="btn-primary" style="margin-top:12px" type="button" data-hotel-id="'+rhHotelEscape(h.id || hotelId)+'" data-hotel-name="'+rhHotelEscape(h.name || cached.name || '')+'" onclick="openAddUserFromButton(this)">إضافة مدير الفندق</button>':'')+'</section>';
+    const caveat = metrics.some(x=>x[1]===null) ? '<div class="hotel-profile-note">بعض المؤشرات غير متاحة بسبب صلاحية القراءة أو اختلاف إعداد الجدول؛ علامة (—) لا تعني عدم وجود سجلات.</div>' : '';
+    const hotelKey = rhHotelEscape(h.id || hotelId);
+    openModal('<div class="modal-head"><div class="modal-title">ملف الفندق — '+rhHotelEscape(h.name || cached.name || 'فندق')+'</div><button class="modal-close" type="button" onclick="closeModal()" aria-label="إغلاق">×</button></div><div class="modal-body"><h4 class="hotel-profile-heading">بيانات الفندق</h4><div class="hotel-profile-grid">'+details+'</div><h4 class="hotel-profile-heading">مؤشرات التشغيل</h4><div class="hotel-profile-metrics">'+metricHtml+'</div><div class="hotel-profile-highlights"><span>أوامر الشغل المفتوحة: <strong>'+(openWo===null?'—':openWo)+'</strong></span><span>أعضاء الفريق النشطون: <strong>'+(activeTeam===null?'—':activeTeam)+'</strong></span></div>'+projectRows+readinessHtml+caveat+'<div class="muted-small" style="margin-top:12px">معرّف الفندق: '+hotelKey+'</div><div class="modal-foot" style="padding:16px 0 0;margin-top:16px"><button class="btn-outline" type="button" onclick="closeModal()">إغلاق</button><button class="btn-outline" type="button" data-hotel-id="'+hotelKey+'" onclick="openAddUserFromButton(this)">إضافة مدير</button>'+(String(RH.hotelId)===String(h.id || hotelId)?'':'<button class="btn-primary" type="button" onclick="rhOpenHotel(\''+hotelKey+'\')">فتح مساحة الفندق</button>')+'</div></div>');
+  }catch(e){
+    const fallback = '<div class="info-row"><span class="k">اسم الفندق</span><span class="v">'+rhHotelEscape(cached.name || '—')+'</span></div><div class="info-row"><span class="k">المدينة</span><span class="v">'+rhHotelEscape(cached.city || '—')+'</span></div><div class="muted-small" style="margin-top:10px">تعذر تحميل التفاصيل: '+rhHotelEscape(rhFriendly(e))+'</div>';
+    openModal('<div class="modal-head"><div class="modal-title">ملف الفندق</div><button class="modal-close" type="button" onclick="closeModal()" aria-label="إغلاق">×</button></div><div class="modal-body">'+fallback+'<div class="modal-foot" style="padding:16px 0 0;margin-top:16px"><button class="btn-outline" onclick="closeModal()">إغلاق</button><button class="btn-outline" data-hotel-id="'+rhHotelEscape(hotelId)+'" onclick="openAddUserFromButton(this)">إضافة مدير</button></div></div>');
+  }
+}
+function rhHotelSetupAction(button){
+  if(!button) return;
+  const action=button.dataset.setupAction;
+  if(action==='team'){
+    openAddUserModal(button.dataset.hotelId || '', button.dataset.hotelName || '');
+    return;
+  }
+  if(action==='projects'){
+    if(!rhCanManageProjectOps()) return;
+    showPage('projects');
+    setTimeout(()=>openProjectModal(),150);
+    return;
+  }
+  if(action==='assets'){
+    if(!rhCanEditAssets()) return;
+    showPage('survey');
+    return;
+  }
+}
+function openAddUserFromButton(button){
+  if(!button) return;
+  openAddUserModal(button.dataset.hotelId || '', button.dataset.hotelName || '');
+}
 function openAddUserModal(hotelId, hotelName){
+  if(!rhCanManageHotels()) return;
   openModal(`
     <div class="modal-head"><div class="modal-title">إضافة مستخدم — ${hotelName || ''}</div>
       <button class="modal-close" type="button" onclick="closeModal()" aria-label="إغلاق">×</button></div>
@@ -2046,7 +2215,7 @@ function openAddUserModal(hotelId, hotelName){
       <div class="field"><label>الاسم</label><input type="text" id="uName" placeholder="اسم المستخدم"></div>
       <div class="field"><label>الدور *</label>
         <select id="uRole">
-          <option value="hotel_manager">مدير الفندق</option>
+          ${RH.profile && RH.profile.role==='platform_operator' ? '<option value="hotel_manager">مدير الفندق</option>' : ''}
           <option value="survey_engineer">مهندس الحصر</option>
           <option value="installation_technician">فني التركيب</option>
           <option value="project_coordinator">منسّق المشاريع</option>
@@ -2058,7 +2227,7 @@ function openAddUserModal(hotelId, hotelName){
   `);
 }
 async function submitUser(hotelId){
-  if(rhNeedAuth()) return;
+  if(!rhCanManageHotels()) return;
   const email = (document.getElementById('uEmail').value || '').trim();
   if(!email){ toast('اكتب البريد'); return; }
   try{
@@ -2073,9 +2242,9 @@ async function submitUser(hotelId){
       <div class="modal-head"><div class="modal-title">تم إنشاء المستخدم</div>
         <button class="modal-close" type="button" onclick="closeModal()" aria-label="إغلاق">×</button></div>
       <div class="modal-body">
-        <div class="info-row"><span class="k">البريد</span><span class="v">${res.email}</span></div>
-        <div class="info-row"><span class="k">الباسورد</span><span class="v" style="font-weight:700;letter-spacing:.5px">${res.password}</span></div>
-        <button class="btn-primary" type="button" onclick="navigator.clipboard && navigator.clipboard.writeText('${res.email} / ${res.password}'); toast('تم نسخ البيانات')">نسخ البريد والباسورد</button>
+        <div class="info-row"><span class="k">البريد</span><span class="v">${rhEscapeHtml(res.email)}</span></div>
+        <div class="info-row"><span class="k">الباسورد</span><span class="v" style="font-weight:700;letter-spacing:.5px">${rhEscapeHtml(res.password)}</span></div>
+        <button class="btn-primary" type="button" data-email="${rhEscapeHtml(res.email)}" data-password="${rhEscapeHtml(res.password)}" onclick="rhCopyUserCredentials(this)">نسخ البريد والباسورد</button>
         <div class="muted-small">الشاشة دي آخر مرة يظهر فيها الباسورد. سلّمه للمستخدم واطلب منه تغييره.</div>
       </div>
     `);
@@ -2475,6 +2644,7 @@ function openConfirmModal(title, msg, onConfirm){
    WIZARD: ADD SIGN
 ================================================================ */
 function openWizard(){
+  if(!rhCanEditAssets()) return;
   if(typeof WIZ_PHOTOS !== 'undefined') WIZ_PHOTOS.length = 0;
   state.wizardStep = 1;
   state.wizardData = {name:'', area:'', type:'', priority:'', photo:null};
@@ -2630,7 +2800,7 @@ function wizardBack(){
 }
 
 async function wizardSubmit(){
-  if(rhNeedAuth()) return;
+  if(!rhCanEditAssets()) return;
   const btn = [...document.querySelectorAll('#modal .modal-foot button')].find(b=>b.textContent.trim()==='إضافة اللافتة');
   if(btn && btn.dataset.busy) return;
   if(btn){ btn.dataset.busy = '1'; btn.disabled = true; btn.textContent = 'جاري الحفظ…'; }
@@ -2641,23 +2811,32 @@ async function wizardSubmit(){
   let n = 1;
   while(used[('G-' + n).toUpperCase()]) n++;
   const newId = 'G-' + n;
-  if(RH.live && RH.canWrite){
+  if(RH.live){
+    if(!RH.canWrite){
+      if(btn){ btn.dataset.busy = ''; btn.disabled = false; btn.textContent = 'إضافة اللافتة'; }
+      toast('مش مسموح لحسابك بإضافة اللافتات');
+      return;
+    }
+    let uploadedPaths = [];
     try{
-      const created = await rhPost('assets', {
-        hotel_id: RH.hotelId,
-        zone_id: (RH.zoneByName || {})[d.area] || RH.firstZoneId || null,
-        code: newId,
-        name: d.name,
-        category: d.type || 'إرشادية',
-        location: d.area || null,
-        status: 'active',
-        notes: 'أولوية: ' + (d.priority || 'متوسطة')
-      });
-      const assetId = (created && created[0] && created[0].id) || null;
-      if(assetId && WIZ_PHOTOS.length){
-        const paths = await uploadPhotos(newId);
-        if(paths.length) await rhPatch('assets?id=eq.' + assetId, {photo_paths: paths});
+      if(WIZ_PHOTOS.length) uploadedPaths = await uploadPhotos(newId);
+      try{
+        await rhPost('assets', {
+          hotel_id: RH.hotelId,
+          zone_id: (RH.zoneByName || {})[d.area] || RH.firstZoneId || null,
+          code: newId,
+          name: d.name,
+          category: d.type || 'إرشادية',
+          location: d.area || null,
+          status: 'active',
+          notes: 'أولوية: ' + (d.priority || 'متوسطة'),
+          photo_paths: uploadedPaths
+        });
+      }catch(saveError){
+        await rhCleanupUploadedPhotos(uploadedPaths);
+        throw saveError;
       }
+      WIZ_PHOTOS.forEach(p=>{ try{ URL.revokeObjectURL(p.url); }catch(e){} });
       WIZ_PHOTOS.length = 0;
       closeModal();
       toast('تمت إضافة اللافتة ' + newId);
@@ -2684,6 +2863,10 @@ async function wizardSubmit(){
    MAINTENANCE MODAL
 ================================================================ */
 function openMaintenanceModal(signId){
+  if(RH.live && (!RH.profile || !['hotel_manager','platform_operator','installation_technician'].includes(RH.profile.role))){
+    toast('مش مسموح لحسابك بإنشاء طلب صيانة');
+    return;
+  }
   const signOptions = DATA.survey.map(s=>`<option value="${s.id}">${s.id} — ${s.name}</option>`).join('');
   openModal(`
     <div class="modal-head">
@@ -2734,6 +2917,10 @@ function openMaintenanceModal(signId){
 
 async function submitMaintenance(){
   if(rhNeedAuth()) return;
+  if(RH.live && (!RH.profile || !['hotel_manager','platform_operator','installation_technician'].includes(RH.profile.role))){
+    toast('مش مسموح لحسابك بإنشاء طلب صيانة');
+    return;
+  }
   const sign = $('#mSign').value;
   const desc = $('#mDesc').value.trim();
   const prio = $('input[name="mP"]:checked')?.value || 'عادية';
@@ -2742,7 +2929,7 @@ async function submitMaintenance(){
   if(!desc){ $('#mDesc').closest('.field').classList.add('error'); ok=false; }
   if(!ok) return;
 
-  if(RH.live && RH.canWrite){
+  if(RH.live){
     try{
       await rhPost('maintenance', {
         hotel_id: RH.hotelId,
@@ -2778,6 +2965,7 @@ async function submitMaintenance(){
    INVITE MEMBER MODAL
 ================================================================ */
 function openInviteModal(){
+  if(!rhCanManageTeam()) return;
   openModal(`
     <div class="modal-head">
       <div class="modal-title">دعوة عضو جديد</div>
@@ -2800,7 +2988,7 @@ function openInviteModal(){
         <label>الدور *</label>
         <select id="invRole">
           <option value="">اختر الدور</option>
-          <option value="hotel_manager">مدير الفندق</option>
+          ${RH.profile && RH.profile.role==='platform_operator' ? '<option value="hotel_manager">مدير الفندق</option>' : ''}
           <option value="survey_engineer">مهندس الحصر</option>
           <option value="installation_technician">فني التركيب</option>
           <option value="project_coordinator">منسّق المشاريع</option>
@@ -2816,10 +3004,15 @@ function openInviteModal(){
 }
 
 async function submitInvite(){
+  if(!rhCanManageTeam()) return;
   const name = $('#invName').value.trim();
   const email = $('#invEmail').value.trim();
   const ROLE_MAP = {'مدير الفندق':'hotel_manager','مهندس الحصر':'survey_engineer','فني التركيب':'installation_technician','مشغّل المنصة':'platform_operator','منسّق المشاريع':'project_coordinator'};
   const role = ROLE_MAP[$('#invRole').value] || $('#invRole').value;
+  const allowedInviteRoles = RH.profile && RH.profile.role==='platform_operator'
+    ? ['hotel_manager','survey_engineer','installation_technician','project_coordinator']
+    : ['survey_engineer','installation_technician','project_coordinator'];
+  if(!allowedInviteRoles.includes(role)){ toast('مش مسموح لك بدعوة عضو بهذا الدور'); return; }
   let ok = true;
   if(!name){ $('#invName').closest('.field').classList.add('error'); ok=false; }
   if(!email || !email.includes('@')){ $('#invEmail').closest('.field').classList.add('error'); ok=false; }
@@ -2839,17 +3032,32 @@ async function submitInvite(){
   }catch(e){ toast('تعذر إضافة العضو: ' + rhFriendly(e)); }
 }
 
+function rhEscapeHtml(value){
+  return String(value == null ? '' : value).replace(/[&<>"']/g, ch => ({
+    '&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'
+  })[ch]);
+}
+function rhCopyUserCredentials(button){
+  const email = button && button.getAttribute('data-email') || '';
+  const password = button && button.getAttribute('data-password') || '';
+  const value = email + ' / ' + password;
+  if(navigator.clipboard && navigator.clipboard.writeText){
+    navigator.clipboard.writeText(value).then(()=>toast('تم نسخ البيانات')).catch(()=>toast('تعذر النسخ تلقائيًا'));
+  }else{
+    toast('النسخ غير متاح في هذا المتصفح');
+  }
+}
 function showOneTimePassword(name, email, pw){
   openModal(`
     <div class="modal-head">
-      <div class="modal-title">تم إنشاء حساب ${name}</div>
+      <div class="modal-title">تم إنشاء حساب ${rhEscapeHtml(name)}</div>
       <button class="modal-close" onclick="closeModal()" aria-label="إغلاق">
         <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>
       </button>
     </div>
     <div class="modal-body">
-      <div class="info-row"><span class="k">البريد</span><span class="v" style="direction:ltr">${email}</span></div>
-      <div class="info-row"><span class="k">كلمة المرور</span><span class="v" style="direction:ltr;font-weight:700">${pw}</span></div>
+      <div class="info-row"><span class="k">البريد</span><span class="v" style="direction:ltr">${rhEscapeHtml(email)}</span></div>
+      <div class="info-row"><span class="k">كلمة المرور</span><span class="v" style="direction:ltr;font-weight:700">${rhEscapeHtml(pw)}</span></div>
       <p style="color:var(--muted);font-size:13px;line-height:1.7;margin-top:10px">سلّمه للمستخدم وخلّيه يغيّره.</p>
     </div>
     <div class="modal-foot"><button class="btn-primary" onclick="closeModal()">تم</button></div>
@@ -2860,10 +3068,13 @@ function showOneTimePassword(name, email, pw){
    MEMBER MODAL
 ================================================================ */
 function openMemberModal(idx){
+  if(rhNeedAuth()) return;
   const m = DATA.team[idx];
-  const roles = [['hotel_manager','مدير الفندق'],['survey_engineer','مهندس الحصر'],['installation_technician','فني التركيب'],['platform_operator','مشغّل المنصة']];
-  const canEdit = RH.canWrite && RH.profile && (RH.profile.role==='hotel_manager' || RH.profile.role==='platform_operator');
-  const roleOptions = roles.map(r=>`<option value="${r[0]}" ${m.role===r[1]?'selected':''}>${r[1]}</option>`).join('');
+  const roles = RH.profile && RH.profile.role==='platform_operator'
+    ? [['hotel_manager','مدير الفندق'],['survey_engineer','مهندس الحصر'],['installation_technician','فني التركيب'],['project_coordinator','منسّق المشاريع']]
+    : [['survey_engineer','مهندس الحصر'],['installation_technician','فني التركيب'],['project_coordinator','منسّق المشاريع']];
+  const canEdit = rhCanManageTeamMember(m);
+  const roleOptions = roles.map(r=>`<option value="${r[0]}" ${m._role===r[0]?'selected':''}>${r[1]}</option>`).join('');
   openModal(`
     <div class="modal-head">
       <div class="modal-title">${m.name}</div>
@@ -2890,11 +3101,12 @@ function openMemberModal(idx){
 
 function removeMember(idx){
   const m = DATA.team[idx];
+  if(!rhCanManageTeamMember(m)) return;
   openConfirmModal(
     'إيقاف عضو',
     `هل تريد إيقاف ${m.name}؟ مش هيقدر يدخل البوابة بعد كده.`,
     async ()=>{
-      if(rhNeedAuth()) return;
+      if(!rhCanManageTeamMember(m)) return;
       try{
         await rhPatch('profiles?id=eq.' + m._id, {active:false});
         await rhLoadLive();
@@ -2907,7 +3119,7 @@ function removeMember(idx){
 
 async function activateMember(idx){
   const m = DATA.team[idx];
-  if(rhNeedAuth()) return;
+  if(!rhCanManageTeamMember(m)) return;
   try{
     await rhPatch('profiles?id=eq.' + m._id, {active:true});
     await rhLoadLive();
@@ -2918,7 +3130,11 @@ async function activateMember(idx){
 
 async function changeMemberRole(idx, role){
   const m = DATA.team[idx];
-  if(rhNeedAuth()) return;
+  if(!rhCanManageTeamMember(m)) return;
+  const allowedRoles = RH.profile && RH.profile.role==='platform_operator'
+    ? ['platform_operator','hotel_manager','survey_engineer','installation_technician','project_coordinator']
+    : ['survey_engineer','installation_technician','project_coordinator'];
+  if(!allowedRoles.includes(role)){ toast('الدور المحدد غير مسموح'); return; }
   try{
     await rhPatch('profiles?id=eq.' + m._id, {role: role});
     await rhLoadLive();
@@ -2988,7 +3204,8 @@ function rhAlertDays(){
   return (v === null || v === undefined) ? 3 : Number(v);
 }
 function rhOpenWorkOrders(){
-  return (DATA.workOrders || []).filter(w => w.status !== 'delivered' && w.status !== 'cancelled');
+  // Installed, delivered, and cancelled orders are no longer active dashboard work.
+  return (DATA.workOrders || []).filter(w => !['installed','delivered','cancelled'].includes(w.status));
 }
 function rhWoOverdue(){
   return rhOpenWorkOrders().filter(w=>{
@@ -3041,29 +3258,60 @@ function rhWarrantyCell(r){
   if(st === 'soon') return '<span class="badge" style="background:#FEF3C7;color:#92400E">باقي ' + (left <= 60 ? left + ' يوم' : months + ' شهر') + '</span>';
   return '<span class="badge b-green">باقي ' + months + ' شهر</span>';
 }
+function rhTodayEsc(v){
+  return String(v===null||v===undefined?'':v).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+}
+function rhTodayHotelName(id){
+  if(id && typeof rhHotelName==='function'){ const n=rhHotelName(id); if(n&&n!=='—') return n; }
+  return (RH.hotel&&RH.hotel.name)||'الفندق الحالي';
+}
+function rhTodayDayLabel(date,kind){
+  const days=rhDaysLeft(date); if(days===null) return '';
+  if(kind==='due') return days<0?'متأخر '+Math.abs(days)+' يوم':(days===0?'مستحق النهاردة':'باقي '+days+' يوم');
+  return 'مفتوح منذ '+Math.max(0,Math.abs(days))+' يوم';
+}
+function rhTodayRow(kind,tone,title,meta,tag,action,buttonLabel){
+  return '<article class="today-work-row is-'+kind+'"><span class="today-work-mark" aria-hidden="true"></span>'+
+    '<div class="today-work-main"><div class="today-work-top"><span class="today-work-title">'+rhTodayEsc(title)+'</span><span class="today-work-tag '+tone+'">'+rhTodayEsc(tag)+'</span></div>'+
+    '<div class="today-work-meta">'+meta.map(x=>'<span>'+rhTodayEsc(x)+'</span>').join('')+'</div></div>'+
+    '<button type="button" class="today-work-action" onclick="'+action+'">'+
+    (buttonLabel||(kind==='overdue'||kind==='soon'?'فتح المشروع':kind==='purchase'?'اعتماد':kind==='maintenance'?'فتح الصيانة':'فتح الأصول'))+'</button></article>';
+}
 function rhRenderHomeBlocks(){
-  const set = (id, html)=>{ const el = document.getElementById(id); if(el) el.innerHTML = html; };
-  const p = (DATA.purchase||[])[0];
-  set('blockPurchase', p ? ('آخر طلب: ' + p.id + ' — ' + p.status) : 'مفيش طلبات شراء مسجلة.');
-  const mt = (DATA.maintenance||[]).length;
-  set('blockMaint', mt ? (mt + ' طلب صيانة مسجل على الفندق.') : 'مفيش طلبات صيانة مسجلة.');
-  const wos = (DATA.workOrders||[]).filter(w=>w.promised_delivery_at && w.status!=='delivered' && w.status!=='cancelled')
-    .sort((a,b)=> String(a.promised_delivery_at).localeCompare(String(b.promised_delivery_at)));
-  set('blockDeliveries', wos.length ? ('أقرب تسليم: ' + wos[0].order_number + ' — ' + String(wos[0].promised_delivery_at).slice(0,10)) : 'مفيش أوامر شغل بميعاد تسليم.');
-  const od = rhWoOverdue(), dueSoon = rhWoDueSoon();
-  if(od.length){
-    set('blockDue', od.length + ' أمر شغل متأخر عن ميعاد التسليم' + (dueSoon.length ? ' · ' + dueSoon.length + ' مستحق خلال ٧ أيام' : '') + ' — افتح المشاريع.');
-  }else if(dueSoon.length){
-    set('blockDue', dueSoon.length + ' أمر شغل مستحق التسليم خلال ٧ أيام — افتح المشاريع.');
-  }else{
-    set('blockDue', 'مفيش تسليمات متأخرة أو مستحقة خلال ٧ أيام.');
-  }
-  const soon = (DATA.assets||[]).filter(x=>{ const st = rhWarrantyState(x); return st==='soon' || st==='expired'; });
-  set('blockWarranty', soon.length
-    ? (soon.length + ' لافتة ضمانها قرب ينتهي أو منتهي — راجع شاشة الأصول.')
-    : 'مفيش ضمانات قرب تنتهي.');
-  const r = (DATA.reports||[])[0];
-  set('blockReport', r && r.created_at ? ('آخر تقرير: ' + rhDate(r.created_at)) : 'مفيش تقارير مسجلة.');
+  const list=document.getElementById('todayWorkList'), summary=document.getElementById('todaySummary');
+  if(!list||!summary) return;
+  const rows=[], overdue=rhWoOverdue(), dueSoon=rhWoDueSoon();
+  const addWo=(w,kind)=>{
+    const p=(DATA.projects||[]).find(x=>x.id===w.project_id);
+    rows.push({rank:kind==='overdue'?0:1,date:String(w.promised_delivery_at||'9999'),html:rhTodayRow(kind,kind==='overdue'?'red':'orange',
+      (p&&p.title_ar)||(p&&p.code)||rhTodayHotelName(p&&p.hotel_id),
+      ['الفندق: '+rhTodayHotelName(p&&p.hotel_id),'أمر الشغل: '+(w.order_number||'—'),'الحالة: '+(WO_STATUS_AR[w.status]||w.status||'—'),rhTodayDayLabel(w.promised_delivery_at,'due')],
+      kind==='overdue'?'متأخر':'خلال ٧ أيام',"openProject('" + String(w.project_id).replace(/'/g, "\\'") + "')")});
+  };
+  overdue.forEach(w=>addWo(w,'overdue')); dueSoon.forEach(w=>addWo(w,'soon'));
+  (DATA.purchase||[]).filter(p=>p._status==='submitted'&&(RH.profile&&RH.profile.role==='platform_operator'||p._hotelId&&p._hotelId===RH.hotelId)).forEach(p=>{
+    const canApprove=!!(RH.canWrite&&RH.profile&&(RH.profile.role==='hotel_manager'||RH.profile.role==='platform_operator')&&p._id);
+    const action=canApprove?"setPurchaseStatus('" + String(p._id).replace(/'/g, "\\'") + "','approved')":"showPage('purchase')";
+    rows.push({rank:2,date:String(p._createdAt||''),html:rhTodayRow('purchase','blue',p.desc||'طلب شراء',
+      ['الفندق: '+rhTodayHotelName(p._hotelId),'رقم الطلب: '+(p.id||'—'),'الحالة: قيد الاعتماد',p._createdAt?rhTodayDayLabel(p._createdAt,'age'):''],
+      'مستني الاعتماد',action,canApprove?'اعتماد':'عرض الطلب')});
+  });
+  (DATA.maintenance||[]).filter(m=>['open','scheduled','in_progress'].includes(m._rawStatus)).forEach(m=>{
+    rows.push({rank:3,date:String(m._createdAt||''),html:rhTodayRow('maintenance','gray',m.sign||m.id||'طلب صيانة',
+      ['الفندق: '+rhTodayHotelName(m._hotelId),'رقم الطلب: '+(m.id||'—'),'الحالة: '+(m.status||'مفتوحة'),m._createdAt?rhTodayDayLabel(m._createdAt,'age'):''],
+      'صيانة مفتوحة',"showPage('maintenance')")});
+  });
+  (DATA.assets||[]).filter(a=>rhWarrantyState(a)==='soon').sort((a,b)=>String(a._wEnd||'').localeCompare(String(b._wEnd||''))).forEach(a=>{
+    rows.push({rank:4,date:String(a._wEnd||''),html:rhTodayRow('warranty','green',a.name||a.id||'أصل',
+      ['الفندق: '+rhTodayHotelName(a._hotelId),'كود الأصل: '+(a.id||'—'),'الضمان ينتهي: '+String(a._wEnd||'').slice(0,10),'باقي '+rhDaysLeft(a._wEnd)+' يوم'],
+      'ضمان قرب ينتهي',"showPage('assets')")});
+  });
+  rows.sort((x,y)=>x.rank-y.rank||x.date.localeCompare(y.date));
+  list.innerHTML=rows.map(x=>x.html).join('');
+  const counts=[['متأخر',0],['خلال ٧ أيام',1],['شراء',2],['صيانة',3],['ضمان',4]];
+  summary.innerHTML=counts.map(x=>[x[0],rows.filter(r=>r.rank===x[1]).length]).filter(x=>x[1]>0)
+    .map(x=>'<span class="today-summary-item">'+x[0]+' <strong>'+x[1]+'</strong></span>').join('');
+  summary.style.display=rows.length?'flex':'none';
 }
 function rhCrossHotel(){
   return !!(RH.profile && (RH.profile.role === 'project_coordinator' || RH.profile.role === 'platform_operator'));
@@ -3071,6 +3319,22 @@ function rhCrossHotel(){
 function rhHotelName(id){
   const h = (DATA.hotels||[]).find(x=>x.id===id);
   return h ? h.name : '—';
+}
+function rhWoStageIndex(status){
+  if(status==='draft') return 0;
+  if(status==='sent') return 1;
+  if(status==='in_production'||status==='ready') return 2;
+  if(status==='shipped') return 3;
+  if(status==='in_sharm') return 4;
+  if(status==='installed'||status==='delivered') return 5;
+  return -1;
+}
+function rhWoStageBar(status){
+  const labels=['حصر','تصميم','مصنع','شحن','وصل شرم','تركيب'], current=rhWoStageIndex(status);
+  return '<div class="wo-stage" role="img" aria-label="مراحل أمر الشغل: '+labels.join('، ')+'">'+labels.map((label,i)=>{
+    const done=current>=0&&i<current, active=current===i, cls=done?'done':active?'current':'';
+    return '<div class="wo-stage-step '+cls+'"><span class="wo-stage-dot">'+(done?'✓':String(i+1))+'</span><span>'+label+'</span></div>';
+  }).join('')+'</div>';
 }
 function renderProjects(){
   const box = $('#projectsTable');
@@ -3109,7 +3373,7 @@ function renderProjects(){
             <td data-label="كود المشروع"><strong>${p.code}</strong></td>
             <td data-label="الاسم">${p.title_ar || '—'}</td>
             <td data-label="طلب الشراء">${p.po_reference || '—'}</td>
-            <td data-label="أوامر الشغل">${wos.length}</td>
+            <td data-label="أوامر الشغل"><div>${wos.length}</div>${wos.length ? '<div class="project-stage-cell">' + rhWoStageBar(wos.slice().sort((a,b)=>String(b.updated_at||b.created_at||'').localeCompare(String(a.updated_at||a.created_at||'')))[0].status) + '</div>' : ''}</td>
             <td data-label="الحالة"><span class="badge ${p.status==='delivered'?'b-green':''}"><span class="dot"></span>${PROJ_STATUS_AR[p.status]||p.status}</span></td>
             <td data-label="أقرب تسليم">${next ? rhDueCell(next.promised_delivery_at) : '—'}</td>
             <td data-label="إجراء"><button class="mini-btn" onclick="openProject('${p.id}')">فتح</button></td>
@@ -3146,6 +3410,7 @@ async function openProject(id){
             <span class="badge ${w.status==='delivered'?'b-green':''}"><span class="dot"></span>${WO_STATUS_AR[w.status]||w.status}</span>
           </div>
           <div class="info-desc" style="margin-top:6px">ميعاد التسليم: ${w.promised_delivery_at || '—'} · ${rhDueCell(w.promised_delivery_at)}</div>
+          ${rhWoStageBar(w.status)}
           ${w.sent_at ? `<div class="info-desc">أُرسل للمصنع: ${rhDate(w.sent_at)}${w.sent_to ? ' — ' + w.sent_to : ''}</div>` : ''}
           ${rhWoItemsTable(w.id)}
           <div style="margin-top:8px;display:flex;gap:6px;flex-wrap:wrap">
@@ -3179,8 +3444,68 @@ function rhWoItemsTable(wid){
       <td>${i.quantity || 1}</td>
     </tr>`).join('')}</tbody></table></div>`;
 }
+function rhCanManageTeam(){
+  if(rhNeedAuth()) return false;
+  if(RH.live && (!RH.profile || !['platform_operator','hotel_manager'].includes(RH.profile.role))){
+    toast('مش مسموح لحسابك بإدارة أعضاء الفريق');
+    return false;
+  }
+  return true;
+}
+function rhCanManageTeamMember(member){
+  if(!rhCanManageTeam() || !member) return false;
+  if(RH.profile && member._id===RH.profile.id){ toast('لا يمكن تعديل حسابك من إدارة الفريق'); return false; }
+  if(RH.live && RH.profile.role==='hotel_manager' && !['survey_engineer','installation_technician','project_coordinator'].includes(member._role)){
+    toast('مدير الفندق يقدر يدير المهندسين والفنيين ومنسّقي المشاريع فقط');
+    return false;
+  }
+  return true;
+}
+function rhCanManageHotels(){
+  if(rhNeedAuth()) return false;
+  if(RH.live && (!RH.profile || RH.profile.role!=='platform_operator')){
+    toast('إدارة الفنادق متاحة لمشغّل المنصة فقط');
+    return false;
+  }
+  return true;
+}
+function rhCanEditAssets(){
+  if(rhNeedAuth()) return false;
+  if(RH.live && (!RH.profile || !['platform_operator','hotel_manager','survey_engineer'].includes(RH.profile.role))){
+    toast('مش مسموح لحسابك بتعديل بيانات الأصول');
+    return false;
+  }
+  return true;
+}
+
+function rhCanUploadAssetPhotos(){
+  if(rhNeedAuth()) return false;
+  if(RH.live && (!RH.profile || !['platform_operator','hotel_manager','survey_engineer','installation_technician'].includes(RH.profile.role))){
+    toast('مش مسموح لحسابك برفع صور الأصول');
+    return false;
+  }
+  return true;
+}
+function rhCanUpdateTasks(){
+  if(rhNeedAuth()) return false;
+  if(RH.live && (!RH.profile || !['platform_operator','hotel_manager','survey_engineer','installation_technician'].includes(RH.profile.role))){
+    toast('مش مسموح لحسابك بتحديث المهام');
+    return false;
+  }
+  return true;
+}
+
+function rhCanManageProjectOps(){
+  if(rhNeedAuth()) return false;
+  if(RH.live && (!RH.profile || !['platform_operator','hotel_manager','project_coordinator'].includes(RH.profile.role))){
+    toast('مش مسموح لحسابك بإدارة المشاريع وأوامر الشغل');
+    return false;
+  }
+  return true;
+}
+
 function openWoItemModal(wid){
-  if(rhNeedAuth()) return;
+  if(!rhCanManageProjectOps()) return;
   openModal(`
     <div class="modal-head">
       <div class="modal-title">بند جديد على أمر الشغل</div>
@@ -3205,7 +3530,7 @@ function openWoItemModal(wid){
   `);
 }
 async function saveWoItem(wid){
-  if(rhNeedAuth()) return;
+  if(!rhCanManageProjectOps()) return;
   const desc = (($('#wiDesc')||{}).value||'').trim();
   if(!desc){ toast('اكتب وصف البند'); return; }
   try{
@@ -3309,7 +3634,7 @@ function rhPrintWo(wid){
 }
 
 async function setWoStatus(id, status){
-  if(rhNeedAuth()) return;
+  if(!rhCanManageProjectOps()) return;
   try{
     await rhPatch('work_orders?id=eq.' + id, {status: status, updated_at: new Date().toISOString()});
     await rhPost('work_order_events', {work_order_id: id, status: status, actor: RH.profile ? RH.profile.id : null, actor_label: RH.profile ? (RH.profile.full_name || RH.profile.email) : null});
@@ -3322,7 +3647,7 @@ async function setWoStatus(id, status){
 }
 
 function openProjectModal(){
-  if(rhNeedAuth()) return;
+  if(!rhCanManageProjectOps()) return;
   const reqs = (DATA.purchase||[]).filter(r=>r._status==='approved' || r._status==='ordered');
   openModal(`
     <div class="modal-head">
@@ -3356,7 +3681,7 @@ function openProjectModal(){
 }
 
 async function saveProject(){
-  if(rhNeedAuth()) return;
+  if(!rhCanManageProjectOps()) return;
   const code = ($('#prCode') && $('#prCode').value || '').trim();
   if(!code){ toast('اكتب كود المشروع'); return; }
   try{
@@ -3376,7 +3701,7 @@ async function saveProject(){
 }
 
 function openWoModal(projectId, woId){
-  if(rhNeedAuth()) return;
+  if(!rhCanManageProjectOps()) return;
   const w = woId ? (DATA.workOrders||[]).find(x=>x.id===woId) : null;
   openModal(`
     <div class="modal-head">
@@ -3401,7 +3726,7 @@ function openWoModal(projectId, woId){
 }
 
 async function saveWo(projectId, woId){
-  if(rhNeedAuth()) return;
+  if(!rhCanManageProjectOps()) return;
   const body = {
     promised_delivery_at: ($('#woPromised')||{}).value || null,
     expected_ready_at: ($('#woReady')||{}).value || null,
@@ -3894,15 +4219,21 @@ async function rhRefresh(){
   RH.session = j; localStorage.setItem('rh_sb_session', JSON.stringify(j)); return j;
 }
 
-async function rhGetAll(path){
+async function rhGetAll(path, retry){
   const out = [];
-  for(let page=0; page<12; page++){
+  const maxPages = 100;
+  for(let page=0; page<maxPages; page++){
     const from = page*1000, to = from+999;
     const r = await fetch(RH.url + '/rest/v1/' + path, {headers: Object.assign(rhHdr(RH.session && RH.session.access_token), {'Range-Unit':'items','Range': from+'-'+to})});
+    if(r.status === 401 && !retry){
+      await rhRefresh();
+      return rhGetAll(path, true);
+    }
     if(!r.ok) throw new Error('قراءة البيانات فشلت (' + r.status + ')');
     const rows = await r.json();
     out.push.apply(out, rows);
-    if(rows.length < 1000) break;
+    if(rows.length < 1000) return out;
+    if(page === maxPages-1) throw new Error('تحميل البيانات تجاوز الحد الآمن للصفحات؛ لم يتم اعتماد نتيجة ناقصة.');
   }
   return out;
 }
@@ -3933,7 +4264,7 @@ async function rhPost(path, body, retry){
   return await r.json().catch(()=>[]);
 }
 async function rhSetTaskStatus(id, status){
-  if(rhNeedAuth()){ renderTasks(); return; }
+  if(!rhCanUpdateTasks()){ renderTasks(); return; }
   try{
     await rhPatch('tasks?id=eq.' + id, {status: status});
     const t = DATA.tasks.find(x=>x._id === id);
@@ -4054,6 +4385,7 @@ function renderSettings(){
 
 async function saveHotelSettings(){
   if(rhNeedAuth()) return;
+  if(RH.live && (!RH.profile || !['platform_operator','hotel_manager'].includes(RH.profile.role))){ toast('مش مسموح لحسابك بتعديل بيانات الفندق'); return; }
   const body = {
     name: ($('#setHName')||{}).value ? $('#setHName').value.trim() : undefined,
     city: ($('#setHCity')||{}).value ? $('#setHCity').value.trim() : undefined,
@@ -4166,7 +4498,7 @@ async function rhLoadLive(){
   DATA.assets = assets.map(a=>({
     id: a.code, name: a.name, location: zoneName[a.zone_id] || a.location || '—',
     condition: RH_ASSET_COND[a.status] || a.status, last: rhDate(a.updated_at || a.created_at),
-    _ts: a.updated_at || a.created_at,
+    _ts: a.updated_at || a.created_at, _aid: a.id, _hotelId: a.hotel_id || RH.hotelId,
     _wStart: a.warranty_start || null, _wMonths: a.warranty_months || null, _wEnd: a.warranty_end || null
   }));
   DATA.tasks = tasks.map(t=>({
@@ -4176,18 +4508,19 @@ async function rhLoadLive(){
     status: RH_TASK_STATUS[t.status] || t.status, due: t.due_at ? rhDate(t.due_at) : 'بدون ميعاد'
   }));
   DATA.maintenance = maint.map(m=>({
+    _id: m.id, _rawStatus: m.status, _createdAt: m.created_at || null, _hotelId: m.hotel_id || RH.hotelId,
     id: '#' + String(m.id).slice(0,6), sign: m.asset_id ? (assetName[m.asset_id] || '—') : '—',
     location: '—', status: RH_MAINT_STATUS[m.status] || m.status, priority: 'متوسطة'
   }));
   DATA.purchase = purch.map(p=>({
-    _id: p.id, _status: p.status,
+    _id: p.id, _status: p.status, _createdAt: p.created_at || null, _hotelId: p.hotel_id || RH.hotelId,
     id: p.request_number || '#' + String(p.id).slice(0,6),
     desc: p.reason || (p.purchase_request_items && p.purchase_request_items[0] && p.purchase_request_items[0].description) || 'طلب شراء',
     qty: (p.purchase_request_items || []).reduce((n,i)=>n + Number(i.quantity||0), 0),
     vendor: '—', status: RH_PURCH_STATUS[p.status] || p.status, due: rhDate(p.created_at)
   }));
   DATA.team = team.map(m=>({
-    _id: m.id,
+    _id: m.id, _role: m.role,
     name: m.full_name || m.email || '—', role: RH_ROLE_AR[m.role] || m.role,
     email: m.email || '—', status: m.active === false ? 'موقوف' : 'نشط',
     avatar: (m.full_name || m.email || '؟').trim().charAt(0)
@@ -4200,6 +4533,7 @@ async function rhLoadLive(){
   try{ DATA.hotels = await rhGet('hotels?select=id,name,city,organization_name,plan,status&order=created_at'); }catch(e){ DATA.hotels = []; }
   RH.zoneCount = zones.length;
   await rhLoadHotelAndPlans();
+  try{ rhRenderHomeBlocks(); }catch(e){}
   rhSetupHotelSwitch();
   const kpis = document.querySelectorAll('.kpi-val');
   if(kpis.length === 4){
@@ -4290,6 +4624,8 @@ function rhLogout(){
   if(typeof rhRealtimeStop === 'function') rhRealtimeStop();
   try{ localStorage.removeItem('rh_demo'); }catch(e){}
   RH.session = null; RH.profile = null; RH.live = false;
+  RH.hotelId = null; RH.switchedHotel = null; RH.hotel = null;
+  RH.hotelCols = {address:false, phone:false, logo_url:false, plan:false};
   localStorage.removeItem('rh_sb_session');
   const lo = document.getElementById('rhLogout'); if(lo) lo.remove();
   document.querySelectorAll('.rh-chip').forEach(n=>n.remove());
@@ -4320,7 +4656,8 @@ async function rhBoot(){
     const authProblem = /انتهت الجلسة|401|JWT|invalid_grant|refresh/i.test(msg);
     if(authProblem){
       try{ localStorage.removeItem('rh_sb_session'); }catch(e){}
-      RH.session = null;
+      RH.session = null; RH.profile = null; RH.live = false;
+      RH.hotelId = null; RH.switchedHotel = null; RH.hotel = null;
       rhShowLogin();
       const e = $('#rhErr'); if(e){ e.textContent = 'انتهت الجلسة، سجّل دخول تاني'; e.classList.add('show'); }
       return;
@@ -4340,6 +4677,7 @@ document.addEventListener('DOMContentLoaded', ()=>{
     if(!email || !pass){ if(err){ err.textContent = 'اكتب البريد وكلمة المرور'; err.classList.add('show'); } return; }
     btn.disabled = true; btn.textContent = 'جاري الدخول…';
     try{
+      RH.hotelId = null; RH.switchedHotel = null; RH.hotel = null;
       await rhToken(email, pass);
       await rhLoadLive();
       rhApplyIdentity();
