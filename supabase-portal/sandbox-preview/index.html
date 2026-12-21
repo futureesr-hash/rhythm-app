@@ -5257,6 +5257,7 @@ async function rhLoadLive(){
     rhGet('profiles?select=*' + (RH.hotelId ? '&hotel_id=eq.' + RH.hotelId : '') + '&order=full_name')
   ]);
   RH.rawTasks = tasks; RH.rawMaint = maint; RH.rawPurch = purch; RH.rawAssets = assets;
+  try{ rhRenderNextStep(); }catch(e){}
   let visits = [];
   try{ visits = await rhGet('survey_visits?select=*' + hid + '&order=visited_at.desc&limit=200'); }catch(e){ visits = []; }
   DATA.visits = visits;
