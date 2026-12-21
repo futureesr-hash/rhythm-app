@@ -5450,6 +5450,10 @@ async function rhLoadLive(){
     try{ await rhPatch('profiles?id=eq.' + RH.session.user.id, {hotel_id:null}); RH.profile.hotel_id = null; }catch(e){}
   }
   if(!RH.switchedHotel) RH.hotelId = RH.profile.hotel_id;
+  /* مشغّل المنصة ملفه مش مربوط بفندق: نختار أول فندق للعرض بس، من غير ما نكتبه في الملف */
+  if(!RH.hotelId){
+    try{ const _hs = await rhGet('hotels?select=id&order=created_at&limit=1'); if(_hs.length) RH.hotelId = _hs[0].id; }catch(e){}
+  }
   const hid = RH.hotelId ? '&hotel_id=eq.' + RH.hotelId : '';
   const hidWork = (RH.profile && RH.profile.role === 'project_coordinator') ? '' : hid;
   const [zones, assets, tasks, maint, purch, reports, projects, workOrders, team] = await Promise.all([
