@@ -1407,13 +1407,17 @@ function renderSurvey(){
   const qtyOf = x => Number(x._qty || 1) || 1;
   const totalSigns = all.reduce((n,x)=>n+qtyOf(x),0);
   const surveyed = all.filter(x=>x.status==='معتمد').reduce((n,x)=>n+qtyOf(x),0);
-  const pct = totalSigns ? Math.round(surveyed/totalSigns*100) : 0;
   const newN = all.filter(x=>x._requestType==='new').reduce((n,x)=>n+qtyOf(x),0);
   const missN = all.filter(x=>x._status==='planned').reduce((n,x)=>n+qtyOf(x),0);
+  const _visits = (DATA.visits||[]);
+  const _done = _visits.filter(v=>v.status==='completed').length;
+  const _sel = f.visit ? rhVisitObj(f.visit) : null;
+  const _pct = _visits.length ? Math.round(_done/_visits.length*100) : 0;
+  const _word = _sel ? (rhVisitStatus(_sel.id)==='completed' ? 'تم الحصر' : 'مفتوحة') : (_visits.length && _done===_visits.length ? 'تم الحصر' : 'جاري الحصر');
   if($('#surveyProgress')) $('#surveyProgress').innerHTML = `
     <div class="progress-card">
-      <div class="progress-head"><span>تم جرد ${surveyed} من ${totalSigns} لافتة</span><strong>${pct}%</strong></div>
-      <div class="progress-track"><div class="progress-fill" style="width:${pct}%"></div></div>
+      <div class="progress-head"><span>${_done} زيارة مكتملة من ${_visits.length}</span><strong>${_word}</strong></div>
+      <div class="progress-track"><div class="progress-fill" style="width:${_pct}%"></div></div>
       <div class="muted-small" style="margin-top:8px">${all.length} بند · ${totalSigns} لافتة — لافتات جديدة: ${newN} · لافتات قائمة: ${totalSigns-newN} · ناقصة/مطلوبة: ${missN}</div>
     </div>`;
   renderVisitsBar();
@@ -2297,7 +2301,7 @@ async function submitHotel(){
   try{
     const newId = await rhRpc('admin_create_hotel', {p_name: name, p_city: (document.getElementById('hCity').value||'').trim(), p_org: (document.getElementById('hOrg').value||'RHYTHM').trim()});
     try{
-      if(newId && !RH.hotelId){
+      if(newId && !RH.hotelId && !(RH.profile && RH.profile.role==='platform_operator')){
         await rhPatch('profiles?id=eq.' + RH.session.user.id, {hotel_id: newId});
         RH.hotelId = newId;
         if(RH.profile) RH.profile.hotel_id = newId;
@@ -2617,7 +2621,7 @@ function openDrawer(id, kind='survey'){
       <div class="info-row"><span class="k">النوع</span><span class="v">${rhEsc(row.type)}</span></div>
       ${row._condition ? `<div class="info-row"><span class="k">حالة اللافتة</span><span class="v">${rhEsc(row._condition)}</span></div>` : ''}
       ${row._notes ? `<div class="info-row"><span class="k">ملاحظات</span><span class="v">${rhEsc(row._notes)}</span></div>` : ''}
-      <div class="info-row"><span class="k">زيارة الحصر</span><span class="v">${row._visit ? rhEsc(rhVisitName(row._visit)) : '—'}</span></div>
+      <div class="info-row"><span class="k">زيارة الحصر</span><span class="v">${row._visit ? rhEsc(rhVisitName(row._visit)) + ' — ' + (rhVisitLocked(row._visit) ? 'تم الحصر' : 'مفتوحة') : '—'}</span></div>
       <div class="info-row"><span class="k">آخر تحديث</span><span class="v">${row.updated}</span></div>
     </div>
     <div class="drawer-section">
@@ -2627,11 +2631,16 @@ function openDrawer(id, kind='survey'){
       </div>
     </div>
   `;
-  $('#drawerFoot').innerHTML = `
-    <button class="btn-primary" onclick="openSignEdit('${id}')">تعديل البيانات</button>
-    <button class="btn-outline" onclick="openMaintenanceModal('${id}')">طلب صيانة</button>
-    <button class="btn-danger" onclick="confirmDeleteSign('${id}')">حذف</button>
-  `;
+  if(rhVisitLocked(row._visit) && !rhIsOperator()){
+    $('#drawerFoot').innerHTML = `<div class="muted-small" style="padding:4px 0;line-height:1.8">🔒 زيارة الحصر «${rhEsc(rhVisitName(row._visit))}» تم حصرها ومقفولة.<br>التعديل والحذف محتاجين «إعادة فتح» من مشغّل المنصة.</div>`;
+  }else{
+    $('#drawerFoot').innerHTML = `
+      <button class="btn-primary" onclick="openSignEdit('${id}')">تعديل البيانات</button>
+      <button class="btn-outline" onclick="openMaintenanceModal('${id}')">طلب صيانة</button>
+      <button class="btn-danger" onclick="confirmDeleteSign('${id}')">حذف</button>
+      ${rhVisitLocked(row._visit) && rhIsOperator() ? `<button class="btn-outline" onclick="reopenVisit('${row._visit}')">إعادة فتح زيارة الحصر</button>` : ''}
+    `;
+  }
 
   $('#drawerOverlay').classList.add('open');
   $('#drawer').classList.add('open');
@@ -2671,6 +2680,8 @@ async function approveSign(id){
 }
 
 function confirmDeleteSign(id){
+  const _r = (DATA.survey||[]).find(s=>s.id===id);
+  if(_r && rhVisitLocked(_r._visit) && !rhIsOperator()){ toast('الزيارة مقفولة بعد الحصر — محتاج إعادة فتح من مشغّل المنصة'); return; }
   openConfirmModal(
     'حذف اللافتة',
     `هل أنت متأكد من حذف اللافتة ${id}؟ لا يمكن التراجع عن هذا الإجراء.`,
@@ -2847,7 +2858,7 @@ function renderWizard(){
             <label>زيارة الحصر</label>
             <select id="wVisit">
               <option value="">بدون زيارة</option>
-              ${visits.map(v=>`<option value="${v.id}" ${d.visit===v.id?'selected':''}>${rhEsc(rhVisitName(v.id))} — ${rhDate(v.visited_at)}</option>`).join('')}
+              ${visits.filter(v=>v.status!=='completed').map(v=>`<option value="${v.id}" ${d.visit===v.id?'selected':''}>${rhEsc(rhVisitName(v.id))} — ${rhDate(v.visited_at)}</option>`).join('')}
             </select>
             <div class="muted-small">مش لاقي الزيارة؟ اقفل النافذة واعمل «زيارة حصر جديدة» الأول.</div>
           </div>
@@ -2990,6 +3001,7 @@ async function wizardSubmit(){
   let n = 1;
   while(used[('G-' + n).toUpperCase()]) n++;
   const newId = 'G-' + n;
+  if(d.visit && rhVisitLocked(d.visit)){ toast('زيارة الحصر دي مقفولة بعد الحصر — اختار زيارة مفتوحة أو اعمل زيارة جديدة'); if(btn){ btn.dataset.busy=''; btn.disabled=false; btn.textContent='إضافة اللافتة'; } return; }
   if(RH.live && RH.canWrite){
     try{
       const created = await rhPost('assets', {
@@ -3312,21 +3324,120 @@ function rhVisitName(id){ const v = rhVisitObj(id); if(!v) return '—'; const z
 function rhHotelPhase(){ const h=(DATA.hotels||[]).find(x=>x.id===RH.hotelId); return (h && h.status==='construction') ? 'new_construction' : 'existing'; }
 function rhVisitSignCount(id){ return (DATA.survey||[]).filter(r=>r._visit===id).length; }
 
+/* ---------- survey visit lifecycle: «تم الحصر» ---------- */
+const RH_VISIT_STATUS = {open:'مفتوحة', completed:'تم الحصر'};
+function rhIsOperator(){ return !!(RH.profile && RH.profile.role==='platform_operator'); }
+function rhVisitStatus(id){ const v = rhVisitObj(id); return (v && v.status) || 'open'; }
+function rhVisitQty(id){ return (DATA.survey||[]).filter(r=>r._visit===id).reduce((n,r)=>n+(Number(r._qty)||1),0); }
+function rhVisitLocked(id){ return !!id && rhVisitStatus(id)==='completed'; }
+function rhCompletedVisits(){ return (DATA.visits||[]).filter(v=>v.status==='completed'); }
+function rhSurveyGaps(visitId){
+  const rows = (DATA.survey||[]).filter(r=>!visitId || r._visit===visitId);
+  const g = {total:rows.length, size:0, material:0, qty:0, photo:0};
+  rows.forEach(r=>{
+    if(!r._w || !r._h) g.size++;
+    if(!r._material) g.material++;
+    if(!r._qty || Number(r._qty)<1) g.qty++;
+    if(!(r._photos && r._photos.length)) g.photo++;
+  });
+  return g;
+}
+function rhFirstGapSign(visitId){
+  const row = (DATA.survey||[]).find(r=>(!visitId || r._visit===visitId) && ((!r._w || !r._h) || !r._material || !(r._photos && r._photos.length)));
+  return row ? row.id : null;
+}
+function openVisitFinishModal(id){
+  const v = rhVisitObj(id);
+  if(!v){ toast('الزيارة مش موجودة'); return; }
+  if(rhVisitStatus(id)==='completed'){ toast('الزيارة دي متقفلة خلاص'); return; }
+  const g = rhSurveyGaps(id);
+  const gaps = [];
+  if(g.size) gaps.push(g.size + ' لافتة من غير مقاس (طول/عرض)');
+  if(g.material) gaps.push(g.material + ' لافتة من غير خامة');
+  if(g.qty) gaps.push(g.qty + ' لافتة من غير عدد');
+  if(g.photo) gaps.push(g.photo + ' لافتة من غير صورة');
+  const firstGap = rhFirstGapSign(id);
+  openModal(`
+    <div class="modal-head"><div class="modal-title">إنهاء الحصر — ${rhEsc(rhVisitName(id))}</div>
+      <button class="modal-close" type="button" onclick="closeModal()" aria-label="إغلاق">×</button></div>
+    <div class="modal-body">
+      <div class="info-desc" style="margin-bottom:10px">الزيارة فيها <b>${g.total}</b> بند · <b>${rhVisitQty(id)}</b> لافتة.</div>
+      ${gaps.length ? `<div style="background:#FDF0D5;border:1px solid #EAD9A8;color:#7A5A12;border-radius:10px;padding:10px 12px;font-size:13px;line-height:1.9;margin-bottom:12px">
+          <b>فيه نواقص قبل الإنهاء:</b><ul style="margin:6px 18px 0;padding:0">${gaps.map(x=>`<li>${rhEsc(x)}</li>`).join('')}</ul>
+        </div>` : `<div style="background:#E7F3EA;border:1px solid #CFE3D5;color:#2F6B45;border-radius:10px;padding:10px 12px;font-size:13px;margin-bottom:12px">كل البنود كاملة (مقاس وخامة وعدد وصورة). تقدر تنهي الحصر.</div>`}
+      <div class="muted-small">بعد الإنهاء الزيارة تتقفل: ممنوع إضافة أو تعديل لافتات فيها إلا بعد «إعادة فتح» من مشغّل المنصة.</div>
+    </div>
+    <div class="modal-foot">
+      <button class="btn-outline" onclick="closeModal()">إلغاء</button>
+      ${gaps.length && firstGap ? `<button class="btn-outline" onclick="closeModal();state.surveyFilters.visit='${id}';showPage('survey');setTimeout(function(){openDrawer('${firstGap}')},500)">كمّل الناقص</button>` : ''}
+      <button class="btn-primary" onclick="finishVisit('${id}',${gaps.length?'true':'false'})">${gaps.length?'إنهِ رغم كده':'إنهاء الحصر'}</button>
+    </div>
+  `);
+}
+async function finishVisit(id, force){
+  const v = rhVisitObj(id);
+  if(!v) return;
+  if(rhVisitStatus(id)==='completed'){ closeModal(); toast('الزيارة متقفلة خلاص'); return; }
+  const me = RH.session && RH.session.user && RH.session.user.id;
+  try{
+    await rhPatch('survey_visits?id=eq.' + id, {status:'completed', completed_at:new Date().toISOString(), completed_by: me || null});
+    try{ await rhPost('activity_log', {user_id: me || null, hotel_id: RH.hotelId, table_name:'survey_visits', row_id:id, action:'complete', notes: force ? 'إنهاء الحصر مع نواقص' : 'إنهاء الحصر'}); }catch(e){}
+    closeModal();
+    toast('تم الحصر — الزيارة اتقفلت');
+    await rhLoadLive();
+    if(state.page==='survey') renderSurvey();
+    try{ rhRenderNextStep(); }catch(e){}
+  }catch(e){ toast('تعذر إنهاء الحصر: ' + rhFriendly(e)); }
+}
+async function reopenVisit(id){
+  if(!rhIsOperator()){ toast('إعادة الفتح لمشغّل المنصة بس'); return; }
+  const me = RH.session && RH.session.user && RH.session.user.id;
+  try{
+    await rhPatch('survey_visits?id=eq.' + id, {status:'open', completed_at:null, completed_by:null});
+    try{ await rhPost('activity_log', {user_id: me || null, hotel_id: RH.hotelId, table_name:'survey_visits', row_id:id, action:'reopen', notes:'إعادة فتح زيارة حصر'}); }catch(e){}
+    toast('تمت إعادة فتح الزيارة');
+    await rhLoadLive();
+    if(state.page==='survey') renderSurvey();
+    try{ rhRenderNextStep(); }catch(e){}
+  }catch(e){ toast('تعذر إعادة الفتح: ' + rhFriendly(e)); }
+}
+
 /* ---------- survey visits strip ---------- */
 function renderVisitsBar(){
   const box = document.getElementById('surveyVisits');
   if(!box) return;
   const visits = (DATA.visits||[]).slice().sort((a,b)=>String(b.visited_at).localeCompare(String(a.visited_at)));
   const active = state.surveyFilters.visit || '';
+  const doneN = visits.filter(v=>v.status==='completed').length;
+  const op = rhIsOperator();
+  const rows = visits.map(v=>{
+    const st = rhVisitStatus(v.id);
+    const closed = st==='completed';
+    const badge = closed
+      ? '<span class="badge b-green"><span class="dot"></span>تم الحصر</span>'
+      : '<span class="badge b-yellow"><span class="dot"></span>مفتوحة</span>';
+    const act = closed
+      ? (op ? `<button class="mini-btn" type="button" onclick="reopenVisit('${v.id}')">إعادة فتح</button>` : '')
+      : `<button class="mini-btn" type="button" onclick="openVisitFinishModal('${v.id}')">إنهاء الحصر</button>`;
+    return `<div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap;padding:6px 0;border-bottom:1px solid #EEF0EC">
+      <strong style="font-size:12px">${rhEsc(rhVisitName(v.id))}</strong>
+      <span class="muted-small">${rhDate(v.visited_at)}</span>
+      ${badge}
+      <span class="muted-small">${rhVisitSignCount(v.id)} بند · ${rhVisitQty(v.id)} لافتة</span>
+      ${act}
+    </div>`;
+  }).join('');
   box.innerHTML = `
     <div class="filters" style="margin-bottom:10px;align-items:center">
       <strong style="font-size:13px">زيارات الحصر (${visits.length})</strong>
+      <span class="muted-small">${doneN} زيارة مكتملة من ${visits.length}</span>
       <button class="mini-btn" type="button" onclick="openVisitModal()">+ زيارة حصر جديدة</button>
       <select class="select" id="surveyVisitFilter" onchange="state.surveyFilters.visit=this.value; renderSurvey();">
         <option value="">كل الزيارات</option>
         ${visits.map(v=>`<option value="${v.id}" ${active===v.id?'selected':''}>${rhEsc(rhVisitName(v.id))} — ${rhDate(v.visited_at)} (${rhVisitSignCount(v.id)})</option>`).join('')}
       </select>
-    </div>`;
+    </div>
+    <div style="margin-bottom:10px">${rows || '<span class="muted-small">مفيش زيارات حصر مسجلة للفندق ده.</span>'}</div>`;
 }
 
 function openVisitModal(){
@@ -3425,6 +3536,7 @@ async function submitVisit(){
 function openSignEdit(code){
   const r = (DATA.survey||[]).find(x=>x.id===code);
   if(!r || !r._aid) return;
+  if(rhVisitLocked(r._visit) && !rhIsOperator()){ toast('زيارة الحصر «' + rhVisitName(r._visit) + '» تم حصرها ومقفولة — مشغّل المنصة بس يقدر يعدّل بعد كده'); return; }
   const visits = (DATA.visits||[]);
   openModal(`
     <div class="modal-head">
@@ -3473,6 +3585,8 @@ function openSignEdit(code){
 
 async function submitSignEdit(assetId){
   if(rhNeedAuth()) return;
+  const _cur = (DATA.survey||[]).find(x=>x._aid===assetId);
+  if(_cur && rhVisitLocked(_cur._visit) && !rhIsOperator()){ toast('الزيارة مقفولة بعد الحصر — محتاج إعادة فتح من مشغّل المنصة'); return; }
   const val = id => ((document.getElementById(id)||{}).value || '').trim();
   const num = id => { const v = val(id); return v === '' ? null : Number(v); };
   const body = {
@@ -3525,6 +3639,7 @@ function rhReportHeader(p, subtitle){
     <div class="rp-hotel">${rhEsc(p.hotel)}</div>
     <div class="rp-sub">${rhEsc(subtitle)}</div>
     <div class="rp-meta">${rhEsc(RH_PHASE_AR[p.phase] || '')} · ${rhEsc(p.date)}${p.visitLabel ? ' · ' + rhEsc(p.visitLabel) : ''}</div>
+    ${p.temp ? '<div style="margin-top:8px;background:#FDF0D5;border:1px solid #EAD9A8;color:#7A5A12;border-radius:8px;padding:8px 10px;font-size:11px;font-weight:700">تقرير مؤقت — زيارة الحصر لسه مفتوحة (لم يُنهَ الحصر). الأرقام قابلة للتغيير لحد ما الزيارة تتقفل.</div>' : ''}
   </div>`;
 }
 
@@ -3659,6 +3774,7 @@ async function generateManagementReport(){
     hotel: reportHotelName(), phase: rhHotelPhase(),
     date: rhToday(),
     visitLabel: v ? (rhVisitName(v.id) + ' — ' + rhDate(v.visited_at)) : '',
+    temp: !!(v && v.status!=='completed'),
     items: chosen
   };
   rhPrintDoc('تقرير الإدارة — ' + p.hotel, mgmtHTML(p));
@@ -3971,7 +4087,7 @@ function rhStepState(){
   const warr = (DATA.assets||[]).filter(a=>a._wEnd).length;
   return {
     hotel: !!(h.name && h.city && (h.organization_name || h.org)),
-    zones: zones>0, visit: visits>0, report: reports>0,
+    zones: zones>0, visit: (DATA.visits||[]).some(v=>v.status==='completed'), report: reports>0,
     project: projects>0, wo: wos>0, care: (maint>0 || warr>0)
   };
 }
@@ -3988,7 +4104,7 @@ function rhRenderNextStep(){
     const bg = done ? '#E7F3EA' : (isNext ? '#FDF3D8' : '#F1F3F1');
     const fg = done ? '#2F6B45' : (isNext ? '#8A6A15' : '#7b8a80');
     const mark = done ? '✓' : (isNext ? '●' : '○');
-    return `<span style="display:inline-flex;align-items:center;gap:6px;background:${bg};color:${fg};border-radius:999px;padding:6px 12px;font-size:12px;font-weight:700;margin:0 0 8px 8px">${mark} ${i+1}. ${x.label}</span>`;
+    return `<span style="display:inline-flex;align-items:center;gap:6px;background:${bg};color:${fg};border-radius:999px;padding:6px 12px;font-size:12px;font-weight:700;margin:0 0 8px 8px">${mark} ${i+1}. ${x.k==='visit' && done ? 'زيارة حصر (تم الحصر)' : x.label}</span>`;
   }).join('');
   const next = nextIdx===-1 ? null : RH_JOURNEY[nextIdx];
   const cta = next
@@ -5329,6 +5445,10 @@ async function rhLoadLive(){
   Object.keys(DATA).forEach(k=>{ if(Array.isArray(DATA[k])) DATA[k] = []; });
   RH.profile = (await rhGet('profiles?id=eq.' + RH.session.user.id + '&select=*'))[0] || null;
   if(!RH.profile) throw new Error('مفيش ملف شخصي للحساب ده. كلّم مدير الفندق.');
+  /* مشغّل المنصة لازم يشوف كل الفنادق: لو ملفه متعلّق بفندق واحد، نفكّه */
+  if(RH.profile.role==='platform_operator' && RH.profile.hotel_id){
+    try{ await rhPatch('profiles?id=eq.' + RH.session.user.id, {hotel_id:null}); RH.profile.hotel_id = null; }catch(e){}
+  }
   if(!RH.switchedHotel) RH.hotelId = RH.profile.hotel_id;
   const hid = RH.hotelId ? '&hotel_id=eq.' + RH.hotelId : '';
   const hidWork = (RH.profile && RH.profile.role === 'project_coordinator') ? '' : hid;
