@@ -5503,6 +5503,7 @@ async function rhLoadLive(){
   DATA.assets = assets.map(a=>({
     id: a.code, name: a.name, location: zoneName[a.zone_id] || a.location || '—',
     condition: RH_ASSET_COND[a.status] || a.status, last: lastMaintByAsset[a.id] ? rhDate(lastMaintByAsset[a.id]) : '—',
+    _qty: Number(a.quantity || 1) || 1,
     _ts: a.updated_at || a.created_at,
     _wStart: a.warranty_start || null, _wMonths: a.warranty_months || null, _wEnd: a.warranty_end || null
   }));
