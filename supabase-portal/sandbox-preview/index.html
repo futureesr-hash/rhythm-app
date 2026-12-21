@@ -2467,24 +2467,46 @@ function closeDrawer(){
   currentDrawerSignId = null;
 }
 
-function approveSign(id){
+async function rhEnsureVisit(visitId){
+  if(visitId) return visitId;
+  const me = RH.session && RH.session.user && RH.session.user.id;
+  const today = new Date().toISOString().slice(0,10);
+  const existing = (DATA.visits||[]).find(v=>v.tour_name==='زيارة عامة' && String(v.visited_at||'').slice(0,10)===today);
+  if(existing) return existing.id;
+  const created = await rhPost('survey_visits', {
+    hotel_id: RH.hotelId, zone_id: null, tour_name: 'زيارة عامة', phase: 'existing',
+    visited_at: today, visited_by: me, visitor_name: (RH.profile && (RH.profile.full_name||RH.profile.email)) || 'النظام',
+    notes: 'زيارة اتفتحت تلقائيًا وقت حفظ لافتة من غير زيارة', status: 'open'
+  });
+  return (created && created[0] && created[0].id) || null;
+}
+
+async function approveSign(id){
   const row = DATA.survey.find(s=>s.id===id);
-  if(row){ row.status = 'معتمد'; }
-  toast(`تم اعتماد اللافتة ${id}`);
-  closeDrawer();
-  renderSurvey();
+  if(!row || !row._aid){ toast('اللافتة مش محمّلة من الداتابيز'); return; }
+  try{
+    await rhPatch('assets?id=eq.' + row._aid, {status: 'active'});
+    await rhLoadLive();
+    toast(`تم اعتماد اللافتة ${id}`);
+    closeDrawer();
+    if(state.page==='survey') renderSurvey();
+  }catch(e){ toast('تعذر اعتماد اللافتة: ' + rhFriendly(e)); }
 }
 
 function confirmDeleteSign(id){
   openConfirmModal(
     'حذف اللافتة',
     `هل أنت متأكد من حذف اللافتة ${id}؟ لا يمكن التراجع عن هذا الإجراء.`,
-    ()=>{
-      const idx = DATA.survey.findIndex(s=>s.id===id);
-      if(idx>-1) DATA.survey.splice(idx,1);
-      toast(`تم حذف اللافتة ${id}`);
-      closeDrawer();
-      renderSurvey();
+    async ()=>{
+      const row = DATA.survey.find(s=>s.id===id);
+      if(!row || !row._aid){ toast('اللافتة مش محمّلة من الداتابيز'); return; }
+      try{
+        await rhDelete('assets?id=eq.' + row._aid + '&hotel_id=eq.' + RH.hotelId);
+        await rhLoadLive();
+        toast(`تم حذف اللافتة ${id}`);
+        closeDrawer();
+        if(state.page==='survey') renderSurvey();
+      }catch(e){ toast('تعذر حذف اللافتة: ' + rhFriendly(e)); }
     }
   );
 }
@@ -2808,7 +2830,7 @@ async function wizardSubmit(){
         material: d.material || null,
         priority: ({'عاجلة':'urgent','عالية':'high','متوسطة':'normal','منخفضة':'low'})[d.priority] || 'normal',
         request_type: d.reqType || 'existing',
-        survey_visit_id: d.visit || null
+        survey_visit_id: await rhEnsureVisit(d.visit)
       });
       const assetId = (created && created[0] && created[0].id) || null;
       if(assetId && WIZ_PHOTOS.length){
@@ -4056,7 +4078,7 @@ function openProjectModal(){
     <div class="modal-body">
       ${rhCrossHotel() ? `<label class="field-label">الفندق</label>
       <select class="input" id="prHotel">
-        ${(DATA.hotels||[]).map(h=>`<option value="${h.id}">${h.name}</option>`).join('')}
+        ${(DATA.hotels||[]).map(h=>`<option value="${h.id}" ${h.id===RH.hotelId?'selected':''}>${h.name}</option>`).join('')}
       </select>` : ''}
       <label class="field-label">كود المشروع (كود عمر)</label>
       <input class="input" id="prCode" placeholder="RSG-26-014">
@@ -4683,6 +4705,14 @@ async function rhPatch(path, body, retry){
   if(!r.ok){ const j = await r.json().catch(()=>({})); throw new Error(j.message || ('HTTP ' + r.status)); }
   return await r.json().catch(()=>[]);
 }
+async function rhDelete(path, retry){
+  if(!rhAuthed()) throw new Error('demo-mode');
+  const tok = RH.session && RH.session.access_token;
+  const r = await fetch(RH.url + '/rest/v1/' + path, {method:'DELETE', headers: rhHdr(tok)});
+  if(r.status === 401 && !retry){ await rhRefresh(); return rhDelete(path, true); }
+  if(!r.ok){ const j = await r.json().catch(()=>({})); throw new Error(j.message || ('HTTP ' + r.status)); }
+  return true;
+}
 async function rhPost(path, body, retry){
   if(!rhAuthed()) throw new Error('demo-mode');
   const tok = RH.session && RH.session.access_token;
@@ -4753,11 +4783,19 @@ async function mShowPhotos(id){
   `);
 }
 
+const RH_MAINT_FLOW = {open:['scheduled','in_progress','cancelled'], scheduled:['in_progress','cancelled'], in_progress:['completed','cancelled'], completed:['closed'], closed:[], cancelled:[]};
 async function rhSetMaintStatus(id, status){
   if(rhNeedAuth()){ renderMaintenance(); return; }
+  const curRow = (DATA.maintenance||[]).find(x=>x._id===id) || {};
+  const cur = curRow._status || '';
+  const allowed = RH_MAINT_FLOW[cur] || [];
+  if(cur && cur !== status && allowed.indexOf(status) === -1){
+    toast('مينفعش تنقل من «' + (RH_MAINT_STATUS[cur]||cur) + '» لـ«' + (RH_MAINT_STATUS[status]||status) + '»');
+    renderMaintenance();
+    return;
+  }
   const body = {status: status};
   if(status === 'completed') body.completed_at = new Date().toISOString();
-  if(status === 'open') body.completed_at = null;
   try{
     await rhPatch('maintenance?id=eq.' + id, body);
     const m = DATA.maintenance.find(x=>x._id === id);
@@ -5041,7 +5079,7 @@ async function rhLoadLive(){
     rhGetAll('assets?select=*' + hid + '&order=code'),
     rhGet('tasks?select=*' + hid + '&order=created_at.desc&limit=200'),
     rhGet('maintenance?select=*' + hid + '&order=created_at.desc&limit=200'),
-    rhGet('purchase_requests?select=*,purchase_request_items(*)&order=created_at.desc&limit=200'),
+    rhGet('purchase_requests?select=*,purchase_request_items(*)' + hid + '&order=created_at.desc&limit=200'),
     rhGet('reports?select=*' + hid + '&order=created_at.desc&limit=50'),
     rhGet('projects?select=*' + hidWork + '&order=created_at.desc&limit=200'),
     rhGet('work_orders?select=*' + hidWork + '&order=created_at.desc&limit=200'),
