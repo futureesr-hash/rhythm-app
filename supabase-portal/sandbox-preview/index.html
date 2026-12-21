@@ -818,6 +818,7 @@ thead th{position:sticky;top:64px;background:#F0F4EC;z-index:3}
     </div>
 
     <div id="surveyProgress"></div>
+    <div id="surveyVisits"></div>
     <div class="filters">
       <select class="select" id="surveyDate" onchange="setDateRange('survey', this.value)">
         <option value="">كل التواريخ</option>
@@ -842,6 +843,11 @@ thead th{position:sticky;top:64px;background:#F0F4EC;z-index:3}
       <select class="select" data-filter="survey" data-key="priority">
         <option value="">كل الأولويات</option>
         <option>عالية</option><option>متوسطة</option><option>منخفضة</option>
+      </select>
+      <select class="select" data-filter="survey" data-key="reqType">
+        <option value="">كل الطلبات</option>
+        <option value="new">لافتة جديدة</option>
+        <option value="existing">لافتة قائمة</option>
       </select>
       <select class="select" data-filter="survey" data-key="type">
         <option value="">كل الأنواع</option>
@@ -978,6 +984,21 @@ thead th{position:sticky;top:64px;background:#F0F4EC;z-index:3}
         <p class="page-desc">تقارير جاهزة للتنزيل أو التوليد الفوري.</p>
       </div>
     </div>
+
+    <div class="info-grid" style="margin-bottom:16px">
+      <div class="info-card">
+        <div class="info-title">تقرير الإدارة — من الحصر</div>
+        <div class="info-desc">كل لافتة ببيانها: المقاس والخامة والعدد والحالة والملاحظات والصورة، مقسّم بالمناطق. يتحفظ كمسودة.</div>
+        <button class="btn-primary" type="button" onclick="generateManagementReport()">توليد مسودة التقرير</button>
+      </div>
+      <div class="info-card">
+        <div class="info-title">طلب عرض سعر — للمورد</div>
+        <div class="info-desc">بنود اللافتات الجديدة برقم عرض وأعمدة سعر فاضية للمورد. يتحفظ كمسودة، ومفيش إرسال لأي حد.</div>
+        <button class="btn-primary" type="button" onclick="openQuoteModal()">توليد مسودة الطلب</button>
+      </div>
+    </div>
+
+    <div class="table-card" style="margin-bottom:16px"><div id="reportDrafts"></div></div>
 
     <div class="chart-card">
       <div class="chart-head">
@@ -1226,7 +1247,7 @@ const DATA_SEED = JSON.parse(JSON.stringify(DATA));
 const state = {
   page: 'home',
   role: 'manager',
-  surveyFilters: {area:'', status:'', priority:'', type:''},
+  surveyFilters: {area:'', status:'', priority:'', type:'', reqType:'', visit:''},
   surveySearch: '',
   assetsFilters: {location:'', condition:''},
   assetsSearch: '',
@@ -1337,7 +1358,7 @@ function renderPage(name){
   else if(name==='activity') renderActivity();
   else if(name==='hotels') renderHotels();
   else if(name==='team') renderTeam();
-  else if(name==='reports') renderReportChart();
+  else if(name==='reports'){ renderReportChart(); renderReportDrafts(); }
   else if(name==='settings') renderSettings();
   else if(name==='projects') renderProjects();
   else if(name==='subscription') renderSubscription();
@@ -1376,21 +1397,32 @@ function skeletonHTML(){
 ================================================================ */
 function renderSurvey(){
   const f = state.surveyFilters;
-  const surveyed = DATA.survey.filter(x=>x.status==='معتمد').length, totalSigns = DATA.survey.length;
+  const all = DATA.survey || [];
+  const surveyed = all.filter(x=>x.status==='معتمد').length, totalSigns = all.length;
   const pct = totalSigns ? Math.round(surveyed/totalSigns*100) : 0;
-  if($('#surveyProgress')) $('#surveyProgress').innerHTML = `<div class="progress-card"><div class="progress-head"><span>تم جرد ${surveyed} من ${totalSigns} لافتة</span><strong>${pct}%</strong></div><div class="progress-track"><div class="progress-fill" style="width:${pct}%"></div></div></div>`;
+  const newN = all.filter(x=>x._requestType==='new').length;
+  const missN = all.filter(x=>x._status==='planned').length;
+  if($('#surveyProgress')) $('#surveyProgress').innerHTML = `
+    <div class="progress-card">
+      <div class="progress-head"><span>تم جرد ${surveyed} من ${totalSigns} لافتة</span><strong>${pct}%</strong></div>
+      <div class="progress-track"><div class="progress-fill" style="width:${pct}%"></div></div>
+      <div class="muted-small" style="margin-top:8px">لافتات جديدة: ${newN} · لافتات قائمة: ${totalSigns-newN} · ناقصة/مطلوبة: ${missN}</div>
+    </div>`;
+  renderVisitsBar();
   const s = state.surveySearch.trim();
-  let rows = DATA.survey.filter(r=>{
+  let rows = all.filter(r=>{
     if(!dateMatch(r._ts,'survey')) return false;
     if(f.area && r.area !== f.area) return false;
     if(f.status && r.status !== f.status) return false;
     if(f.priority && r.priority !== f.priority) return false;
     if(f.type && r.type !== f.type) return false;
-    if(s && !(r.name.includes(s) || r.id.includes(s) || r.area.includes(s))) return false;
+    if(f.reqType && (r._requestType || 'existing') !== f.reqType) return false;
+    if(f.visit && r._visit !== f.visit) return false;
+    if(s && !(String(r.name).includes(s) || String(r.id).includes(s) || String(r.area).includes(s))) return false;
     return true;
   });
 
-  $('#surveyCount').innerHTML = `عرض <strong>${rows.length}</strong> من ${DATA.survey.length} لافتة`;
+  if($('#surveyCount')) $('#surveyCount').innerHTML = `عرض <strong>${rows.length}</strong> من ${all.length} لافتة`;
 
   const pg = paginate('survey', rows); rows = pg.slice;
   if(rows.length === 0){
@@ -1402,23 +1434,27 @@ function renderSurvey(){
     <table>
       <thead>
         <tr>
-          <th style="width:60px">صورة</th>
+          <th style="width:64px">كود</th>
           <th>اسم اللافتة</th>
           <th>المنطقة</th>
+          <th>المقاس (سم)</th>
+          <th>الخامة</th>
+          <th>العدد</th>
           <th>الحالة</th>
-          <th>الأولوية</th>
-          <th>النوع</th>
+          <th>نوع الطلب</th>
         </tr>
       </thead>
       <tbody>
         ${rows.map(r=>`
           <tr class="clickable" onclick="openDrawer('${r.id}')">
-            <td data-label="صورة"><div class="thumb">${r.id}</div></td>
-            <td data-label="اسم اللافتة">${r.name}</td>
-            <td data-label="المنطقة">${r.area}</td>
+            <td data-label="كود"><div class="thumb">${r.id}</div></td>
+            <td data-label="اسم اللافتة">${rhEsc(r.name)}${r._photos && r._photos.length ? ' <span class="muted-small">📷</span>' : ''}</td>
+            <td data-label="المنطقة">${rhEsc(r.area)}</td>
+            <td data-label="المقاس">${rhSizeTxt(r._w, r._h)}</td>
+            <td data-label="الخامة">${r._material ? rhEsc(r._material) : '<span style="color:var(--muted)">—</span>'}</td>
+            <td data-label="العدد">${r._qty || 1}</td>
             <td data-label="الحالة"><span class="badge ${badgeClass(r.status)}"><span class="dot"></span>${r.status}</span></td>
-            <td data-label="الأولوية">${r.priority}</td>
-            <td data-label="النوع">${r.type}</td>
+            <td data-label="نوع الطلب">${r._requestType==='new' ? '<span class="badge b-yellow"><span class="dot"></span>جديدة</span>' : '<span class="badge b-gray"><span class="dot"></span>قائمة</span>'}</td>
           </tr>
         `).join('')}
       </tbody>
@@ -2384,36 +2420,45 @@ function openDrawer(id, kind='survey'){
   }
 
   row = DATA.survey.find(s=>s.id===id);
+  if(!row) return;
   $('#drawerTitle').textContent = row.name;
   $('#drawerSub').textContent = `لافتة #${id} — ${row.area}`;
 
-  const tl = DATA.timelines[id] || [{text:'أضيفت اللافتة للنظام', time:'2024-10-01'}];
+  const tl = (DATA.timelines && DATA.timelines[id]) || [{text:'أضيفت اللافتة للحصر', time: row.updated || '—'}];
 
   $('#drawerBody').innerHTML = `
     <div class="big-photo">${id}</div>
     <div class="drawer-section">
-      <div class="drawer-section-title">التفاصيل</div>
-      <div class="info-row"><span class="k">المنطقة</span><span class="v">${row.area}</span></div>
+      <div class="drawer-section-title">بيانات الحصر</div>
+      <div class="info-row"><span class="k">المنطقة</span><span class="v">${rhEsc(row.area)}</span></div>
+      <div class="info-row"><span class="k">المقاس</span><span class="v">${rhSizeTxt(row._w, row._h)} سم</span></div>
+      <div class="info-row"><span class="k">الخامة</span><span class="v">${row._material ? rhEsc(row._material) : '—'}</span></div>
+      <div class="info-row"><span class="k">العدد</span><span class="v">${row._qty || 1}</span></div>
+      <div class="info-row"><span class="k">نوع الطلب</span><span class="v">${RH_REQ_TYPE[row._requestType] || '—'}</span></div>
       <div class="info-row"><span class="k">الحالة</span><span class="v"><span class="badge ${badgeClass(row.status)}"><span class="dot"></span>${row.status}</span></span></div>
-      <div class="info-row"><span class="k">الأولوية</span><span class="v">${row.priority}</span></div>
-      <div class="info-row"><span class="k">النوع</span><span class="v">${row.type}</span></div>
+      <div class="info-row"><span class="k">الأولوية</span><span class="v">${rhEsc(row.priority)}</span></div>
+      <div class="info-row"><span class="k">النوع</span><span class="v">${rhEsc(row.type)}</span></div>
+      ${row._condition ? `<div class="info-row"><span class="k">حالة اللافتة</span><span class="v">${rhEsc(row._condition)}</span></div>` : ''}
+      ${row._notes ? `<div class="info-row"><span class="k">ملاحظات</span><span class="v">${rhEsc(row._notes)}</span></div>` : ''}
+      <div class="info-row"><span class="k">زيارة الحصر</span><span class="v">${row._visit ? rhEsc(rhVisitName(row._visit)) : '—'}</span></div>
       <div class="info-row"><span class="k">آخر تحديث</span><span class="v">${row.updated}</span></div>
     </div>
     <div class="drawer-section">
       <div class="drawer-section-title">سجل التغييرات</div>
       <div class="timeline">
-        ${tl.map(t=>`<div class="timeline-item"><div class="timeline-text">${t.text}</div><div class="timeline-time">${t.time}</div></div>`).join('')}
+        ${tl.map(t=>`<div class="timeline-item"><div class="timeline-text">${rhEsc(t.text)}</div><div class="timeline-time">${rhEsc(t.time)}</div></div>`).join('')}
       </div>
     </div>
   `;
   $('#drawerFoot').innerHTML = `
-    <button class="btn-primary" onclick="approveSign('${id}')">اعتماد</button>
+    <button class="btn-primary" onclick="openSignEdit('${id}')">تعديل البيانات</button>
     <button class="btn-outline" onclick="openMaintenanceModal('${id}')">طلب صيانة</button>
     <button class="btn-danger" onclick="confirmDeleteSign('${id}')">حذف</button>
   `;
 
   $('#drawerOverlay').classList.add('open');
   $('#drawer').classList.add('open');
+  if(row._aid && typeof appendPhotoStrip === 'function'){ try{ appendPhotoStrip(row._aid); }catch(e){} }
 }
 
 function closeDrawer(){
@@ -2536,16 +2581,22 @@ function openConfirmModal(title, msg, onConfirm){
 function openWizard(){
   if(typeof WIZ_PHOTOS !== 'undefined') WIZ_PHOTOS.length = 0;
   state.wizardStep = 1;
-  state.wizardData = {name:'', area:'', type:'', priority:'', photo:null};
+  state.wizardData = {
+    name:'', area:'', type:'', priority:'متوسطة', photo:null,
+    reqType: rhHotelPhase()==='new_construction' ? 'new' : 'existing',
+    visit: state.surveyFilters.visit || '',
+    w:'', h:'', material:'', qty:1, notes:''
+  };
   renderWizard();
 }
 
 function renderWizard(){
   const step = state.wizardStep;
   const d = state.wizardData;
+  const visits = (DATA.visits||[]);
   openModal(`
     <div class="modal-head">
-      <div class="modal-title">إضافة لافتة جديدة</div>
+      <div class="modal-title">إضافة لافتة للحصر</div>
       <button class="modal-close" onclick="closeModal()" aria-label="إغلاق">
         <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>
       </button>
@@ -2559,12 +2610,12 @@ function renderWizard(){
         <div class="wizard-step-line"></div>
         <div class="wizard-step ${step===2?'active':''} ${step>2?'done':''}">
           <div class="wizard-step-num">${step>2?'✓':'2'}</div>
-          <span class="wizard-step-label">الموقع</span>
+          <span class="wizard-step-label">المواصفات</span>
         </div>
         <div class="wizard-step-line"></div>
         <div class="wizard-step ${step===3?'active':''}">
           <div class="wizard-step-num">3</div>
-          <span class="wizard-step-label">المراجعة</span>
+          <span class="wizard-step-label">صور ومراجعة</span>
         </div>
       </div>
 
@@ -2572,7 +2623,7 @@ function renderWizard(){
         <div class="wizard-pane active">
           <div class="field">
             <label>اسم اللافتة *</label>
-            <input type="text" id="wName" value="${d.name}" placeholder="مثال: لافتة المدخل الرئيسي">
+            <input type="text" id="wName" value="${rhEsc(d.name)}" placeholder="مثال: لافتة المدخل الرئيسي">
             <div class="err-msg">هذا الحقل مطلوب</div>
           </div>
           <div class="field">
@@ -2587,10 +2638,19 @@ function renderWizard(){
             <div class="err-msg">هذا الحقل مطلوب</div>
           </div>
           <div class="field">
-            <label>صور اللافتة (اختياري)</label>
-            <label class="photo-add"><input type="file" accept="image/*" multiple onchange="handlePhotoPick(this)"><span>+ إضافة صور</span></label>
-            <div class="wiz-photos" id="wPhotosPreview"></div>
-            <div class="muted-small">تتصغّر تلقائيًا لأقصى 1400px وتُرفع مع حفظ اللافتة.</div>
+            <label>نوع الطلب *</label>
+            <div class="radio-group" id="wReq">
+              <label class="radio-card ${d.reqType==='new'?'selected':''}"><input type="radio" name="wReq" value="new" ${d.reqType==='new'?'checked':''}> لافتة جديدة</label>
+              <label class="radio-card ${d.reqType==='existing'?'selected':''}"><input type="radio" name="wReq" value="existing" ${d.reqType!=='new'?'checked':''}> لافتة قائمة</label>
+            </div>
+          </div>
+          <div class="field">
+            <label>زيارة الحصر</label>
+            <select id="wVisit">
+              <option value="">بدون زيارة</option>
+              ${visits.map(v=>`<option value="${v.id}" ${d.visit===v.id?'selected':''}>${rhEsc(rhVisitName(v.id))} — ${rhDate(v.visited_at)}</option>`).join('')}
+            </select>
+            <div class="muted-small">مش لاقي الزيارة؟ اقفل النافذة واعمل «زيارة حصر جديدة» الأول.</div>
           </div>
         </div>
       `:''}
@@ -2608,29 +2668,48 @@ function renderWizard(){
           <div class="field">
             <label>الأولوية *</label>
             <div class="radio-group" id="wPriority">
-              <label class="radio-card ${d.priority==='عالية'?'selected':''}">
-                <input type="radio" name="wPrio" value="عالية" ${d.priority==='عالية'?'checked':''}> عالية
-              </label>
-              <label class="radio-card ${(!d.priority || d.priority==='متوسطة')?'selected':''}">
-                <input type="radio" name="wPrio" value="متوسطة" ${(!d.priority || d.priority==='متوسطة')?'checked':''}> متوسطة
-              </label>
-              <label class="radio-card ${d.priority==='منخفضة'?'selected':''}">
-                <input type="radio" name="wPrio" value="منخفضة" ${d.priority==='منخفضة'?'checked':''}> منخفضة
-              </label>
+              <label class="radio-card ${d.priority==='عاجلة'?'selected':''}"><input type="radio" name="wPrio" value="عاجلة" ${d.priority==='عاجلة'?'checked':''}> عاجلة</label>
+              <label class="radio-card ${d.priority==='عالية'?'selected':''}"><input type="radio" name="wPrio" value="عالية" ${d.priority==='عالية'?'checked':''}> عالية</label>
+              <label class="radio-card ${(!d.priority || d.priority==='متوسطة')?'selected':''}"><input type="radio" name="wPrio" value="متوسطة" ${(!d.priority || d.priority==='متوسطة')?'checked':''}> متوسطة</label>
+              <label class="radio-card ${d.priority==='منخفضة'?'selected':''}"><input type="radio" name="wPrio" value="منخفضة" ${d.priority==='منخفضة'?'checked':''}> منخفضة</label>
             </div>
             <div class="err-msg">اختر أولوية</div>
+          </div>
+          <div style="display:flex;gap:10px">
+            <div class="field" style="flex:1"><label>الطول (سم) *</label><input type="number" min="0" step="0.5" id="wW" value="${d.w}" placeholder="120"><div class="err-msg">مطلوب</div></div>
+            <div class="field" style="flex:1"><label>العرض (سم) *</label><input type="number" min="0" step="0.5" id="wH" value="${d.h}" placeholder="80"><div class="err-msg">مطلوب</div></div>
+            <div class="field" style="flex:1"><label>العدد *</label><input type="number" min="1" step="1" id="wQty" value="${d.qty||1}"><div class="err-msg">مطلوب</div></div>
+          </div>
+          <div class="field">
+            <label>الخامة *</label>
+            <input type="text" id="wMat" value="${rhEsc(d.material)}" placeholder="مثال: أكريليك 3 مم + ألومنيوم">
+            <div class="err-msg">هذا الحقل مطلوب</div>
+          </div>
+          <div class="field">
+            <label>ملاحظات حرة</label>
+            <input type="text" id="wNotes" value="${rhEsc(d.notes)}" placeholder="أي تفاصيل تفيد المصنع أو الإدارة">
           </div>
         </div>
       `:''}
 
       ${step===3?`
         <div class="wizard-pane active">
-          <div class="big-photo">${d.name ? d.name.slice(0,2) : '؟'}</div>
-          <div class="info-row"><span class="k">الاسم</span><span class="v">${d.name}</span></div>
-          <div class="info-row"><span class="k">النوع</span><span class="v">${d.type}</span></div>
-          <div class="info-row"><span class="k">المنطقة</span><span class="v">${d.area}</span></div>
-          <div class="info-row"><span class="k">الأولوية</span><span class="v">${d.priority}</span></div>
-          <div class="info-row"><span class="k">الحالة الابتدائية</span><span class="v"><span class="badge b-gray"><span class="dot"></span>غير مبدوء</span></span></div>
+          <div class="field">
+            <label>صور اللافتة (اختياري)</label>
+            <label class="photo-add"><input type="file" accept="image/*" multiple onchange="handlePhotoPick(this)"><span>+ إضافة صور</span></label>
+            <div class="wiz-photos" id="wPhotosPreview"></div>
+            <div class="muted-small">تتصغّر تلقائيًا لأقصى 1400px وتُرفع مع حفظ اللافتة.</div>
+          </div>
+          <div class="info-row"><span class="k">الاسم</span><span class="v">${rhEsc(d.name)}</span></div>
+          <div class="info-row"><span class="k">النوع</span><span class="v">${rhEsc(d.type)}</span></div>
+          <div class="info-row"><span class="k">نوع الطلب</span><span class="v">${RH_REQ_TYPE[d.reqType] || '—'}</span></div>
+          <div class="info-row"><span class="k">المنطقة</span><span class="v">${rhEsc(d.area)}</span></div>
+          <div class="info-row"><span class="k">المقاس</span><span class="v">${rhSizeTxt(d.w, d.h)} سم</span></div>
+          <div class="info-row"><span class="k">الخامة</span><span class="v">${rhEsc(d.material)}</span></div>
+          <div class="info-row"><span class="k">العدد</span><span class="v">${d.qty}</span></div>
+          <div class="info-row"><span class="k">الأولوية</span><span class="v">${rhEsc(d.priority)}</span></div>
+          <div class="info-row"><span class="k">زيارة الحصر</span><span class="v">${d.visit ? rhEsc(rhVisitName(d.visit)) : 'بدون زيارة'}</span></div>
+          ${d.notes ? `<div class="info-row"><span class="k">ملاحظات</span><span class="v">${rhEsc(d.notes)}</span></div>` : ''}
         </div>
       `:''}
     </div>
@@ -2650,6 +2729,7 @@ function renderWizard(){
       });
     });
   }
+  if(step===3 && typeof renderWizPhotos === 'function') renderWizPhotos();
 }
 
 function rhFocusError(sel){
@@ -2663,21 +2743,32 @@ function wizardNext(){
   if(step===1){
     const name = $('#wName').value.trim();
     const type = $('#wType').value;
+    const req = ($('input[name="wReq"]:checked')||{}).value || 'existing';
     let ok = true;
     if(!name){ $('#wName').closest('.field').classList.add('error'); ok=false; rhFocusError('#wName'); }
-    if(!type){ $('#wType').closest('.field').classList.add('error'); ok=false; if(!name) rhFocusError('#wType'); }
-    if(!ok){ if(!name) {} return; }
-    d.name = name; d.type = type;
+    if(!type){ $('#wType').closest('.field').classList.add('error'); ok=false; if(name) rhFocusError('#wType'); }
+    if(!ok) return;
+    d.name = name; d.type = type; d.reqType = req;
+    d.visit = ($('#wVisit')||{}).value || '';
     state.wizardStep = 2;
     renderWizard();
   } else if(step===2){
     const area = $('#wArea').value;
     const prio = $('input[name="wPrio"]:checked')?.value || '';
-    let ok = true;
-    if(!area){ $('#wArea').closest('.field').classList.add('error'); ok=false; }
-    if(!prio){ $('#wPriority').closest('.field').classList.add('error'); ok=false; }
-    if(!ok) return;
-    d.area = area; d.priority = prio;
+    const w = ($('#wW').value || '').trim(), h = ($('#wH').value || '').trim();
+    const qty = Number(($('#wQty').value || '1'));
+    const mat = ($('#wMat').value || '').trim();
+    let ok = true, first = null;
+    const bad = sel => { const f = $(sel).closest('.field'); if(f) f.classList.add('error'); if(!first) first = sel; ok = false; };
+    if(!area) bad('#wArea');
+    if(!prio) bad('#wPriority');
+    if(!w || !(Number(w) > 0)) bad('#wW');
+    if(!h || !(Number(h) > 0)) bad('#wH');
+    if(!qty || qty < 1) bad('#wQty');
+    if(!mat) bad('#wMat');
+    if(!ok){ if(first) rhFocusError(first); return; }
+    d.area = area; d.priority = prio; d.w = Number(w); d.h = Number(h);
+    d.qty = qty; d.material = mat; d.notes = ($('#wNotes').value || '').trim();
     state.wizardStep = 3;
     renderWizard();
   }
@@ -2709,8 +2800,15 @@ async function wizardSubmit(){
         name: d.name,
         category: d.type || 'إرشادية',
         location: d.area || null,
-        status: 'active',
-        notes: 'أولوية: ' + (d.priority || 'متوسطة')
+        status: d.reqType === 'new' ? 'planned' : 'active',
+        notes: d.notes || null,
+        quantity: d.qty || 1,
+        width_cm: d.w || null,
+        height_cm: d.h || null,
+        material: d.material || null,
+        priority: ({'عاجلة':'urgent','عالية':'high','متوسطة':'normal','منخفضة':'low'})[d.priority] || 'normal',
+        request_type: d.reqType || 'existing',
+        survey_visit_id: d.visit || null
       });
       const assetId = (created && created[0] && created[0].id) || null;
       if(assetId && WIZ_PHOTOS.length){
@@ -2720,8 +2818,9 @@ async function wizardSubmit(){
       WIZ_PHOTOS.length = 0;
       closeModal();
       toast('تمت إضافة اللافتة ' + newId);
+      await rhLoadLive();
       showPage('survey');
-      rhLoadLive().then(()=>{ if(state.page==='survey') renderSurvey(); }).catch(()=>{});
+      renderSurvey();
       return;
     }catch(e){
       if(btn){ btn.dataset.busy = ''; btn.disabled = false; btn.textContent = 'إضافة اللافتة'; }
@@ -2995,6 +3094,461 @@ async function changeMemberRole(idx, role){
 function generateReport(name){
   toast(`جاري توليد تقرير ${name}…`);
   setTimeout(()=>toast(`تقرير ${name} جاهز للتنزيل`), 1400);
+}
+
+/* ================================================================
+   SURVEY V2 — survey visits, full sign record, management report,
+   supplier quote draft (phases 1-2 of Kareem's model)
+================================================================ */
+const RH_REQ_TYPE = {new:'لافتة جديدة', existing:'لافتة قائمة'};
+const RH_PHASE_AR = {new_construction:'فندق تحت الإنشاء', existing:'فندق شغال'};
+const RH_PRI_AR = {urgent:'عاجلة', high:'عالية', normal:'متوسطة', low:'منخفضة'};
+const RH_COND_AR = {active:'سليمة', damaged:'تالفة', under_maintenance:'تحت الصيانة', retired:'مستبعدة', planned:'ناقصة / مطلوبة'};
+
+function rhToday(){ const d = new Date(); const p = n => String(n).padStart(2,'0'); return d.getFullYear() + '-' + p(d.getMonth()+1) + '-' + p(d.getDate()); }
+function rhEsc(t){ return String(t==null?'':t).replace(/[&<>"]/g, c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c])); }
+function rhSizeTxt(w,h){ if(!w && !h) return '—'; return (w||'—') + ' × ' + (h||'—'); }
+function rhVisitObj(id){ return (DATA.visits||[]).find(v=>v.id===id) || null; }
+function rhVisitName(id){ const v = rhVisitObj(id); if(!v) return '—'; const z=(RH.zones||[]).find(z=>z.id===v.zone_id); return v.tour_name || (z && z.name) || 'زيارة حصر'; }
+function rhHotelPhase(){ const h=(DATA.hotels||[]).find(x=>x.id===RH.hotelId); return (h && h.status==='construction') ? 'new_construction' : 'existing'; }
+function rhVisitSignCount(id){ return (DATA.survey||[]).filter(r=>r._visit===id).length; }
+
+/* ---------- survey visits strip ---------- */
+function renderVisitsBar(){
+  const box = document.getElementById('surveyVisits');
+  if(!box) return;
+  const visits = (DATA.visits||[]).slice().sort((a,b)=>String(b.visited_at).localeCompare(String(a.visited_at)));
+  const active = state.surveyFilters.visit || '';
+  box.innerHTML = `
+    <div class="filters" style="margin-bottom:10px;align-items:center">
+      <strong style="font-size:13px">زيارات الحصر (${visits.length})</strong>
+      <button class="mini-btn" type="button" onclick="openVisitModal()">+ زيارة حصر جديدة</button>
+      <select class="select" id="surveyVisitFilter" onchange="state.surveyFilters.visit=this.value; renderSurvey();">
+        <option value="">كل الزيارات</option>
+        ${visits.map(v=>`<option value="${v.id}" ${active===v.id?'selected':''}>${rhEsc(rhVisitName(v.id))} — ${rhDate(v.visited_at)} (${rhVisitSignCount(v.id)})</option>`).join('')}
+      </select>
+    </div>`;
+}
+
+function openVisitModal(){
+  if(rhNeedAuth()) return;
+  const zones = RH.zones || [];
+  const phase = rhHotelPhase();
+  const today = rhToday();
+  const me = (RH.profile && (RH.profile.full_name || RH.profile.email)) || '';
+  openModal(`
+    <div class="modal-head">
+      <div class="modal-title">زيارة حصر جديدة</div>
+      <button class="modal-close" type="button" onclick="closeModal()" aria-label="إغلاق">×</button>
+    </div>
+    <div class="modal-body">
+      <div class="field">
+        <label>المنطقة / الجولة *</label>
+        <select id="vZone">
+          <option value="">اختر المنطقة</option>
+          ${zones.map(z=>`<option value="${z.id}">${rhEsc(z.name)}</option>`).join('')}
+        </select>
+        <div class="err-msg">اختر المنطقة</div>
+      </div>
+      <div class="field">
+        <label>اسم الجولة (اختياري)</label>
+        <input type="text" id="vTour" placeholder="مثال: جولة الدور الأرضي">
+      </div>
+      <div class="field">
+        <label>مين حصر *</label>
+        <input type="text" id="vBy" value="${rhEsc(me)}" placeholder="اسم اللي عمل الحصر">
+        <div class="err-msg">اكتب اسم اللي حصر</div>
+      </div>
+      <div class="field">
+        <label>تاريخ الزيارة *</label>
+        <input type="date" id="vDate" value="${today}">
+      </div>
+      <div class="field">
+        <label>نوع الطلب *</label>
+        <div class="radio-group" id="vPhase">
+          <label class="radio-card ${phase==='new_construction'?'selected':''}"><input type="radio" name="vPh" value="new_construction" ${phase==='new_construction'?'checked':''}> فندق تحت الإنشاء</label>
+          <label class="radio-card ${phase==='existing'?'selected':''}"><input type="radio" name="vPh" value="existing" ${phase==='existing'?'checked':''}> فندق شغال</label>
+        </div>
+      </div>
+      <div class="field">
+        <label>ملاحظات الزيارة</label>
+        <input type="text" id="vNotes" placeholder="مثال: جولة مع مهندس الفندق">
+      </div>
+    </div>
+    <div class="modal-foot">
+      <button class="btn-outline" onclick="closeModal()">إلغاء</button>
+      <button class="btn-primary" onclick="submitVisit()">حفظ الزيارة</button>
+    </div>
+  `);
+  $$('input[name="vPh"]').forEach(r=>r.addEventListener('change',e=>{
+    $$('#vPhase .radio-card').forEach(c=>c.classList.remove('selected'));
+    e.target.closest('.radio-card').classList.add('selected');
+  }));
+}
+
+async function submitVisit(){
+  const zoneId = ($('#vZone')||{}).value || '';
+  const by = (($('#vBy')||{}).value || '').trim();
+  const date = ($('#vDate')||{}).value || '';
+  const tour = (($('#vTour')||{}).value || '').trim();
+  const notes = (($('#vNotes')||{}).value || '').trim();
+  const phase = ($('input[name="vPh"]:checked')||{}).value || rhHotelPhase();
+  let bad = false;
+  if(!zoneId){ $('#vZone').closest('.field').classList.add('error'); bad = true; }
+  if(!by){ $('#vBy').closest('.field').classList.add('error'); bad = true; }
+  if(!date){ $('#vDate').closest('.field').classList.add('error'); bad = true; }
+  if(bad) return;
+  const btn = [...document.querySelectorAll('#modal .modal-foot button')].find(b=>b.textContent.trim()==='حفظ الزيارة');
+  if(btn){ btn.disabled = true; btn.textContent = 'جاري الحفظ…'; }
+  try{
+    const me = RH.session && RH.session.user && RH.session.user.id;
+    const mine = (RH.profile && (RH.profile.full_name || RH.profile.email)) === by;
+    const created = await rhPost('survey_visits', {
+      hotel_id: RH.hotelId, zone_id: zoneId, tour_name: tour || null,
+      phase: phase, visited_at: date, visited_by: mine ? me : null,
+      visitor_name: by, notes: notes || null, status: 'open'
+    });
+    const id = created && created[0] && created[0].id;
+    closeModal();
+    toast('تم تسجيل زيارة الحصر');
+    await rhLoadLive();
+    if(id){ state.surveyFilters.visit = id; }
+    showPage('survey');
+  }catch(e){
+    if(btn){ btn.disabled = false; btn.textContent = 'حفظ الزيارة'; }
+    toast('تعذر حفظ الزيارة: ' + rhFriendly(e));
+  }
+}
+
+/* ---------- sign edit (record condition / fix a survey line) ---------- */
+function openSignEdit(code){
+  const r = (DATA.survey||[]).find(x=>x.id===code);
+  if(!r || !r._aid) return;
+  const visits = (DATA.visits||[]);
+  openModal(`
+    <div class="modal-head">
+      <div class="modal-title">تعديل اللافتة ${rhEsc(code)}</div>
+      <button class="modal-close" type="button" onclick="closeModal()" aria-label="إغلاق">×</button>
+    </div>
+    <div class="modal-body">
+      <div class="field"><label>اسم اللافتة *</label><input type="text" id="eName" value="${rhEsc(r.name)}"></div>
+      <div class="field"><label>نوع الطلب *</label>
+        <select id="eReq">
+          <option value="new" ${r._requestType==='new'?'selected':''}>لافتة جديدة</option>
+          <option value="existing" ${r._requestType!=='new'?'selected':''}>لافتة قائمة</option>
+        </select>
+      </div>
+      <div class="field"><label>الحالة *</label>
+        <select id="eStatus">
+          ${['active','damaged','under_maintenance','retired','planned'].map(s=>`<option value="${s}" ${r._status===s?'selected':''}>${RH_COND_AR[s]}</option>`).join('')}
+        </select>
+      </div>
+      <div class="field"><label>الأولوية</label>
+        <select id="ePrio">
+          ${['urgent','high','normal','low'].map(p=>`<option value="${p}" ${r._priority===p?'selected':''}>${RH_PRI_AR[p]}</option>`).join('')}
+        </select>
+      </div>
+      <div style="display:flex;gap:10px">
+        <div class="field" style="flex:1"><label>الطول (سم)</label><input type="number" min="0" step="0.5" id="eW" value="${r._w!=null?r._w:''}"></div>
+        <div class="field" style="flex:1"><label>العرض (سم)</label><input type="number" min="0" step="0.5" id="eH" value="${r._h!=null?r._h:''}"></div>
+        <div class="field" style="flex:1"><label>العدد</label><input type="number" min="1" step="1" id="eQty" value="${r._qty||1}"></div>
+      </div>
+      <div class="field"><label>الخامة</label><input type="text" id="eMat" value="${rhEsc(r._material||'')}" placeholder="مثال: أكريليك 3 مم + ألومنيوم"></div>
+      <div class="field"><label>حالة اللافتة / ملاحظة الحصر</label><input type="text" id="eCond" value="${rhEsc(r._condition||'')}" placeholder="مثال: خدوش في الوش، الليد شغال"></div>
+      <div class="field"><label>ملاحظات حرة</label><input type="text" id="eNotes" value="${rhEsc(r._notes||'')}"></div>
+      <div class="field"><label>زيارة الحصر</label>
+        <select id="eVisit">
+          <option value="">بدون زيارة</option>
+          ${visits.map(v=>`<option value="${v.id}" ${r._visit===v.id?'selected':''}>${rhEsc(rhVisitName(v.id))} — ${rhDate(v.visited_at)}</option>`).join('')}
+        </select>
+      </div>
+    </div>
+    <div class="modal-foot">
+      <button class="btn-outline" onclick="closeModal()">إلغاء</button>
+      <button class="btn-primary" onclick="submitSignEdit('${r._aid}')">حفظ التعديل</button>
+    </div>
+  `);
+}
+
+async function submitSignEdit(assetId){
+  if(rhNeedAuth()) return;
+  const val = id => ((document.getElementById(id)||{}).value || '').trim();
+  const num = id => { const v = val(id); return v === '' ? null : Number(v); };
+  const body = {
+    name: val('eName'),
+    request_type: val('eReq') || 'existing',
+    status: val('eStatus') || 'active',
+    priority: val('ePrio') || 'normal',
+    width_cm: num('eW'), height_cm: num('eH'),
+    quantity: num('eQty') || 1,
+    material: val('eMat') || null,
+    condition_note: val('eCond') || null,
+    notes: val('eNotes') || null,
+    survey_visit_id: val('eVisit') || null
+  };
+  if(!body.name){ toast('اكتب اسم اللافتة'); return; }
+  try{
+    await rhPatch('assets?id=eq.' + assetId, body);
+    closeModal();
+    toast('تم حفظ بيانات اللافتة');
+    await rhLoadLive();
+    if(currentDrawerSignId) openDrawer(currentDrawerSignId);
+    if(state.page==='survey') renderSurvey();
+  }catch(e){ toast('تعذر الحفظ: ' + rhFriendly(e)); }
+}
+
+/* ---------- report payloads ---------- */
+function rhSurveyItems(){
+  return (DATA.survey||[]).map(r=>({
+    code: r.id, name: r.name, zone: r.area, type: r.type,
+    status: RH_COND_AR[r._status] || r.status,
+    statusCode: r._status || 'active',
+    w: r._w, h: r._h, size: rhSizeTxt(r._w, r._h),
+    material: r._material || '', qty: r._qty || 1,
+    priority: r.priority || 'متوسطة', request: RH_REQ_TYPE[r._requestType] || 'لافتة قائمة',
+    requestCode: r._requestType || 'existing',
+    notes: r._notes || '', condition: r._condition || '',
+    visit: rhVisitName(r._visit), photos: (r._photos || []).slice(0,1),
+    photoUrl: null
+  }));
+}
+
+async function rhAttachPhotos(items){
+  const withPhotos = items.filter(i=>i.photos && i.photos.length).slice(0,40);
+  await Promise.all(withPhotos.map(async i=>{ i.photoUrl = await signedUrl(i.photos[0]); }));
+}
+
+function rhReportHeader(p, subtitle){
+  return `<div class="rp-head">
+    <div class="rp-brand">RHYTHM</div>
+    <div class="rp-hotel">${rhEsc(p.hotel)}</div>
+    <div class="rp-sub">${rhEsc(subtitle)}</div>
+    <div class="rp-meta">${rhEsc(RH_PHASE_AR[p.phase] || '')} · ${rhEsc(p.date)}${p.visitLabel ? ' · ' + rhEsc(p.visitLabel) : ''}</div>
+  </div>`;
+}
+
+function mgmtHTML(p){
+  const zones = {};
+  p.items.forEach(i=>{ (zones[i.zone] = zones[i.zone] || []).push(i); });
+  const totalQty = p.items.reduce((n,i)=>n + Number(i.qty||0), 0);
+  const newN = p.items.filter(i=>i.requestCode==='new').length;
+  let h = `<div class="rp-page">
+    ${rhReportHeader(p, 'تقرير حصر اللافتات — نسخة الإدارة')}
+    <table class="rp-kpis"><tr>
+      <td><b>${Object.keys(zones).length}</b><span>منطقة</span></td>
+      <td><b>${p.items.length}</b><span>بند</span></td>
+      <td><b>${totalQty}</b><span>إجمالي العدد</span></td>
+      <td><b>${newN}</b><span>لافتة جديدة</span></td>
+    </tr></table>
+    <div class="rp-note">مصدر البيانات: الحصر الميداني المسجّل على بوابة ريزم. كل لافتة ببيانها: المقاس والخامة والعدد والحالة والصور.</div>
+  </div>`;
+  Object.keys(zones).forEach(z=>{
+    const rows = zones[z];
+    const zq = rows.reduce((n,i)=>n + Number(i.qty||0), 0);
+    h += `<div class="rp-page">
+      <h2 class="rp-zone-h">${rhEsc(z)} — ${rows.length} بند · إجمالي ${zq}</h2>
+      <table class="rp-t">
+        <thead><tr><th>الكود</th><th>اللافتة</th><th>المقاس (سم)</th><th>الخامة</th><th>العدد</th><th>الحالة</th><th>نوع الطلب</th><th>ملاحظات</th><th>صورة</th></tr></thead>
+        <tbody>${rows.map(i=>`<tr>
+          <td>${rhEsc(i.code)}</td>
+          <td>${rhEsc(i.name)}</td>
+          <td class="rp-c">${rhEsc(i.size)}</td>
+          <td>${rhEsc(i.material || '—')}</td>
+          <td class="rp-n">${i.qty}</td>
+          <td>${rhEsc(i.status)}${i.condition ? ' — ' + rhEsc(i.condition) : ''}</td>
+          <td>${rhEsc(i.request)}</td>
+          <td class="rp-desc">${rhEsc(i.notes)}</td>
+          <td class="rp-c">${i.photoUrl ? `<img src="${i.photoUrl}" style="width:46px;height:34px;object-fit:cover;border-radius:3px">` : '—'}</td>
+        </tr>`).join('')}</tbody>
+      </table>
+    </div>`;
+  });
+  return h;
+}
+
+function quoteHTML(p){
+  let h = `<div class="rp-page">
+    ${rhReportHeader(p, 'طلب عرض سعر — نسخة المورد')}
+    <table class="rp-qhead">
+      <tr><td>رقم العرض</td><td><b>${rhEsc(p.quote_number)}</b></td><td>التاريخ</td><td>${rhEsc(p.date)}</td></tr>
+      <tr><td>المورد</td><td>${rhEsc(p.supplier || '—')}</td><td>الفندق</td><td>${rhEsc(p.hotel)}</td></tr>
+    </table>
+    <div class="rp-note">${rhEsc(p.notes || 'برجاء تسعير البنود أدناه وإعادة العرض موقّعًا. الأسعار تُكتب في الأعمدة الفارغة.')}</div>
+    <table class="rp-t">
+      <thead><tr><th>م</th><th>الكود</th><th>الوصف</th><th>المقاس (سم)</th><th>الخامة</th><th>العدد</th><th>سعر الوحدة</th><th>الإجمالي</th><th>ملاحظات</th></tr></thead>
+      <tbody>${p.items.map((i,n)=>`<tr>
+        <td class="rp-n">${n+1}</td>
+        <td>${rhEsc(i.code)}</td>
+        <td>${rhEsc(i.name)}${(i.type && String(i.name).indexOf(i.type) < 0) ? ' — ' + rhEsc(i.type) : ''}</td>
+        <td class="rp-c">${rhEsc(i.size)}</td>
+        <td>${rhEsc(i.material || '—')}</td>
+        <td class="rp-n">${i.qty}</td>
+        <td class="rp-blank"></td>
+        <td class="rp-blank"></td>
+        <td class="rp-desc">${rhEsc(i.notes)}</td>
+      </tr>`).join('')}</tbody>
+      <tfoot><tr><td colspan="5" class="rp-total">الإجمالي</td><td class="rp-n">${p.items.reduce((n,i)=>n+Number(i.qty||0),0)}</td><td colspan="3" class="rp-blank"></td></tr></tfoot>
+    </table>
+    <div class="rp-sign"><div>توقيع المورد: ................................</div><div>الختم: ................................</div></div>
+    <div class="rp-note">مسودة غير معتمدة — لم تُرسل لأي مورد.</div>
+  </div>`;
+  return h;
+}
+
+function rhPrintDoc(title, body){
+  const w = window.open('', '_blank');
+  if(!w){ toast('المتصفح منع نافذة الطباعة — اسمح بالنوافذ المنبثقة وحاول تاني'); return false; }
+  w.document.open();
+  w.document.write('<!DOCTYPE html><html dir="rtl" lang="ar"><head><meta charset="utf-8"><title>' + rhEsc(title) + '</title>' +
+    '<style>@page{size:A4;margin:10mm}body{margin:0;background:#fff;color:#12261c;font-family:"Cairo","Noto Sans Arabic",sans-serif}' +
+    '.rp-page{padding:6px 2px 14px;page-break-after:always}' +
+    '.rp-head{text-align:center;border-bottom:2px solid #3f7d4f;padding-bottom:10px;margin-bottom:14px}' +
+    '.rp-brand{letter-spacing:6px;color:#3f7d4f;font-size:13px}' +
+    '.rp-hotel{font-size:22px;font-weight:700;margin-top:4px}' +
+    '.rp-sub{color:#3f7d4f;font-size:15px;margin-top:2px}' +
+    '.rp-meta{color:#5b6b62;font-size:12px;margin-top:4px}' +
+    '.rp-kpis{border-collapse:collapse;margin:12px auto}.rp-kpis td{border:1px solid #dfe7e1;padding:8px 20px;text-align:center}' +
+    '.rp-kpis b{display:block;font-size:20px;color:#3f7d4f}.rp-kpis span{font-size:12px}' +
+    '.rp-note{color:#5b6b62;font-size:11px;margin:10px 0;line-height:1.7}' +
+    '.rp-zone-h{font-size:15px;background:#3f7d4f;color:#fff;padding:6px 10px;margin:0 0 8px}' +
+    '.rp-t{width:100%;border-collapse:collapse;font-size:10.5px}' +
+    '.rp-t th{background:#eef4ef;border:1px solid #d8e2da;padding:4px;text-align:right}' +
+    '.rp-t td{border:1px solid #e6ece7;padding:4px;text-align:right;vertical-align:top}' +
+    '.rp-n{text-align:center;font-weight:700;color:#3f7d4f}.rp-c{text-align:center}.rp-desc{font-size:9.5px;color:#4a5b52}' +
+    '.rp-blank{background:#fafbfa;min-width:60px}' +
+    '.rp-total{font-weight:700;background:#eef4ef;text-align:left}' +
+    '.rp-qhead{width:100%;border-collapse:collapse;font-size:11.5px;margin-bottom:6px}.rp-qhead td{border:1px solid #dfe7e1;padding:5px 8px}' +
+    '.rp-sign{display:flex;justify-content:space-between;margin-top:26px;font-size:12px;color:#33463c}' +
+    '</style></head><body>' + body + '</body></html>');
+  w.document.close();
+  try{ w.focus(); }catch(e){}
+  setTimeout(()=>{ try{ w.print(); }catch(e){} }, 700);
+  return true;
+}
+
+async function saveReportDraft(type, payload, meta){
+  if(!rhAuthed()) return null;
+  try{
+    const body = {
+      hotel_id: RH.hotelId, kind: type, report_type: type, title: meta.title,
+      status: 'draft', payload: payload, created_by: RH.session.user.id,
+      quote_number: meta.quote_number || null, supplier_name: meta.supplier || null,
+      sign_count: payload.items.length,
+      total_qty: payload.items.reduce((n,i)=>n+Number(i.qty||0),0),
+      period_from: meta.from || null, period_to: meta.to || null,
+      survey_visit_id: meta.visit || null
+    };
+    const created = await rhPost('reports', body);
+    toast('تم حفظ المسودة');
+    return created && created[0];
+  }catch(e){ toast('تعذر حفظ المسودة: ' + rhFriendly(e)); return null; }
+}
+
+async function generateManagementReport(){
+  const items = rhSurveyItems();
+  if(!items.length){ toast('مفيش حصر لتقرير'); return; }
+  const visits = (DATA.visits||[]);
+  const onlyVisit = state.surveyFilters.visit || '';
+  const chosen = onlyVisit ? items.filter(i=>{ const r=(DATA.survey||[]).find(x=>x.id===i.code); return r && r._visit===onlyVisit; }) : items;
+  if(!chosen.length){ toast('مفيش لافتات في الزيارة دي'); return; }
+  toast('جاري تجهيز تقرير الإدارة…');
+  await rhAttachPhotos(chosen);
+  const v = onlyVisit ? rhVisitObj(onlyVisit) : null;
+  const p = {
+    hotel: reportHotelName(), phase: rhHotelPhase(),
+    date: rhToday(),
+    visitLabel: v ? (rhVisitName(v.id) + ' — ' + rhDate(v.visited_at)) : '',
+    items: chosen
+  };
+  rhPrintDoc('تقرير الإدارة — ' + p.hotel, mgmtHTML(p));
+  await saveReportDraft('management', p, {title: 'تقرير الإدارة — ' + p.hotel + ' — ' + p.date, from: v ? v.visited_at : null, to: p.date, visit: onlyVisit || null});
+  await rhLoadLive();
+  if(state.page==='reports') renderReportDrafts();
+}
+
+function openQuoteModal(){
+  if(rhNeedAuth()) return;
+  const newItems = rhSurveyItems().filter(i=>i.requestCode==='new');
+  const year = Number(rhToday().slice(0,4));
+  const abbr = (function(){
+    const name = reportHotelName() || '';
+    const latin = (name.match(/[A-Za-z]+/g)||[]).join('');
+    return (latin ? latin.slice(0,3) : 'HTL').toUpperCase();
+  })();
+  const seq = String(((DATA.reports||[]).filter(r=>r.report_type==='supplier_quote').length || 0) + 1).padStart(4,'0');
+  const defNo = 'RH-QT-' + abbr + '-' + year + '-' + seq;
+  openModal(`
+    <div class="modal-head">
+      <div class="modal-title">طلب عرض سعر — مسودة</div>
+      <button class="modal-close" type="button" onclick="closeModal()" aria-label="إغلاق">×</button>
+    </div>
+    <div class="modal-body">
+      <div class="info-desc" style="margin-bottom:12px">البنود اللي هتتنزل في الطلب: <b>${newItems.length}</b> لافتة جديدة (نوع الطلب «لافتة جديدة»). اللافتات القائمة بتظهر في تقرير الإدارة بس.</div>
+      <div class="field"><label>رقم العرض</label><input type="text" id="qNo" value="${rhEsc(defNo)}"></div>
+      <div class="field"><label>اسم المورد (اختياري)</label><input type="text" id="qSup" placeholder="مثال: مصنع اللوحات المتحدة"></div>
+      <div class="field"><label>ملاحظات للمورد</label><input type="text" id="qNotes" value="برجاء تسعير البنود أدناه وإعادة العرض موقّعًا."></div>
+    </div>
+    <div class="modal-foot">
+      <button class="btn-outline" onclick="closeModal()">إلغاء</button>
+      <button class="btn-primary" onclick="generateSupplierQuote()">توليد المسودة</button>
+    </div>
+  `);
+}
+
+async function generateSupplierQuote(){
+  const items = rhSurveyItems().filter(i=>i.requestCode==='new');
+  if(!items.length){ closeModal(); toast('مفيش لافتات جديدة في الحصر — الطلب بيتكوّن من اللافتات الجديدة'); return; }
+  const no = (($('#qNo')||{}).value || '').trim() || ('RH-QT-HTL-' + rhToday().slice(0,4) + '-0001');
+  const sup = (($('#qSup')||{}).value || '').trim();
+  const notes = (($('#qNotes')||{}).value || '').trim();
+  closeModal();
+  const p = {
+    hotel: reportHotelName(), phase: rhHotelPhase(),
+    date: rhToday(),
+    quote_number: no, supplier: sup, notes: notes, items: items
+  };
+  rhPrintDoc('طلب عرض سعر ' + no, quoteHTML(p));
+  await saveReportDraft('supplier_quote', p, {title: 'طلب عرض سعر ' + no, quote_number: no, supplier: sup, from: p.date, to: p.date});
+  await rhLoadLive();
+  if(state.page==='reports') renderReportDrafts();
+}
+
+/* ---------- saved drafts list ---------- */
+function renderReportDrafts(){
+  const box = document.getElementById('reportDrafts');
+  if(!box) return;
+  const rows = (DATA.reports||[]).filter(r=>r.report_type==='management' || r.report_type==='supplier_quote');
+  if(!rows.length){
+    box.innerHTML = emptyHTML('مفيش مسودات محفوظة','ولّد تقرير الإدارة أو طلب عرض السعر، وهيتحفظ هنا كمسودة.','توليد تقرير الإدارة','generateManagementReport()');
+    return;
+  }
+  box.innerHTML = `<table><thead><tr><th>النوع</th><th>العنوان</th><th>البنود</th><th>الإجمالي</th><th>الحالة</th><th>التاريخ</th><th></th></tr></thead><tbody>
+    ${rows.map(r=>`<tr>
+      <td data-label="النوع">${r.report_type==='supplier_quote' ? 'طلب عرض سعر' : 'تقرير إدارة'}</td>
+      <td data-label="العنوان"><strong>${rhEsc(r.title || '—')}</strong>${r.supplier_name ? '<div class="muted-small">' + rhEsc(r.supplier_name) + '</div>' : ''}</td>
+      <td data-label="البنود">${r.sign_count || '—'}</td>
+      <td data-label="الإجمالي">${r.total_qty || '—'}</td>
+      <td data-label="الحالة"><span class="badge b-yellow"><span class="dot"></span>مسودة</span></td>
+      <td data-label="التاريخ">${rhDate(r.created_at)}</td>
+      <td data-label=""><button class="mini-btn" onclick="reprintDraft('${r.id}')">فتح / طباعة</button></td>
+    </tr>`).join('')}
+  </tbody></table>`;
+}
+
+function reprintDraft(id){
+  const r = (DATA.reports||[]).find(x=>x.id===id);
+  if(!r || !r.payload){ toast('المسودة مش محفوظة بالكامل'); return; }
+  if(r.report_type==='supplier_quote') rhPrintDoc(r.title || 'طلب عرض سعر', quoteHTML(r.payload));
+  else rhPrintDoc(r.title || 'تقرير الإدارة', mgmtHTML(r.payload));
+}
+
+/* fill the survey area filter from the hotel's real zones */
+function rhFillSurveyAreas(){
+  const sel = document.querySelector('#page-survey [data-filter="survey"][data-key="area"]');
+  if(!sel || !(RH.zones||[]).length) return;
+  const cur = sel.value;
+  sel.innerHTML = '<option value="">كل المناطق</option>' + (RH.zones||[]).map(z=>`<option>${rhEsc(z.name)}</option>`).join('');
+  if(cur) sel.value = cur;
 }
 
 /* ================================================================
@@ -4454,6 +5008,9 @@ async function rhLoadLive(){
     rhGet('profiles?select=*' + (RH.hotelId ? '&hotel_id=eq.' + RH.hotelId : '') + '&order=full_name')
   ]);
   RH.rawTasks = tasks; RH.rawMaint = maint; RH.rawPurch = purch; RH.rawAssets = assets;
+  let visits = [];
+  try{ visits = await rhGet('survey_visits?select=*' + hid + '&order=visited_at.desc&limit=200'); }catch(e){ visits = []; }
+  DATA.visits = visits;
   const zoneName = {}; RH.zoneByName = {}; zones.forEach(z=>{ zoneName[z.id]=z.name; RH.zoneByName[z.name]=z.id; });
   RH.firstZoneId = zones.length ? zones[0].id : null;
   RH.zones = zones.map(z=>({id:z.id, name:z.name}));
@@ -4463,10 +5020,15 @@ async function rhLoadLive(){
 
   DATA.survey = assets.map(a=>({
     id: a.code, name: a.name, area: zoneName[a.zone_id] || a.location || '—',
-    status: RH_ASSET_STATUS[a.status] || a.status, priority: 'متوسطة',
+    status: RH_ASSET_STATUS[a.status] || a.status,
+    priority: RH_PRI_AR[a.priority] || 'متوسطة',
     type: RH_ASSET_TYPE[a.category] || a.category || 'إرشادية', updated: rhDate(a.updated_at || a.created_at),
     _ts: a.updated_at || a.created_at, _aid: a.id, _photos: a.photo_paths || [],
     _qty: a.quantity || 1, _notes: a.notes || '',
+    _w: (a.width_cm==null?null:Number(a.width_cm)), _h: (a.height_cm==null?null:Number(a.height_cm)),
+    _material: a.material || '', _priority: a.priority || 'normal',
+    _requestType: a.request_type || 'existing', _visit: a.survey_visit_id || null,
+    _condition: a.condition_note || '', _status: a.status || 'active',
     _wStart: a.warranty_start || null, _wMonths: a.warranty_months || null, _wEnd: a.warranty_end || null
   }));
   RH.assetByCode = {}; assets.forEach(a=>{ RH.assetByCode[a.code] = a.id; });
@@ -4523,6 +5085,7 @@ async function rhLoadLive(){
   try{ rhRenderToday(); }catch(e){}
   try{ DATA.hotels = await rhGet('hotels?select=id,name,city,organization_name,plan,status&order=created_at'); }catch(e){ DATA.hotels = []; }
   RH.zoneCount = zones.length;
+  try{ rhFillSurveyAreas(); }catch(e){}
   await rhLoadHotelAndPlans();
   rhSetupHotelSwitch();
   const kpis = document.querySelectorAll('.kpi-val');
