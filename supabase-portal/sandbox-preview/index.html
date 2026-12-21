@@ -5441,6 +5441,7 @@ async function rhLoadLive(){
     setTimeout(applyKpis, 1400);
   }
   RH.live = true;
+  try{ rhRenderNextStep(); }catch(e){}
 }
 let RH_WS = null, RH_WS_TIMER = null;
 function rhRealtimeStart(){
