@@ -917,7 +917,9 @@ thead th{position:sticky;top:64px;background:#F0F4EC;z-index:3}
         <h1 class="page-title">المهام</h1>
         <p class="page-desc">المهام المسندة إليك والمهام المفتوحة للفريق.</p>
       </div>
+      <button class="btn-primary" type="button" onclick="openTaskCreateModal()">+ مهمة جديدة</button>
     </div>
+    <div id="taskTypeCounts" class="muted-small" style="margin:0 0 10px"></div>
     <div class="filters">
       <select class="select" data-filter="tasks" data-key="status">
         <option value="">كل الحالات</option>
@@ -926,6 +928,9 @@ thead th{position:sticky;top:64px;background:#F0F4EC;z-index:3}
       <select class="select" data-filter="tasks" data-key="assignee">
         <option value="">كل المسؤولين</option>
         <option>أنا</option><option>خالد العتيبي</option><option>فهد الشمري</option>
+      </select>
+      <select class="select" data-filter="tasks" data-key="type" id="taskTypeFilter">
+        <option value="">كل أنواع العمل</option>
       </select>
     </div>
     <div class="table-card" id="tasksTable"></div>
@@ -1521,6 +1526,60 @@ function renderAssets(){
 /* ================================================================
    RENDER: TASKS (with clickable rows → task drawer)
 ================================================================ */
+function openTaskCreateModal(){
+  if(rhNeedAuth()) return;
+  const types = (DATA.taskTypes||[]).map(t=>`<option value="${t.id}">${t.name_ar}</option>`).join('');
+  const team = (DATA.team||[]).map(m=>`<option value="${m._id||m.id||''}">${m.name||m.full_name||m.email||'—'}</option>`).join('');
+  const assets = (RH.rawAssets||[]).map(a=>`<option value="${a.id}">${a.code} — ${a.name}</option>`).join('');
+  const projects = (DATA.projects||[]).map(p=>`<option value="${p.id}">${p.code||''} ${p.title||''}</option>`).join('');
+  openModal(`
+    <div class="modal-head"><div class="modal-title">مهمة جديدة</div>
+      <button class="modal-close" type="button" onclick="closeModal()" aria-label="إغلاق">×</button></div>
+    <div class="modal-body">
+      <div class="field"><label>عنوان المهمة *</label><input type="text" id="tkTitle" placeholder="مثال: حصر لافتات المطاعم"></div>
+      <div class="field"><label>نوع العمل *</label><select id="tkType">${types}</select></div>
+      <div class="field"><label>المسؤول</label><select id="tkAssignee"><option value="">بدون مسؤول</option>${team}</select></div>
+      <div class="field"><label>الميعاد</label><input type="date" id="tkDue"></div>
+      <div class="field"><label>الأولوية</label><select id="tkPriority">
+        <option value="normal">متوسطة</option><option value="high">عالية</option><option value="urgent">عاجلة</option><option value="low">منخفضة</option></select></div>
+      <div class="field"><label>لافتة (اختياري)</label><select id="tkAsset"><option value="">— بدون —</option>${assets}</select></div>
+      <div class="field"><label>مشروع (اختياري)</label><select id="tkProject"><option value="">— بدون —</option>${projects}</select></div>
+      <div class="field"><label>ملاحظات</label><input type="text" id="tkNotes" placeholder="تفاصيل مختصرة"></div>
+      <button class="btn-primary" type="button" onclick="submitTask()">حفظ المهمة</button>
+    </div>
+  `);
+}
+async function submitTask(){
+  if(rhNeedAuth()) return;
+  const title = (($('#tkTitle')||{}).value||'').trim();
+  if(!title){ toast('اكتب عنوان المهمة'); return; }
+  const btn = [...document.querySelectorAll('#modal button')].find(b=>b.textContent.trim()==='حفظ المهمة');
+  if(btn){ btn.disabled = true; btn.textContent = 'جاري الحفظ…'; }
+  const body = {
+    hotel_id: RH.hotelId,
+    title: title,
+    description: (($('#tkNotes')||{}).value||'').trim() || null,
+    status: 'open',
+    priority: ($('#tkPriority')||{}).value || 'normal',
+    assigned_to: (($('#tkAssignee')||{}).value) || null,
+    due_at: (($('#tkDue')||{}).value) || null,
+    related_asset_id: (($('#tkAsset')||{}).value) || null,
+    project_id: (($('#tkProject')||{}).value) || null,
+    work_type_id: (($('#tkType')||{}).value) || null,
+    created_by: RH.session.user.id
+  };
+  try{
+    await rhPost('tasks', body);
+    await rhLoadLive();
+    closeModal();
+    toast('تم إنشاء المهمة');
+    showPage('tasks');
+    renderTasks();
+  }catch(e){
+    if(btn){ btn.disabled = false; btn.textContent = 'حفظ المهمة'; }
+    toast('تعذر حفظ المهمة: ' + rhFriendly(e));
+  }
+}
 function renderTasks(){
   const asg = document.querySelector('select[data-filter="tasks"][data-key="assignee"]');
   if(asg){
@@ -1530,12 +1589,29 @@ function renderTasks(){
     asg.innerHTML = '<option value="">كل المسؤولين</option><option>أنا</option>' + names.map(n=>'<option>'+n+'</option>').join('');
     if(cur) asg.value = cur;
   }
+  const tf = document.getElementById('taskTypeFilter');
+  if(tf){
+    const cur = tf.value;
+    tf.innerHTML = '<option value="">كل أنواع العمل</option>' + (DATA.taskTypes||[]).map(t=>`<option value="${t.id}">${t.name_ar}</option>`).join('');
+    if(cur) tf.value = cur;
+  }
   const f = state.tasksFilters;
   let rows = DATA.tasks.filter(r=>{
     if(f.status && r.status !== f.status) return false;
     if(f.assignee && r.assignee !== f.assignee) return false;
+    if(f.type && r._type !== f.type) return false;
     return true;
   });
+  const cnt = document.getElementById('taskTypeCounts');
+  if(cnt){
+    const open = (DATA.tasks||[]).filter(t=>t._status!=='completed' && t._status!=='cancelled');
+    const parts = (DATA.taskTypes||[]).map(tt=>{
+      const n = open.filter(t=>t._type===tt.id).length;
+      return n ? `<span style="display:inline-block;background:#F1F3F1;border-radius:999px;padding:4px 10px;margin:0 0 6px 6px;font-weight:700">${tt.name_ar}: ${n}</span>` : '';
+    }).join('');
+    const none = open.filter(t=>!t._type).length;
+    cnt.innerHTML = `<span style="font-weight:700;color:#12261c">مفتوحة: ${open.length} مهمة</span> · ${parts}${none?`<span style="display:inline-block;background:#FDF3D8;border-radius:999px;padding:4px 10px;margin:0 0 6px 6px;font-weight:700">بدون نوع: ${none}</span>`:''}`;
+  }
 
   const pg = paginate('tasks', rows); rows = pg.slice;
   if(rows.length === 0){
@@ -4896,8 +4972,16 @@ async function rhPost(path, body, retry){
   if(!r.ok){ const j = await r.json().catch(()=>({})); throw new Error(j.message || ('HTTP ' + r.status)); }
   return await r.json().catch(()=>[]);
 }
+const RH_TASK_FLOW = {open:['in_progress','completed','cancelled'], blocked:['in_progress','cancelled'], in_progress:['completed','cancelled'], completed:[], cancelled:[]};
 async function rhSetTaskStatus(id, status){
   if(rhNeedAuth()){ renderTasks(); return; }
+  const cur = ((DATA.tasks||[]).find(t=>t._id===id)||{})._status || '';
+  const allowed = RH_TASK_FLOW[cur] || [];
+  if(cur && cur !== status && allowed.indexOf(status) === -1){
+    toast('مينفعش تنقل من «' + (RH_TASK_STATUS[cur]||cur) + '» لـ«' + (RH_TASK_STATUS[status]||status) + '»');
+    renderTasks();
+    return;
+  }
   try{
     await rhPatch('tasks?id=eq.' + id, {status: status});
     const t = DATA.tasks.find(x=>x._id === id);
@@ -5260,6 +5344,10 @@ async function rhLoadLive(){
     rhGet('profiles?select=*' + (RH.hotelId ? '&hotel_id=eq.' + RH.hotelId : '') + '&order=full_name')
   ]);
   RH.rawTasks = tasks; RH.rawMaint = maint; RH.rawPurch = purch; RH.rawAssets = assets;
+  let taskTypes = [];
+  try{ taskTypes = await rhGet('task_types?select=*&order=sort_order'); }catch(e){ taskTypes = []; }
+  DATA.taskTypes = taskTypes;
+  RH.taskTypeName = {}; taskTypes.forEach(t=>RH.taskTypeName[t.id]=t.name_ar);
   try{ rhRenderNextStep(); }catch(e){}
   let visits = [];
   try{ visits = await rhGet('survey_visits?select=*' + hid + '&order=visited_at.desc&limit=200'); }catch(e){ visits = []; }
@@ -5298,7 +5386,8 @@ async function rhLoadLive(){
     _id: t.id, _status: t.status,
     name: t.title, location: t.related_asset_id ? (assetName[t.related_asset_id] || '—') : '—',
     assignee: t.assigned_to ? (memName[t.assigned_to] || '—') : 'بدون مسؤول',
-    status: RH_TASK_STATUS[t.status] || t.status, due: t.due_at ? rhDate(t.due_at) : 'بدون ميعاد'
+    status: RH_TASK_STATUS[t.status] || t.status, due: t.due_at ? rhDate(t.due_at) : 'بدون ميعاد',
+    _type: t.work_type_id || null, _typeName: (RH.taskTypeName||{})[t.work_type_id] || null, _project: t.project_id || null, _asset: t.related_asset_id || null, _notes: t.description || ''
   }));
   DATA.maintenance = maint.map(m=>({
     _id: m.id, _status: m.status,
