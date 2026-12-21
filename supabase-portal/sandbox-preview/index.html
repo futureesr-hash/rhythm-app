@@ -3557,6 +3557,8 @@ function rhFillSurveyAreas(){
    SETTINGS MODAL
 ================================================================ */
 function openSettingsModal(section){
+  if(section==='areas'){ openZonesModal(); return; }
+  if(section==='hotel'){ openHotelSettings(); return; }
   const titles = {
     hotel: 'بيانات الفندق',
     areas: 'إدارة المناطق',
@@ -3567,22 +3569,58 @@ function openSettingsModal(section){
   };
   openModal(`
     <div class="modal-head">
-      <div class="modal-title">${titles[section]}</div>
-      <button class="modal-close" onclick="closeModal()" aria-label="إغلاق">
-        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>
-      </button>
+      <div class="modal-title">${titles[section] || 'الإعدادات'}</div>
+      <button class="modal-close" type="button" onclick="closeModal()" aria-label="إغلاق">×</button>
     </div>
     <div class="modal-body">
-      <p style="color:var(--muted);font-size:14px;line-height:1.7">
-        هذه الشاشة خاصة بـ «${titles[section]}». يمكن ربطها بالـ API لاحقًا.
-      </p>
+      <div class="info-card" style="border-color:#f0a12b">
+        <div class="info-title">الشاشة دي لسه مش مبنية</div>
+        <div class="info-desc">${titles[section] || 'الإعدادات'} مش متوصلة بقاعدة البيانات لسه، فمفيش أي حاجة بتتحفظ من هنا. استخدم «بيانات الفندق» و«المناطق» — دول بيحفظوا فعلًا.</div>
+      </div>
     </div>
     <div class="modal-foot">
-      <button class="btn-primary" onclick="closeModal();toast('تم الحفظ')">حفظ</button>
+      <button class="btn-outline" onclick="closeModal()">إغلاق</button>
     </div>
   `);
 }
 
+function openHotelSettings(){
+  if(rhNeedAuth()) return;
+  const h = RH.hotel || {};
+  openModal(`
+    <div class="modal-head">
+      <div class="modal-title">بيانات الفندق</div>
+      <button class="modal-close" type="button" onclick="closeModal()" aria-label="إغلاق">×</button>
+    </div>
+    <div class="modal-body">
+      <div class="field"><label>اسم الفندق *</label><input type="text" id="hsName" value="${rhEsc(h.name || reportHotelName())}"><div class="err-msg">مطلوب</div></div>
+      <div class="field"><label>المدينة</label><input type="text" id="hsCity" value="${rhEsc(h.city || '')}"></div>
+      <div class="field"><label>العنوان</label><input type="text" id="hsAddress" value="${rhEsc(h.address || '')}" placeholder="العنوان أو المنطقة"></div>
+      <div class="field"><label>الهاتف</label><input type="text" id="hsPhone" value="${rhEsc(h.phone || '')}" placeholder="رقم التواصل"></div>
+      <div class="muted-small">الحفظ بيتم على قاعدة البيانات فعليًا.</div>
+    </div>
+    <div class="modal-foot">
+      <button class="btn-outline" onclick="closeModal()">إلغاء</button>
+      <button class="btn-primary" onclick="rhSaveHotelSettings()">حفظ</button>
+    </div>
+  `);
+}
+
+async function rhSaveHotelSettings(){
+  const val = id => ((document.getElementById(id)||{}).value || '').trim();
+  const name = val('hsName');
+  if(!name){ const f = $('#hsName').closest('.field'); if(f) f.classList.add('error'); return; }
+  const body = {name: name, city: val('hsCity') || null};
+  if(RH.hotelCols && RH.hotelCols.address) body.address = val('hsAddress') || null;
+  if(RH.hotelCols && RH.hotelCols.phone) body.phone = val('hsPhone') || null;
+  try{
+    await rhPatch('hotels?id=eq.' + RH.hotelId, body);
+    closeModal();
+    toast('تم حفظ بيانات الفندق');
+    await rhLoadLive();
+    if(state.page==='settings') renderPage('settings');
+  }catch(e){ toast('تعذر الحفظ: ' + rhFriendly(e)); }
+}
 
 /* ================================================================
    PROJECTS + WORK ORDERS (factory & delivery tracking)
