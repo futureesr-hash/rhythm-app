@@ -3143,16 +3143,17 @@ function openVisitModal(){
     </div>
     <div class="modal-body">
       <div class="field">
-        <label>المنطقة / الجولة *</label>
+        <label>المنطقة (اختياري)</label>
         <select id="vZone">
-          <option value="">اختر المنطقة</option>
+          <option value="">الفندق كله — بدون منطقة</option>
           ${zones.map(z=>`<option value="${z.id}">${rhEsc(z.name)}</option>`).join('')}
         </select>
-        <div class="err-msg">اختر المنطقة</div>
+        <div class="muted-small">${zones.length ? 'لو الزيارة لمنطقة واحدة اختارها، ولو للفندق كله سيبها زي ما هي.' : 'مفيش مناطق مسجلة للفندق ده — سجّل الزيارة عامة، أو ضيف المناطق من الإعدادات.'}</div>
       </div>
       <div class="field">
-        <label>اسم الجولة (اختياري)</label>
+        <label>اسم الجولة *</label>
         <input type="text" id="vTour" placeholder="مثال: جولة الدور الأرضي">
+        <div class="err-msg">اكتب اسم الجولة</div>
       </div>
       <div class="field">
         <label>مين حصر *</label>
@@ -3194,17 +3195,18 @@ async function submitVisit(){
   const notes = (($('#vNotes')||{}).value || '').trim();
   const phase = ($('input[name="vPh"]:checked')||{}).value || rhHotelPhase();
   let bad = false;
-  if(!zoneId){ $('#vZone').closest('.field').classList.add('error'); bad = true; }
+  if(!tour){ $('#vTour').closest('.field').classList.add('error'); bad = true; }
   if(!by){ $('#vBy').closest('.field').classList.add('error'); bad = true; }
   if(!date){ $('#vDate').closest('.field').classList.add('error'); bad = true; }
-  if(bad) return;
+  if(bad){ if(!tour) rhFocusError('#vTour'); return; }
   const btn = [...document.querySelectorAll('#modal .modal-foot button')].find(b=>b.textContent.trim()==='حفظ الزيارة');
   if(btn){ btn.disabled = true; btn.textContent = 'جاري الحفظ…'; }
   try{
     const me = RH.session && RH.session.user && RH.session.user.id;
     const mine = (RH.profile && (RH.profile.full_name || RH.profile.email)) === by;
+    const zoneName = ((RH.zones||[]).find(z=>z.id===zoneId)||{}).name || '';
     const created = await rhPost('survey_visits', {
-      hotel_id: RH.hotelId, zone_id: zoneId, tour_name: tour || null,
+      hotel_id: RH.hotelId, zone_id: zoneId || null, tour_name: tour || zoneName || 'زيارة عامة',
       phase: phase, visited_at: date, visited_by: mine ? me : null,
       visitor_name: by, notes: notes || null, status: 'open'
     });
