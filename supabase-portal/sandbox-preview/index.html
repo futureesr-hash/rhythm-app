@@ -1399,15 +1399,17 @@ function skeletonHTML(){
 function renderSurvey(){
   const f = state.surveyFilters;
   const all = DATA.survey || [];
-  const surveyed = all.filter(x=>x.status==='معتمد').length, totalSigns = all.length;
+  const qtyOf = x => Number(x._qty || 1) || 1;
+  const totalSigns = all.reduce((n,x)=>n+qtyOf(x),0);
+  const surveyed = all.filter(x=>x.status==='معتمد').reduce((n,x)=>n+qtyOf(x),0);
   const pct = totalSigns ? Math.round(surveyed/totalSigns*100) : 0;
-  const newN = all.filter(x=>x._requestType==='new').length;
-  const missN = all.filter(x=>x._status==='planned').length;
+  const newN = all.filter(x=>x._requestType==='new').reduce((n,x)=>n+qtyOf(x),0);
+  const missN = all.filter(x=>x._status==='planned').reduce((n,x)=>n+qtyOf(x),0);
   if($('#surveyProgress')) $('#surveyProgress').innerHTML = `
     <div class="progress-card">
       <div class="progress-head"><span>تم جرد ${surveyed} من ${totalSigns} لافتة</span><strong>${pct}%</strong></div>
       <div class="progress-track"><div class="progress-fill" style="width:${pct}%"></div></div>
-      <div class="muted-small" style="margin-top:8px">لافتات جديدة: ${newN} · لافتات قائمة: ${totalSigns-newN} · ناقصة/مطلوبة: ${missN}</div>
+      <div class="muted-small" style="margin-top:8px">${all.length} بند · ${totalSigns} لافتة — لافتات جديدة: ${newN} · لافتات قائمة: ${totalSigns-newN} · ناقصة/مطلوبة: ${missN}</div>
     </div>`;
   renderVisitsBar();
   const s = state.surveySearch.trim();
@@ -3556,7 +3558,7 @@ async function saveReportDraft(type, payload, meta){
       hotel_id: RH.hotelId, kind: type, report_type: type, title: meta.title,
       status: 'draft', payload: payload, created_by: RH.session.user.id,
       quote_number: meta.quote_number || null, supplier_name: meta.supplier || null,
-      sign_count: payload.items.length,
+      sign_count: payload.items.length, /* بنود */
       total_qty: payload.items.reduce((n,i)=>n+Number(i.qty||0),0),
       period_from: meta.from || null, period_to: meta.to || null,
       survey_visit_id: meta.visit || null
@@ -3945,7 +3947,8 @@ function rhRenderToday(){
   const buys = (DATA.purchase||[]).filter(p=>(p._status==='submitted'));
   const maint = (DATA.maintenance||[]).filter(m=>m.status==='open'||m._status==='open');
   const warr = (DATA.assets||[]).filter(a=>{ if(!a.warranty_end) return false; const d = days(a.warranty_end); return d!==null && d >= 0 && d <= (a._alertDays||rhAlertDays()); });
-  const total = (DATA.assets||[]).length;
+  const total = (DATA.assets||[]).reduce((n,a)=>n+(Number(a._qty||1)||1),0);
+  const totalItems = (DATA.assets||[]).length;
   const noHotels = !((DATA.hotels||[]).length);
   if(noHotels || !RH.hotelId){
     list.innerHTML = '<div class="info-card" style="text-align:center;padding:30px 20px">'+
@@ -3972,7 +3975,7 @@ function rhRenderToday(){
   list.innerHTML = body || '<div class="info-card" style="text-align:center;padding:36px 20px"><div style="font-size:17px;font-weight:800;color:#12261c">مفيش حاجة مستنية حركة النهاردة</div><div style="color:#7b8a80;margin-top:6px">كل أوامر الشغل في ميعادها، ومفيش طلبات معلقة.</div></div>';
 
   const chip = (n,lbl,cls) => '<span class="rh-s '+(cls||'')+'"><b>'+n+'</b>'+lbl+'</span>';
-  strip.innerHTML = chip(total,'لافتة') + chip(late.length,'متأخر','hot') + chip(soon.length,'خلال ٧ أيام','warm') + chip(buys.length,'طلب شراء') + chip(maint.length,'صيانة') + chip(warr.length,'ضمان قرب ينتهي');
+  strip.innerHTML = chip(total,'لافتة') + chip(totalItems,'بند') + chip(late.length,'متأخر','hot') + chip(soon.length,'خلال ٧ أيام','warm') + chip(buys.length,'طلب شراء') + chip(maint.length,'صيانة') + chip(warr.length,'ضمان قرب ينتهي');
 }
 
 function renderProjects(){
@@ -5340,7 +5343,7 @@ async function rhLoadLive(){
   rhSetupHotelSwitch();
   const kpis = document.querySelectorAll('.kpi-val');
   if(kpis.length === 4){
-    const total = assets.length;
+    const total = assets.reduce((n,a)=>n+(Number(a.quantity||1)||1),0);
     const under = assets.filter(a=>a.status === 'under_maintenance').length;
     const damaged = assets.filter(a=>a.status === 'damaged').length;
     const retired = assets.filter(a=>a.status === 'retired').length;
