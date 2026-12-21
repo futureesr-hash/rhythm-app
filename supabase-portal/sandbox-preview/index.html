@@ -995,7 +995,7 @@ thead th{position:sticky;top:64px;background:#F0F4EC;z-index:3}
       <div class="info-card">
         <div class="info-title">تقرير الإدارة — من الحصر</div>
         <div class="info-desc">كل لافتة ببيانها: المقاس والخامة والعدد والحالة والملاحظات والصورة، مقسّم بالمناطق. يتحفظ كمسودة.</div>
-        <button class="btn-primary" type="button" onclick="generateManagementReport()">توليد مسودة التقرير</button>
+        <button class="btn-primary" type="button" onclick="openManagementReportModal()">توليد مسودة التقرير</button>
       </div>
       <div class="info-card">
         <div class="info-title">طلب عرض سعر — للمورد</div>
@@ -1449,6 +1449,7 @@ function renderSurvey(){
           <th style="width:64px">كود</th>
           <th>اسم اللافتة</th>
           <th>المنطقة</th>
+          <th>المشروع</th>
           <th>المقاس (سم)</th>
           <th>الخامة</th>
           <th>العدد</th>
@@ -1462,6 +1463,7 @@ function renderSurvey(){
             <td data-label="كود"><div class="thumb">${r.id}</div></td>
             <td data-label="اسم اللافتة">${rhEsc(r.name)}${r._photos && r._photos.length ? ' <span class="muted-small">📷</span>' : ''}</td>
             <td data-label="المنطقة">${rhEsc(r.area)}</td>
+            <td data-label="المشروع">${r._project ? rhEsc(rhProjectLabel(r._project)) : '<span style="color:var(--muted)">—</span>'}</td>
             <td data-label="المقاس">${rhSizeTxt(r._w, r._h)}</td>
             <td data-label="الخامة">${r._material ? rhEsc(r._material) : '<span style="color:var(--muted)">—</span>'}</td>
             <td data-label="العدد">${r._qty || 1}</td>
@@ -1791,7 +1793,9 @@ function addPurchaseItemRow(){
   const wrap = $('#prItems'); if(!wrap) return;
   const div = document.createElement('div');
   div.className = 'field pr-item';
+  const assetOpts = (DATA.survey||[]).map(r=>`<option value="${r._aid||''}">${r.id} — ${rhEsc(r.name)}</option>`).join('');
   div.innerHTML = '<label>البند</label>' +
+    '<select class="pr-asset" style="margin-bottom:6px"><option value="">— اختر لافتة من الحصر (اختياري) —</option>' + assetOpts + '</select>' +
     '<input class="pr-desc" placeholder="وصف البند" />' +
     '<div style="display:flex;gap:8px;margin-top:6px">' +
       '<input class="pr-qty" type="number" min="1" value="1" style="width:90px" />' +
@@ -1807,6 +1811,7 @@ async function submitPurchaseRequest(){
   const reason = reasonEl ? reasonEl.value.trim() : '';
   const items = $$('.pr-item').map(el=>({
     description: (el.querySelector('.pr-desc').value||'').trim(),
+    related_asset_id: (el.querySelector('.pr-asset')||{}).value || null,
     quantity: Number(el.querySelector('.pr-qty').value||1),
     unit: (el.querySelector('.pr-unit').value||'').trim() || null,
     estimated_unit_price: (el.querySelector('.pr-price') && el.querySelector('.pr-price').value !== '' ? Number(el.querySelector('.pr-price').value) : null)
@@ -1816,7 +1821,7 @@ async function submitPurchaseRequest(){
     const reqNo = 'PR-' + new Date().toISOString().slice(0,10).replace(/-/g,'') + '-' + String(Date.now()).slice(-4);
     const req = await rhPost('purchase_requests', {hotel_id: RH.hotelId, request_number: reqNo, reason: reason, requested_by: RH.session.user.id, status: 'submitted'});
     const reqId = req[0].id;
-    await rhPost('purchase_request_items', items.map(i=>({request_id: reqId, description: i.description, quantity: i.quantity, unit: i.unit, estimated_unit_price: i.estimated_unit_price})));
+    await rhPost('purchase_request_items', items.map(i=>({request_id: reqId, description: i.description, quantity: i.quantity, unit: i.unit, estimated_unit_price: i.estimated_unit_price, related_asset_id: i.related_asset_id || null})));
     await rhLoadLive();
     closeModal();
     toast('تم إرسال طلب الشراء');
@@ -3402,6 +3407,94 @@ async function reopenVisit(id){
   }catch(e){ toast('تعذر إعادة الفتح: ' + rhFriendly(e)); }
 }
 
+/* ---------- project from survey visit / report ---------- */
+function rhVisitAssetRows(visitId){ return (DATA.survey||[]).filter(r=>r._visit===visitId); }
+function rhProjectLabel(id){ const p=(DATA.projects||[]).find(x=>x.id===id); return p ? (p.code + (p.title_ar ? ' — ' + p.title_ar : '')) : '—'; }
+function rhNextProjectCode(){
+  const y = String(new Date().getFullYear()).slice(2);
+  const n = (DATA.projects||[]).filter(p=>String(p.code||'').indexOf('RH-' + y) === 0).length + 1;
+  return 'RH-' + y + '-' + String(n).padStart(3,'0');
+}
+function openProjectFromSourceModal(opts){
+  if(rhNeedAuth()) return;
+  const visitId = opts.visitId || '';
+  const reportId = opts.reportId || '';
+  let rows;
+  if(visitId) rows = rhVisitAssetRows(visitId);
+  else rows = (DATA.survey||[]).filter(r=>r._aid && !r._project);
+  if(!rows.length){ toast('مفيش لافتات تتضاف للمشروع'); return; }
+  const qty = rows.reduce((n,r)=>n+(Number(r._qty)||1),0);
+  const busy = rows.filter(r=>r._project).length;
+  const defTitle = visitId ? ('لافتات ' + rhVisitName(visitId)) : 'لافتات الحصر';
+  openModal(`
+    <div class="modal-head"><div class="modal-title">مشروع جديد — ${rhEsc(opts.label || 'من الحصر')}</div>
+      <button class="modal-close" type="button" onclick="closeModal()" aria-label="إغلاق">×</button></div>
+    <div class="modal-body">
+      <div class="info-desc" style="margin-bottom:10px">هيتم ربط <b>${rows.length}</b> بند · <b>${qty}</b> لافتة بالمشروع أوتوماتيك من الحصر (المقاس والخامة والعدد).</div>
+      ${busy ? `<div style="background:#FDF0D5;border:1px solid #EAD9A8;color:#7A5A12;border-radius:10px;padding:10px 12px;font-size:13px;margin-bottom:12px">${busy} لافتة مرتبطة بمشروع تاني — هتتخطى، واللافتة مش بتتحط في مشروعين.</div>` : ''}
+      <div class="field"><label>كود المشروع *</label><input type="text" id="pfCode" value="${rhEsc(rhNextProjectCode())}"></div>
+      <div class="field"><label>اسم المشروع</label><input type="text" id="pfTitle" value="${rhEsc(defTitle)}"></div>
+    </div>
+    <div class="modal-foot">
+      <button class="btn-outline" onclick="closeModal()">إلغاء</button>
+      <button class="btn-primary" onclick="rhCreateProjectFromSource('${visitId}','${reportId}')">إنشاء المشروع وربط اللافتات</button>
+    </div>
+  `);
+}
+async function rhCreateProjectFromSource(visitId, reportId){
+  if(rhNeedAuth()) return;
+  const code = (($('#pfCode')||{}).value || '').trim();
+  const title = (($('#pfTitle')||{}).value || '').trim();
+  if(!code){ toast('اكتب كود المشروع'); return; }
+  let rows = visitId ? rhVisitAssetRows(visitId) : (DATA.survey||[]).filter(r=>r._aid && !r._project);
+  const skipped = rows.filter(r=>r._project).length;
+  rows = rows.filter(r=>r._aid && !r._project);
+  if(!rows.length){ toast('كل لافتات المصدر مربوطة بمشاريع بالفعل'); return; }
+  const btn = [...document.querySelectorAll('#modal button')].find(b=>/إنشاء المشروع/.test(b.textContent));
+  if(btn){ btn.disabled = true; btn.textContent = 'جاري الإنشاء…'; }
+  try{
+    const body = {hotel_id: RH.hotelId, code: code, title_ar: title || null,
+      survey_visit_id: visitId || null, report_id: reportId || null,
+      created_by: RH.profile ? RH.profile.id : null};
+    const created = await rhPost('projects', body);
+    const pid = created && created[0] && created[0].id;
+    if(!pid) throw new Error('no project id');
+    const ids = rows.map(r=>r._aid);
+    await rhPatch('assets?id=in.(' + ids.join(',') + ')', {project_id: pid});
+    closeModal();
+    await rhLoadLive();
+    toast('تم إنشاء المشروع وربط ' + ids.length + ' لافتة' + (skipped ? ' (تخطي ' + skipped + ' مربوطة)' : ''));
+    showPage('projects');
+    setTimeout(function(){ try{ openProject(pid); }catch(e){} }, 400);
+  }catch(e){
+    if(btn){ btn.disabled = false; btn.textContent = 'إنشاء المشروع وربط اللافتات'; }
+    toast('تعذر إنشاء المشروع: ' + rhFriendly(e));
+  }
+}
+function rhProjectAssets(projectId){
+  return (DATA.survey||[]).filter(r=>r._project===projectId);
+}
+async function rhWoFromProject(projectId){
+  if(rhNeedAuth()) return;
+  const p = (DATA.projects||[]).find(x=>x.id===projectId);
+  const rows = rhProjectAssets(projectId);
+  if(!rows.length){ toast('مفيش لافتات مربوطة بالمشروع — اربطها من الحصر الأول'); return; }
+  if(!confirm('هيتعمل أمر شغل بـ' + rows.length + ' بند من لافتات المشروع. نكمل؟')) return;
+  try{
+    const created = await rhPost('work_orders', {project_id: projectId, hotel_id: (p && p.hotel_id) || RH.hotelId, status: 'draft', created_by: RH.profile ? RH.profile.id : null});
+    const wid = created && created[0] && created[0].id;
+    if(!wid) throw new Error('no work order id');
+    const items = rows.map((r,i)=>({work_order_id: wid, asset_id: r._aid || null,
+      description: r.id + ' — ' + r.name, size_w_cm: r._w || null, size_h_cm: r._h || null,
+      material: r._material || null, quantity: Number(r._qty) || 1, position: i + 1}));
+    await rhPost('work_order_items', items);
+    try{ await rhPost('work_order_events', {work_order_id: wid, status: 'draft', actor: RH.profile ? RH.profile.id : null, actor_label: RH.profile ? (RH.profile.full_name || RH.profile.email) : null}); }catch(e){}
+    toast('تم عمل أمر شغل بـ' + items.length + ' بند من لافتات المشروع');
+    await rhLoadLive();
+    openProject(projectId);
+  }catch(e){ toast('تعذر عمل أمر الشغل: ' + rhFriendly(e)); }
+}
+
 /* ---------- survey visits strip ---------- */
 function renderVisitsBar(){
   const box = document.getElementById('surveyVisits');
@@ -3416,9 +3509,11 @@ function renderVisitsBar(){
     const badge = closed
       ? '<span class="badge b-green"><span class="dot"></span>تم الحصر</span>'
       : '<span class="badge b-yellow"><span class="dot"></span>مفتوحة</span>';
+    const hasSigns = rhVisitSignCount(v.id) > 0;
+    const projBtn = hasSigns ? `<button class="mini-btn" type="button" onclick="openProjectFromSourceModal({visitId:'${v.id}',label:'من زيارة ' + rhEsc(rhVisitName(v.id))})">مشروع من هذا الحصر</button>` : '';
     const act = closed
-      ? (op ? `<button class="mini-btn" type="button" onclick="reopenVisit('${v.id}')">إعادة فتح</button>` : '')
-      : `<button class="mini-btn" type="button" onclick="openVisitFinishModal('${v.id}')">إنهاء الحصر</button>`;
+      ? (op ? `<button class="mini-btn" type="button" onclick="reopenVisit('${v.id}')">إعادة فتح</button>` : '') + projBtn
+      : `<button class="mini-btn" type="button" onclick="openVisitFinishModal('${v.id}')">إنهاء الحصر</button>` + projBtn;
     return `<div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap;padding:6px 0;border-bottom:1px solid #EEF0EC">
       <strong style="font-size:12px">${rhEsc(rhVisitName(v.id))}</strong>
       <span class="muted-small">${rhDate(v.visited_at)}</span>
@@ -3760,11 +3855,51 @@ async function saveReportDraft(type, payload, meta){
   }catch(e){ toast('تعذر حفظ المسودة: ' + rhFriendly(e)); return null; }
 }
 
-async function generateManagementReport(){
+function openManagementReportModal(){
+  if(rhNeedAuth()) return;
+  const visits = (DATA.visits||[]).slice().sort((a,b)=>String(b.visited_at).localeCompare(String(a.visited_at)));
+  const cur = state.surveyFilters.visit || '';
+  openModal(`
+    <div class="modal-head"><div class="modal-title">تقرير الإدارة — النطاق</div>
+      <button class="modal-close" type="button" onclick="closeModal()" aria-label="إغلاق">×</button></div>
+    <div class="modal-body">
+      <div class="info-desc" style="margin-bottom:10px">اختار التقرير يطلع على إيه بالظبط. مفيش فلتر مخفي.</div>
+      <div class="field"><label>النطاق *</label>
+        <div class="radio-group" id="mrScopeBox">
+          <label class="radio-card ${cur?'':'selected'}"><input type="radio" name="mrScope" value="all" ${cur?'':'checked'}> كل الحصر (${(DATA.survey||[]).length} بند)</label>
+          <label class="radio-card ${cur?'selected':''}"><input type="radio" name="mrScope" value="visit" ${cur?'checked':''}> زيارة حصر معينة</label>
+        </div>
+      </div>
+      <div class="field"><label>الزيارة</label>
+        <select id="mrVisit">
+          <option value="">— اختار زيارة —</option>
+          ${visits.map(v=>`<option value="${v.id}" ${cur===v.id?'selected':''}>${rhEsc(rhVisitName(v.id))} — ${rhDate(v.visited_at)} (${rhVisitSignCount(v.id)})${v.status==='completed'?' — تم الحصر':''}</option>`).join('')}
+        </select>
+      </div>
+    </div>
+    <div class="modal-foot">
+      <button class="btn-outline" onclick="closeModal()">إلغاء</button>
+      <button class="btn-primary" onclick="rhRunManagementReport()">توليد التقرير</button>
+    </div>
+  `);
+  $$('input[name="mrScope"]').forEach(r=>r.addEventListener('change',e=>{
+    $$('#mrScopeBox .radio-card').forEach(c=>c.classList.remove('selected'));
+    e.target.closest('.radio-card').classList.add('selected');
+  }));
+}
+function rhRunManagementReport(){
+  const sel = document.querySelector('input[name="mrScope"]:checked');
+  const mode = sel ? sel.value : 'all';
+  const visit = (($('#mrVisit')||{}).value || '');
+  if(mode === 'visit' && !visit){ toast('اختار الزيارة'); return; }
+  closeModal();
+  generateManagementReport(mode === 'visit' ? visit : '');
+}
+async function generateManagementReport(scopeVisit){
   const items = rhSurveyItems();
   if(!items.length){ toast('مفيش حصر لتقرير'); return; }
   const visits = (DATA.visits||[]);
-  const onlyVisit = state.surveyFilters.visit || '';
+  const onlyVisit = (scopeVisit !== undefined ? scopeVisit : (state.surveyFilters.visit || ''));
   const chosen = onlyVisit ? items.filter(i=>{ const r=(DATA.survey||[]).find(x=>x.id===i.code); return r && r._visit===onlyVisit; }) : items;
   if(!chosen.length){ toast('مفيش لافتات في الزيارة دي'); return; }
   toast('جاري تجهيز تقرير الإدارة…');
@@ -3836,7 +3971,7 @@ function renderReportDrafts(){
   if(!box) return;
   const rows = (DATA.reports||[]).filter(r=>r.report_type==='management' || r.report_type==='supplier_quote');
   if(!rows.length){
-    box.innerHTML = emptyHTML('مفيش مسودات محفوظة','ولّد تقرير الإدارة أو طلب عرض السعر، وهيتحفظ هنا كمسودة.','توليد تقرير الإدارة','generateManagementReport()');
+    box.innerHTML = emptyHTML('مفيش مسودات محفوظة','ولّد تقرير الإدارة أو طلب عرض السعر، وهيتحفظ هنا كمسودة.','توليد تقرير الإدارة','openManagementReportModal()');
     return;
   }
   box.innerHTML = `<table><thead><tr><th>النوع</th><th>العنوان</th><th>البنود</th><th>الإجمالي</th><th>الحالة</th><th>التاريخ</th><th></th></tr></thead><tbody>
@@ -3847,7 +3982,8 @@ function renderReportDrafts(){
       <td data-label="الإجمالي">${r.total_qty || '—'}</td>
       <td data-label="الحالة"><span class="badge b-yellow"><span class="dot"></span>مسودة</span></td>
       <td data-label="التاريخ">${rhDate(r.created_at)}</td>
-      <td data-label=""><button class="mini-btn" onclick="reprintDraft('${r.id}')">فتح / طباعة</button></td>
+      <td data-label=""><button class="mini-btn" onclick="reprintDraft('${r.id}')">فتح / طباعة</button>
+        <button class="mini-btn" onclick="openProjectFromSourceModal({visitId:'${r.survey_visit_id||''}',reportId:'${r.id}',label:'من ${r.report_type==='supplier_quote'?'عرض السعر':'تقرير الإدارة'}'})">مشروع من العرض</button></td>
     </tr>`).join('')}
   </tbody></table>`;
 }
@@ -4197,7 +4333,7 @@ function renderProjects(){
   }
   box.innerHTML = `
     <table>
-      <thead><tr>${rhCrossHotel()?'<th>الفندق</th>':''}<th>كود المشروع</th><th>الاسم</th><th>طلب الشراء</th><th>أوامر الشغل</th><th>الحالة</th><th>أقرب تسليم</th><th style="width:120px">إجراء</th></tr></thead>
+      <thead><tr>${rhCrossHotel()?'<th>الفندق</th>':''}<th>كود المشروع</th><th>الاسم</th><th>طلب الشراء</th><th>لافتات</th><th>أوامر الشغل</th><th>الحالة</th><th>أقرب تسليم</th><th style="width:120px">إجراء</th></tr></thead>
       <tbody>
         ${projects.map(p=>{
           const wos = (DATA.workOrders||[]).filter(w=>w.project_id===p.id);
@@ -4207,11 +4343,12 @@ function renderProjects(){
             <td data-label="كود المشروع"><strong>${p.code}</strong></td>
             <td data-label="الاسم">${p.title_ar || '—'}</td>
             <td data-label="طلب الشراء">${p.po_reference || '—'}</td>
+            <td data-label="لافتات">${rhProjectAssets(p.id).length}</td>
             <td data-label="أوامر الشغل">${wos.length}</td>
             <td data-label="الحالة"><span class="badge ${p.status==='delivered'?'b-green':''}"><span class="dot"></span>${PROJ_STATUS_AR[p.status]||p.status}</span></td>
             <td data-label="أقرب تسليم">${next ? rhDueCell(next.promised_delivery_at) : '—'}</td>
             <td data-label="إجراء"><button class="mini-btn" onclick="openProject('${p.id}')">فتح</button></td>
-          </tr>` + (wos.length ? `<tr class="rh-barrow"><td colspan="${rhCrossHotel()?8:7}">${wos.map(w=>`<div class="rh-barrow-in"><span class="rh-barrow-lbl">${w.order_number} · ${WO_STATUS_AR[w.status]||w.status}</span>${rhWoBar(w.status)}</div>`).join('')}</td></tr>` : '');
+          </tr>` + (wos.length ? `<tr class="rh-barrow"><td colspan="${rhCrossHotel()?9:8}">${wos.map(w=>`<div class="rh-barrow-in"><span class="rh-barrow-lbl">${w.order_number} · ${WO_STATUS_AR[w.status]||w.status}</span>${rhWoBar(w.status)}</div>`).join('')}</td></tr>` : '');
         }).join('')}
       </tbody>
     </table>`;
@@ -4233,7 +4370,14 @@ async function openProject(id){
     </div>
     <div class="modal-body">
       <div class="info-desc">طلب الشراء: ${p.po_reference || '—'} · الحالة: ${PROJ_STATUS_AR[p.status]||p.status}</div>
+      <div class="info-desc">المصدر: ${p.survey_visit_id ? ('زيارة حصر — ' + rhEsc(rhVisitName(p.survey_visit_id))) : (p.report_id ? 'عرض سعر / تقرير محفوظ' : (p.purchase_request_id ? 'طلب شراء' : 'بدون مصدر'))}</div>
+      ${(()=>{ const pa = rhProjectAssets(p.id); const pq = pa.reduce((n,r)=>n+(Number(r._qty)||1),0);
+        return `<div class="info-desc">لافتات المشروع: <b>${pa.length}</b> بند · <b>${pq}</b> لافتة</div>`; })()}
       ${p.specs_note ? `<div class="info-desc" style="margin-top:6px;color:var(--muted)">ملاحظات: ${p.specs_note}</div>` : ''}
+      <div class="info-title" style="margin-top:16px">لافتات المشروع</div>
+      ${(()=>{ const pa = rhProjectAssets(p.id);
+        if(!pa.length) return '<div class="info-desc" style="margin-top:6px;color:var(--muted)">مفيش لافتات مربوطة بالمشروع. اربطها من «مشروع من هذا الحصر» في صفحة الحصر.</div>';
+        return `<div style="margin-top:6px;overflow-x:auto"><table style="width:100%;font-size:12px"><thead><tr><th>الكود</th><th>اللافتة</th><th>المقاس</th><th>الخامة</th><th>العدد</th></tr></thead><tbody>${pa.map(r=>`<tr><td>${r.id}</td><td>${rhEsc(r.name)}</td><td>${rhSizeTxt(r._w,r._h)}</td><td>${rhEsc(r._material||'—')}</td><td>${r._qty||1}</td></tr>`).join('')}</tbody></table></div>`; })()}
       <div class="info-title" style="margin-top:16px">أوامر الشغل</div>
       ${wos.length ? wos.map(w=>{
         const i = WO_FLOW.indexOf(w.status);
@@ -4258,7 +4402,8 @@ async function openProject(id){
     </div>
     <div class="modal-foot">
       <button class="btn-outline" onclick="closeModal()">إغلاق</button>
-      ${RH.canWrite ? `<button class="btn-primary" onclick="openWoModal('${p.id}')">أمر شغل جديد</button>` : ''}
+      ${RH.canWrite ? `<button class="btn-outline" onclick="rhWoFromProject('${p.id}')">أمر شغل من لافتات المشروع</button>` : ''}
+      ${RH.canWrite ? `<button class="btn-primary" onclick="openWoModal('${p.id}')">أمر شغل فاضي</button>` : ''}
     </div>
   `);
 }
@@ -5492,7 +5637,7 @@ async function rhLoadLive(){
     _qty: a.quantity || 1, _notes: a.notes || '',
     _w: (a.width_cm==null?null:Number(a.width_cm)), _h: (a.height_cm==null?null:Number(a.height_cm)),
     _material: a.material || '', _priority: a.priority || 'normal',
-    _requestType: a.request_type || 'existing', _visit: a.survey_visit_id || null,
+    _requestType: a.request_type || 'existing', _visit: a.survey_visit_id || null, _project: a.project_id || null,
     _condition: a.condition_note || '', _status: a.status || 'active',
     _wStart: a.warranty_start || null, _wMonths: a.warranty_months || null, _wEnd: a.warranty_end || null
   }));
@@ -5504,6 +5649,7 @@ async function rhLoadLive(){
     id: a.code, name: a.name, location: zoneName[a.zone_id] || a.location || '—',
     condition: RH_ASSET_COND[a.status] || a.status, last: lastMaintByAsset[a.id] ? rhDate(lastMaintByAsset[a.id]) : '—',
     _qty: Number(a.quantity || 1) || 1,
+    _project: a.project_id || null,
     _ts: a.updated_at || a.created_at,
     _wStart: a.warranty_start || null, _wMonths: a.warranty_months || null, _wEnd: a.warranty_end || null
   }));
