@@ -797,6 +797,7 @@ thead th{position:sticky;top:64px;background:#F0F4EC;z-index:3}
       <h1 class="page-title">شغل النهاردة</h1>
       <p class="page-desc">كل اللي مستني حركة، مرتب بالأولوية.</p>
     </div>
+    <div id="rhNextStep"></div>
     <div class="rh-strip" id="rhTodayStrip"></div>
     <div id="rhTodayList"></div>
   </section>
@@ -2098,9 +2099,106 @@ function renderHotels(){
       <td data-label="إجراءات" style="white-space:nowrap">
         <button class="mini-btn" onclick="openAddUserModal('${h.id}','${(h.name||'').replace(/'/g,'')}')">إضافة مدير</button>
         ${h.id===cur ? '' : `<button class="mini-btn" onclick="rhOpenHotel('${h.id}')">فتح</button>`}
+        ${RH.profile && RH.profile.role==='platform_operator' ? `<button class="mini-btn" onclick="openEditHotelModal('${h.id}')">تعديل</button>
+        <button class="mini-btn" style="color:#b3261e" onclick="openDeleteHotelModal('${h.id}')">حذف</button>` : ''}
       </td>
     </tr>`).join('')}
   </tbody></table>`;
+}
+function openEditHotelModal(id){
+  if(rhNeedAuth()) return;
+  const h = (DATA.hotels||[]).find(x=>x.id===id);
+  if(!h){ toast('الفندق مش موجود'); return; }
+  const PLAN = [['basic','الأساسية'],['professional','الاحترافية'],['enterprise','المؤسسية']];
+  openModal(`
+    <div class="modal-head"><div class="modal-title">تعديل بيانات الفندق</div>
+      <button class="modal-close" type="button" onclick="closeModal()" aria-label="إغلاق">×</button></div>
+    <div class="modal-body">
+      <div class="field"><label>اسم الفندق *</label><input type="text" id="ehName" value="${(h.name||'').replace(/"/g,'&quot;')}"></div>
+      <div class="field"><label>المدينة</label><input type="text" id="ehCity" value="${(h.city||'').replace(/"/g,'&quot;')}"></div>
+      <div class="field"><label>الشركة / المنظمة</label><input type="text" id="ehOrg" value="${(h.organization_name||h.org||'').replace(/"/g,'&quot;')}"></div>
+      <div class="field"><label>نوع الفندق</label><select id="ehPlan">${PLAN.map(p=>`<option value="${p[0]}" ${h.plan===p[0]?'selected':''}>${p[1]}</option>`).join('')}</select></div>
+      ${RH.hotelCols && RH.hotelCols.address ? `<div class="field"><label>العنوان</label><input type="text" id="ehAddress" value="${(h.address||'').replace(/"/g,'&quot;')}"></div>`:''}
+      ${RH.hotelCols && RH.hotelCols.phone ? `<div class="field"><label>الهاتف</label><input type="text" id="ehPhone" value="${(h.phone||'').replace(/"/g,'&quot;')}"></div>`:''}
+      <button class="btn-primary" type="button" onclick="submitEditHotel('${id}')">حفظ التعديلات</button>
+    </div>
+  `);
+}
+async function submitEditHotel(id){
+  if(rhNeedAuth()) return;
+  const name = ($('#ehName')||{}).value ? $('#ehName').value.trim() : '';
+  if(!name){ toast('اكتب اسم الفندق'); return; }
+  const body = {name: name, city: (($('#ehCity')||{}).value||'').trim() || null,
+    organization_name: (($('#ehOrg')||{}).value||'').trim() || null,
+    plan: (($('#ehPlan')||{}).value) || null};
+  if(RH.hotelCols && RH.hotelCols.address && $('#ehAddress')) body.address = $('#ehAddress').value.trim() || null;
+  if(RH.hotelCols && RH.hotelCols.phone && $('#ehPhone')) body.phone = $('#ehPhone').value.trim() || null;
+  try{
+    await rhPatch('hotels?id=eq.' + id, body);
+    await rhLoadLive();
+    closeModal();
+    toast('تم حفظ بيانات الفندق');
+    renderHotels();
+    if(state.page==='home') rhRenderToday();
+  }catch(e){ toast('تعذر الحفظ: ' + rhFriendly(e)); }
+}
+async function openDeleteHotelModal(id){
+  if(rhNeedAuth()) return;
+  const h = (DATA.hotels||[]).find(x=>x.id===id);
+  if(!h){ toast('الفندق مش موجود'); return; }
+  if(!(RH.profile && RH.profile.role==='platform_operator')){ toast('الحذف لمشغّل المنصة بس'); return; }
+  const f = '&hotel_id=eq.' + id;
+  let counts = {};
+  try{
+    const [z,a,v,r,p,wo,m] = await Promise.all([
+      rhGet('zones?select=id' + f), rhGet('assets?select=id' + f), rhGet('survey_visits?select=id' + f),
+      rhGet('reports?select=id' + f), rhGet('projects?select=id' + f), rhGet('work_orders?select=id' + f),
+      rhGet('maintenance?select=id' + f)
+    ]);
+    counts = {zones:z.length, assets:a.length, visits:v.length, reports:r.length, projects:p.length, workOrders:wo.length, maintenance:m.length};
+  }catch(e){ counts = {}; }
+  const line = (k,l)=> (counts[k]?`${l}: ${counts[k]}`:'');
+  const summary = [line('zones','مناطق'),line('assets','لافتات'),line('visits','زيارات حصر'),line('reports','تقارير'),line('projects','مشاريع'),line('workOrders','أوامر شغل'),line('maintenance','صيانة')].filter(Boolean).join(' • ') || 'مفيش بيانات تابعة';
+  openModal(`
+    <div class="modal-head"><div class="modal-title">حذف الفندق نهائيًا</div>
+      <button class="modal-close" type="button" onclick="closeModal()" aria-label="إغلاق">×</button></div>
+    <div class="modal-body">
+      <p style="font-size:13px;line-height:1.8">هيتم حذف <strong>${h.name}</strong> وكل اللي تابع له نهائيًا: <br><span style="color:#b3261e;font-weight:700">${summary}</span></p>
+      <p style="font-size:13px;color:#7b8a80">الفريق هيتم فصلهم عن الفندق (حساباتهم تفضل موجودة). الإجراء لا يمكن التراجع عنه.</p>
+      <div class="field"><label>اكتب اسم الفندق للتأكيد: <strong>${h.name}</strong></label><input type="text" id="delHotelName" placeholder="${h.name}"></div>
+      <button class="btn-primary" style="background:#b3261e" type="button" onclick="confirmDeleteHotel('${id}')">حذف الفندق نهائيًا</button>
+    </div>
+  `);
+}
+async function confirmDeleteHotel(id){
+  const h = (DATA.hotels||[]).find(x=>x.id===id);
+  const typed = (($('#delHotelName')||{}).value||'').trim();
+  if(!h) return;
+  if(typed !== h.name){ toast('اسم الفندق مش مطابق'); return; }
+  const btn = [...document.querySelectorAll('#modal button')].find(b=>b.textContent.trim()==='حذف الفندق نهائيًا');
+  if(btn){ btn.disabled = true; btn.textContent = 'جاري الحذف…'; }
+  const f = '&hotel_id=eq.' + id;
+  try{
+    const wos = await rhGet('work_orders?select=id' + f);
+    for(const w of wos){
+      await rhDelete('work_order_events?work_order_id=eq.' + w.id).catch(()=>{});
+      await rhDelete('work_order_items?work_order_id=eq.' + w.id).catch(()=>{});
+      await rhDelete('shipments?work_order_id=eq.' + w.id).catch(()=>{});
+    }
+    const prs = await rhGet('purchase_requests?select=id' + f);
+    for(const p of prs){ await rhDelete('purchase_request_items?request_id=eq.' + p.id).catch(()=>{}); }
+    for(const t of ['work_orders','purchase_requests','maintenance','tasks','assets','survey_visits','reports','projects','zones']){
+      await rhDelete(t + '?hotel_id=eq.' + id).catch(()=>{});
+    }
+    await rhPatch('profiles?hotel_id=eq.' + id, {hotel_id: null}).catch(()=>{});
+    await rhDelete('hotels?id=eq.' + id);
+    closeModal();
+    toast('تم حذف الفندق وكل بياناته');
+    if(RH.hotelId === id){ RH.hotelId = null; if(RH.profile) RH.profile.hotel_id = null; RH.switchedHotel = true; }
+    await rhLoadLive();
+    showPage('hotels');
+    renderHotels();
+  }catch(e){ toast('تعذر الحذف: ' + rhFriendly(e)); }
 }
 function openAddHotelModal(){
   openModal(`
@@ -3775,7 +3873,66 @@ function rhWoBar(st){
 }
 function rhTodayOpen(pid){ try{ openProject(pid); }catch(e){} }
 function rhTodayApprove(id){ try{ setPurchaseStatus(id,'approved').then(()=>rhRenderToday()); }catch(e){} }
+const RH_JOURNEY = [
+  {k:'hotel',  label:'بيانات الفندق ونوعه', page:'hotels',      act:'عدّل بيانات الفندق'},
+  {k:'zones',  label:'المناطق',             page:'settings',    act:'أضف المناطق'},
+  {k:'visit',  label:'زيارة حصر',           page:'survey',      act:'سجّل زيارة حصر'},
+  {k:'report', label:'تقرير وعرض سعر',      page:'reports',     act:'اعمل التقرير'},
+  {k:'project',label:'مشروع',               page:'projects',    act:'اعمل مشروع'},
+  {k:'wo',     label:'أمر شغل وتسليم',      page:'projects',    act:'افتح أمر الشغل'},
+  {k:'care',   label:'ضمان وصيانة',         page:'maintenance', act:'سجّل صيانة'}
+];
+function rhStepState(){
+  const h = RH.hotel || {};
+  const zones = (DATA.zones||[]).length;
+  const visits = (DATA.visits||[]).length;
+  const reports = (DATA.reports||[]).length;
+  const projects = (DATA.projects||[]).length;
+  const wos = (DATA.workOrders||[]).length;
+  const maint = (DATA.maintenance||[]).length;
+  const warr = (DATA.assets||[]).filter(a=>a._wEnd).length;
+  return {
+    hotel: !!(h.name && h.city && (h.organization_name || h.org)),
+    zones: zones>0, visit: visits>0, report: reports>0,
+    project: projects>0, wo: wos>0, care: (maint>0 || warr>0)
+  };
+}
+function rhRenderNextStep(){
+  const host = document.getElementById('rhNextStep');
+  if(!host) return;
+  if(!RH.live || !RH.hotelId){ host.innerHTML=''; return; }
+  const st = rhStepState();
+  const nextIdx = RH_JOURNEY.findIndex(x=>!st[x.k]);
+  const doneCount = RH_JOURNEY.filter(x=>st[x.k]).length;
+  const chips = RH_JOURNEY.map((x,i)=>{
+    const done = st[x.k];
+    const isNext = i===nextIdx;
+    const bg = done ? '#E7F3EA' : (isNext ? '#FDF3D8' : '#F1F3F1');
+    const fg = done ? '#2F6B45' : (isNext ? '#8A6A15' : '#7b8a80');
+    const mark = done ? '✓' : (isNext ? '●' : '○');
+    return `<span style="display:inline-flex;align-items:center;gap:6px;background:${bg};color:${fg};border-radius:999px;padding:6px 12px;font-size:12px;font-weight:700;margin:0 0 8px 8px">${mark} ${i+1}. ${x.label}</span>`;
+  }).join('');
+  const next = nextIdx===-1 ? null : RH_JOURNEY[nextIdx];
+  const cta = next
+    ? `<button class="btn-primary" type="button" style="margin-top:6px" onclick="rhGoNextStep('${next.page}','${next.k}')">الخطوة الجاية: ${next.act} ←</button>`
+    : `<div style="color:#2F6B45;font-weight:700;font-size:13px;margin-top:4px">✓ كل الخطوات الأساسية مكتملة لهذا الفندق</div>`;
+  host.innerHTML = `<div style="max-width:920px;background:#fff;border:1px solid #E6E8E3;border-radius:14px;padding:14px 16px;margin:0 0 14px;box-shadow:0 1px 2px rgba(18,38,28,.04)">
+    <div style="display:flex;justify-content:space-between;align-items:center;gap:10px;margin-bottom:10px;flex-wrap:wrap">
+      <strong style="font-size:14px">مسار الفندق — ${doneCount} من ${RH_JOURNEY.length}</strong>
+      <span style="font-size:12px;color:#7b8a80">${(RH.hotel&&RH.hotel.name)||''}</span>
+    </div>
+    <div>${chips}</div>
+    ${cta}
+  </div>`;
+}
+function rhGoNextStep(page, key){
+  if(key==='zones'){ showPage('settings'); setTimeout(()=>{ try{ openZonesModal(); }catch(e){} }, 400); return; }
+  if(key==='visit'){ showPage('survey'); setTimeout(()=>{ try{ openVisitModal(); }catch(e){} }, 400); return; }
+  if(key==='hotel'){ showPage('hotels'); return; }
+  showPage(page);
+}
 function rhRenderToday(){
+  try{ rhRenderNextStep(); }catch(e){}
   const list = document.getElementById('rhTodayList');
   const strip = document.getElementById('rhTodayStrip');
   if(!list || !strip) return;
